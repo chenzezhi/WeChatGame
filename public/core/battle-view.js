@@ -110,9 +110,10 @@ function create(options) {
   const rowW = modal.w - mPad * 2;
 
   // 两条滑条 + 关闭按钮
-  const sfxRow = { x: modal.x + mPad, y: modal.y + modal.h * 0.26, w: rowW, h: modal.h * 0.1 };
-  const bgmRow = { x: modal.x + mPad, y: modal.y + modal.h * 0.48, w: rowW, h: modal.h * 0.1 };
-  const closeBtn = { x: modal.x + mPad, y: modal.y + modal.h * 0.74, w: rowW, h: modal.h * 0.16, label: '返回游戏' };
+  const sfxRow = { x: modal.x + mPad, y: modal.y + modal.h * 0.24, w: rowW, h: modal.h * 0.1 };
+  const bgmRow = { x: modal.x + mPad, y: modal.y + modal.h * 0.42, w: rowW, h: modal.h * 0.1 };
+  const menuRestart = { x: modal.x + mPad, y: modal.y + modal.h * 0.58, w: rowW, h: modal.h * 0.14, label: '重新开始' };
+  const closeBtn = { x: modal.x + mPad, y: modal.y + modal.h * 0.76, w: rowW, h: modal.h * 0.14, label: '返回游戏' };
 
   // 菜单是否打开；正在拖哪条滑条
   let menuOpen = false;
@@ -950,6 +951,16 @@ function create(options) {
     drawSlider(ctx, sfxRow, '游戏音效', Sound.getMaster(), 'sfx');
     drawSlider(ctx, bgmRow, '游戏音乐', Bgm.getVolume(), 'music');
 
+    // 重新开始
+    roundRectPath(ctx, menuRestart.x, menuRestart.y, menuRestart.w, menuRestart.h, menuRestart.h * 0.25);
+    ctx.fillStyle = '#7a3b3b';
+    ctx.fill();
+    ctx.fillStyle = COLOR.btnText;
+    ctx.font = 'bold ' + Math.round(menuRestart.h * 0.45) + 'px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(menuRestart.label, menuRestart.x + menuRestart.w / 2, menuRestart.y + menuRestart.h / 2);
+
     // 返回游戏
     roundRectPath(ctx, closeBtn.x, closeBtn.y, closeBtn.w, closeBtn.h, closeBtn.h * 0.25);
     ctx.fillStyle = COLOR.fightBtn;
@@ -1174,13 +1185,18 @@ function create(options) {
     if (menuOpen) {
       if (inside(x, y, sfxRow)) { applySlider('sfx', x); return true; }
       if (inside(x, y, bgmRow)) { applySlider('bgm', x); return true; }
-      if (inside(x, y, closeBtn)) { menuOpen = false; return true; }
+      if (inside(x, y, menuRestart)) {
+        battle.restart();
+        setMenu(false);
+        return true;
+      }
+      if (inside(x, y, closeBtn)) { setMenu(false); return true; }
       return true;
     }
 
-    // 菜单按钮：左上角
+    // 菜单按钮：左上角（打开时暂停游戏）
     if (inside(x, y, menuBtn)) {
-      menuOpen = true;
+      setMenu(true);
       return true;
     }
 

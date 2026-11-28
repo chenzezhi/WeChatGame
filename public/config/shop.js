@@ -65,6 +65,6 @@ module.exports = {
     slotCount: 3,
     slotRatio: 0.24,
     gapRatio: 0.03,
-    slotTopRatio: 0.81,
+    slotTopRatio: 0.78,
   },
 };
