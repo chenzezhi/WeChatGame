@@ -44,13 +44,13 @@ module.exports = {
   squashAmt: 0.05,
   squashMs: 380,
   flipByDir: true,
-  feetRatio: 0.5,   // 脚底位置（0.5 = 格子正中，越大越往下）
+  feetRatio: 0.4,   // 脚底位置（0.5 = 格子正中，越大越往下）
 
   /* ★ 插槽 2：人物大小与位置
    * sizeRatio - 人物高度占格子高度的比例，0.8 就是占八格高
    * offsetX / offsetY - 相对格子左上角的偏移，单位 px，用来调脚踩在格子中间
    */
-  sizeRatio: 1.0,
+  sizeRatio: 1.1,
   offsetX: 0,
   offsetY: 0,
 
