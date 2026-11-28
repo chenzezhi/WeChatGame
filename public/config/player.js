@@ -28,6 +28,24 @@ module.exports = {
     right: 'nf2',
   },
 
+  /* ★ 插槽 2：立绘 + 代码动作
+   * sprite      - 静态立绘路径，留空就退回精灵图逐帧动画
+   * bobRatio/bobMs       - 上下浮动的幅度（占人物高）和周期（毫秒）
+   * swayDeg/swayMs       - 左右摇摆的角度（度）和周期（毫秒）
+   * squashAmt/squashMs   - 挤压拉伸幅度和周期（毫秒）
+   * flipByDir   - 朝左时水平翻转
+   * feetRatio   - 脚底在格子高度的哪个位置（0.95 = 贴近格子底边）
+   */
+  sprite: 'src/assets/小女孩.png',
+  bobRatio: 0.06,
+  bobMs: 520,
+  swayDeg: 4,
+  swayMs: 760,
+  squashAmt: 0.05,
+  squashMs: 380,
+  flipByDir: true,
+  feetRatio: 0.95,
+
   /* ★ 插槽 2：人物大小与位置
    * sizeRatio - 人物高度占格子高度的比例，0.8 就是占八格高
    * offsetX / offsetY - 相对格子左上角的偏移，单位 px，用来调脚踩在格子中间
