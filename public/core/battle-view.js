@@ -1046,6 +1046,13 @@ function create(options) {
     pendingSlot = null;
     dragDef = null;
 
+    // 菜单打开时：只处理滑条
+    if (menuOpen) {
+      if (inside(x, y, sfxRow)) { sliderActive = 'sfx'; applySlider('sfx', x); }
+      else if (inside(x, y, bgmRow)) { sliderActive = 'bgm'; applySlider('bgm', x); }
+      return;
+    }
+
     // 宝箱阶段和滚动中不能拖
     if (battle.gacha.phase === 'chests' || battle.gacha.phase === 'rolling') return;
 
@@ -1082,6 +1089,7 @@ function create(options) {
   // sx, sy - 按下的位置；ex, ey - 抬手的位置；moved - 是否真的拖动了
   // 返回 true 表示成功了
   function handleDrop(sx, sy, ex, ey, moved) {
+    if (sliderActive) { sliderActive = null; return false; }
     // 先取回源，再清状态
     const fromCell = dragFromCell;
     const fromSlot = dragFromSlot;
@@ -1134,8 +1142,34 @@ function create(options) {
   }
 
   // 把一次点击派给按钮 / 槽位 / 格子
+  // 滑条：把 x 换算成 0~1
+  function sliderValue(row, x) {
+    return Math.max(0, Math.min(1, (x - row.x) / row.w));
+  }
+
+  // 按 x 设置某条滑条
+  function applySlider(which, x) {
+    if (which === 'sfx') { Sound.setMaster(sliderValue(sfxRow, x)); return true; }
+    if (which === 'bgm') { Bgm.setVolume(sliderValue(bgmRow, x)); return true; }
+    return false;
+  }
+
   function handleTap(x, y) {
     lastLine = '';
+
+    // 菜单打开时：只认弹窗里的东西，其它点击全吞掉
+    if (menuOpen) {
+      if (inside(x, y, sfxRow)) { applySlider('sfx', x); return true; }
+      if (inside(x, y, bgmRow)) { applySlider('bgm', x); return true; }
+      if (inside(x, y, closeBtn)) { menuOpen = false; return true; }
+      return true;
+    }
+
+    // 菜单按钮：左上角
+    if (inside(x, y, menuBtn)) {
+      menuOpen = true;
+      return true;
+    }
 
     // 结束了只认重新开始
     if (battle.state === 'over') {

@@ -92,6 +92,25 @@ function drawPart(ctx, p, cx, cy, targetH) {
 function draw(ctx, cx, cy, size, timeMs) {
   if (!ready() || !conf) return false;
 
+  // 整张图可能要摆正（比如素材导出时向右转了 90°）
+  const deg = conf.rotateDeg || 0;
+
+  if (deg) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate((deg * Math.PI) / 180);
+    ctx.translate(-cx, -cy);
+  }
+
+  const ok = drawBody(ctx, cx, cy, size, timeMs);
+
+  if (deg) ctx.restore();
+
+  return ok;
+}
+
+// 真正画篝火的那一层（被 draw 包起来，方便统一旋转）
+function drawBody(ctx, cx, cy, size, timeMs) {
   const L = conf.layout;
   const t = timeMs || 0;
 
