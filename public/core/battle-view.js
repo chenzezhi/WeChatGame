@@ -184,7 +184,7 @@ function create(options) {
     y: by,
     w: buttonW,
     h: buttonH,
-    label: '开始战斗',
+    label: '',            // 只用图标，不写字
     cost: null,
     onTap: function () {
       if (battle.state !== 'build') return;
@@ -934,14 +934,29 @@ function create(options) {
     ctx.fillStyle = 'rgba(0,0,0,0.55)';
     ctx.fillRect(0, 0, battle.width, battle.height);
 
-    // 面板
-    ctx.fillStyle = '#1b2433';
-    roundRectPath(ctx, modal.x, modal.y, modal.w, modal.h, modal.w * 0.04);
-    ctx.fill();
+    // 面板背景：有美术图就铺图，没有才画深色底
+    const bg = Icons.image ? Icons.image('menuBg') : null;
 
-    ctx.strokeStyle = 'rgba(255,255,255,0.15)';
-    ctx.lineWidth = 2;
-    ctx.stroke();
+    if (bg) {
+      // cover 铺满弹窗（比例不符就裁掉多出来的部分）
+      const s = Math.max(modal.w / bg.width, modal.h / bg.height);
+      const bw = bg.width * s;
+      const bh = bg.height * s;
+
+      ctx.save();
+      roundRectPath(ctx, modal.x, modal.y, modal.w, modal.h, modal.w * 0.04);
+      ctx.clip();
+      ctx.drawImage(bg.image, modal.x + (modal.w - bw) / 2, modal.y + (modal.h - bh) / 2, bw, bh);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = '#1b2433';
+      roundRectPath(ctx, modal.x, modal.y, modal.w, modal.h, modal.w * 0.04);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.15)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
 
     // 标题
     const titleSize = Math.round(fontPx * 1.6);

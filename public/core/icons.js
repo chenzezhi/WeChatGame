@@ -67,9 +67,18 @@ function draw(ctx, key, cx, cy, size) {
   return true;
 }
 
+// 取原始图片和尺寸（要自己控制铺法时用）
+// key - config/icons.js 里的键名
+// 返回 { image, width, height }，没加载好返回 null
+function image(key) {
+  const it = cache[key];
+  if (!it || !it.image) return null;
+  return it;
+}
+
 // 图标是否就绪
 function ready(key) {
   return !!cache[key];
 }
 
-module.exports = { load: load, draw: draw, ready: ready };
+module.exports = { load: load, draw: draw, ready: ready, image: image };
