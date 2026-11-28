@@ -1,5 +1,7 @@
 'use strict';
 
+const Icons = require('./icons.js');
+
 /* ==================== 功能 ====================
  * Shapes —— 战斗画面的纯绘图函数
  *
@@ -58,6 +60,9 @@ function roundRectPath(ctx, x, y, w, h, r) {
 // 画一枚银币：银色底面 + 深色边 + 一点高光
 // cx, cy - 圆心；r - 半径
 function drawCoin(ctx, cx, cy, r) {
+  // 有美术图就用图，没有才画
+  if (Icons.draw(ctx, 'coin', cx, cy, r * 2)) return;
+
   // 银底
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
@@ -220,6 +225,9 @@ function drawSpinShape(ctx, color, cx, cy, s) {
 
 // 爱心：加耐久卡用
 function drawHeartShape(ctx, color, cx, cy, s) {
+  // 有美术图就用图，没有才画
+  if (Icons.draw(ctx, 'heart', cx, cy, s * 1.1)) return;
+
   ctx.beginPath();
   ctx.moveTo(cx, cy + s * 0.42);
   ctx.bezierCurveTo(cx - s * 0.75, cy - s * 0.12, cx - s * 0.34, cy - s * 0.6, cx, cy - s * 0.2);

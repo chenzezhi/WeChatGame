@@ -30,6 +30,8 @@ const Sound = require('./sound.js');
 const Bgm = require('./bgm.js');
 const Fire = require('./fire.js');
 const FIRE = require('../config/fire.js');
+const Icons = require('./icons.js');
+const ICONS = require('../config/icons.js');
 const texture = require('./texture.js');
 
 // 界面色
@@ -76,6 +78,9 @@ function create(options) {
   const monsterSize = board.cellW * (tpl.monsterSizeRatio == null ? 0.5 : tpl.monsterSizeRatio);
   const campfireSize = board.cellW * (tpl.campfireSizeRatio == null ? 1 : tpl.campfireSizeRatio);
   const fontPx = Math.max(12, Math.round(board.cellW * 0.16));
+
+  // 图标（银币 / 爱心 / 菜单图标）：加载一次
+  Icons.load(ICONS);
 
   // 篝火精灵图：加载一次，之后每帧直接画
   Fire.load(FIRE);
@@ -522,8 +527,6 @@ function create(options) {
     // 13. 设置弹窗：盖在最上面
     if (menuOpen) drawMenu(ctx);
 
-    // 14. 调试：篝火切图预览（打开时盖住整个画面）
-    if (FIRE.preview) drawFirePreview(ctx);
   }
 
   // 画槽位下方的价格：银币图标 + 数字，钱不够变红
@@ -841,80 +844,6 @@ function create(options) {
     ctx.fillText(text, b.x + b.w / 2, b.y + b.h / 2);
   }
 
-  // ============ 调试：篝火切图预览 ============
-  // 把整张精灵图铺在屏幕上，把所有切割框画出来，检查有没有切歪
-  function drawFirePreview(ctx) {
-    const img = Fire.image();
-    const sz = Fire.size();
-    if (!img || !sz.w) {
-      ctx.fillStyle = '#000';
-      ctx.fillRect(0, 0, battle.width, battle.height);
-      ctx.fillStyle = '#f66';
-      ctx.font = '30px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('精灵图还没加载好', battle.width / 2, battle.height / 2);
-      return;
-    }
-
-    // 黑底
-    ctx.fillStyle = '#111';
-    ctx.fillRect(0, 0, battle.width, battle.height);
-
-    // 整张图按比例铺（留 4% 边距）
-    const k = Math.min((battle.width * 0.96) / sz.w, (battle.height * 0.86) / sz.h);
-    const dw = sz.w * k;
-    const dh = sz.h * k;
-    const dx = (battle.width - dw) / 2;
-    const dy = (battle.height - dh) / 2 - battle.height * 0.02;
-
-    ctx.drawImage(img, 0, 0, sz.w, sz.h, dx, dy, dw, dh);
-
-    // 画一个比例框
-    // p - { x, y, w, h } 比例；color - 描边色；label - 角上文字
-    function box(p, color, label) {
-      const bx = dx + p.x * dw;
-      const by = dy + p.y * dh;
-      const bw = p.w * dw;
-      const bh = p.h * dh;
-
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 3;
-      ctx.strokeRect(bx, by, bw, bh);
-
-      if (label) {
-        const size = Math.max(14, Math.round(battle.width * 0.022));
-        ctx.font = 'bold ' + size + 'px sans-serif';
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'top';
-        ctx.fillStyle = color;
-        ctx.fillText(label, bx + 3, by + 2);
-      }
-    }
-
-    // 15 个火焰帧
-    const g = FIRE.grid;
-    for (let r = 0; r < g.rows; r++) {
-      for (let c = 0; c < g.cols; c++) {
-        box({ x: g.x + c * g.cellW, y: g.y + r * g.cellH, w: g.cellW, h: g.cellH },
-          '#ff4040', String(r * g.cols + c + 1));
-      }
-    }
-
-    // 三个静态件
-    box(FIRE.parts.stone, '#40c0ff', 'stone');
-    box(FIRE.parts.log, '#40ff80', 'log');
-    box(FIRE.parts.glow, '#ffd040', 'glow');
-
-    // 顶部信息
-    const info = Math.round(battle.width * 0.026);
-    ctx.font = 'bold ' + info + 'px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'top';
-    ctx.fillStyle = '#fff';
-    ctx.fillText('图 ' + sz.w + 'x' + sz.h + '   显示倍率 ' + k.toFixed(2) +
-      '   单帧 ' + Math.round(g.cellW * sz.w) + 'x' + Math.round(g.cellH * sz.h), battle.width / 2, 10);
-  }
-
   // 左上角：菜单按钮
   function drawMenuBtn(ctx) {
     const b = menuBtn;
@@ -939,15 +868,21 @@ function create(options) {
   // row - 行的位置
   // label - 文字
   // value - 0~1
-  function drawSlider(ctx, row, label, value) {
+  function drawSlider(ctx, row, label, value, iconKey) {
     const size = Math.round(fontPx * 1.2);
+
+    // 图标（有就用图，没有就只写文字）
+    let labelX = row.x;
+    if (iconKey && Icons.draw(ctx, iconKey, row.x + size * 0.6, row.y - size * 0.9, size * 1.1)) {
+      labelX = row.x + size * 1.4;
+    }
 
     // 文字 + 百分比
     ctx.font = size + 'px sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#e6ecf5';
-    ctx.fillText(label, row.x, row.y - size * 0.9);
+    ctx.fillText(label, labelX, row.y - size * 0.9);
 
     ctx.textAlign = 'right';
     ctx.fillStyle = '#a8bcd4';
@@ -999,8 +934,8 @@ function create(options) {
     ctx.fillText('设置', modal.x + modal.w / 2, modal.y + modal.h * 0.12);
 
     // 两条滑条
-    drawSlider(ctx, sfxRow, '游戏音效', Sound.getMaster());
-    drawSlider(ctx, bgmRow, '游戏音乐', Bgm.getVolume());
+    drawSlider(ctx, sfxRow, '游戏音效', Sound.getMaster(), 'sfx');
+    drawSlider(ctx, bgmRow, '游戏音乐', Bgm.getVolume(), 'music');
 
     // 返回游戏
     roundRectPath(ctx, closeBtn.x, closeBtn.y, closeBtn.w, closeBtn.h, closeBtn.h * 0.25);
