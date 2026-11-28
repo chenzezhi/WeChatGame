@@ -95,16 +95,15 @@ function draw(ctx, cx, cy, size, timeMs) {
   const L = conf.layout;
   const t = timeMs || 0;
 
-  // 1. 石圈（最底）
-  drawPart(ctx, conf.parts.stone, cx, cy + size * L.stone.offsetY, size * L.stone.scale);
+  // 有底座才画石圈 / 柴火 / 光晕（换成一列八行那张图时就关掉）
+  if (conf.useBase !== false) {
+    drawPart(ctx, conf.parts.stone, cx, cy + size * L.stone.offsetY, size * L.stone.scale);
+    drawPart(ctx, conf.parts.log, cx, cy + size * L.log.offsetY, size * L.log.scale);
 
-  // 2. 交叉柴火
-  drawPart(ctx, conf.parts.log, cx, cy + size * L.log.offsetY, size * L.log.scale);
-
-  // 3. 光晕：缓慢呼吸，让火看起来在跳动
-  const pulseMs = L.glow.pulseMs || 520;
-  const pulse = 1 + Math.sin((t / pulseMs) * Math.PI * 2) * (L.glow.pulse || 0);
-  drawPart(ctx, conf.parts.glow, cx, cy + size * L.glow.offsetY, size * L.glow.scale * pulse);
+    const pulseMs = L.glow.pulseMs || 520;
+    const pulse = 1 + Math.sin((t / pulseMs) * Math.PI * 2) * (L.glow.pulse || 0);
+    drawPart(ctx, conf.parts.glow, cx, cy + size * L.glow.offsetY, size * L.glow.scale * pulse);
+  }
 
   // 4. 火焰帧：按 frameMs 逐帧循环
   const g = conf.grid;
