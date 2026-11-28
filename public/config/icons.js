@@ -32,6 +32,15 @@ module.exports = {
   // 返回箭头
   back: 'src/assets/返回.png',
 
+  // 齿轮：左上角菜单按钮
+  gear: 'src/assets/齿轮.png',
+
+  // 菜单窗口背景图（暂时没用，想换成图片面板时接上）
+  menuBg: 'src/assets/菜单背景图.png',
+
+  // 振动图标（备用）
+  vibrate: 'src/assets/振动.png',
+
   // 设置菜单里的两条滑条图标
   music: 'src/assets/游戏音乐.png',
   sfx: 'src/assets/游戏音效.png',

@@ -858,16 +858,20 @@ function create(options) {
     ctx.fillText(text, b.x + b.w / 2, b.y + b.h / 2);
   }
 
-  // 左上角：菜单按钮
+  // 左上角：菜单按钮（齿轮图标，不要底色）
   function drawMenuBtn(ctx) {
     const b = menuBtn;
+    const cx = b.x + b.w / 2;
+    const cy = b.y + b.h / 2;
+
+    // 图标比按钮本身大一点，看起来更醒目
+    if (Icons.draw(ctx, 'gear', cx, cy, b.h * 1.35)) return;
+
+    // 没有图标才退回三条横线
     ctx.fillStyle = COLOR.hudBg;
     roundRectPath(ctx, b.x, b.y, b.w, b.h, b.h * 0.3);
     ctx.fill();
 
-    // 三条横线当菜单图标
-    const cx = b.x + b.w / 2;
-    const cy = b.y + b.h / 2;
     const half = b.w * 0.22;
     const lineH = Math.max(2, b.h * 0.08);
 
