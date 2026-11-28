@@ -430,11 +430,19 @@ function create(options) {
       if (build) {
         const ph = battle.gacha.phase;
 
-        // 没抽奖时是「抽奖」；宝箱阶段和出结果阶段都显示「返回」
-        if (ph === 'off' || ph === 'chests' || ph === 'result') {
-          gachaBtn.label = ph === 'off' ? '抽奖' : '返回';
-          drawButton(ctx, gachaBtn, ph === 'off' ? COLOR.refreshBtn : COLOR.fightBtn, null, true,
-            ph === 'off' ? null : 'back');
+        // 抽奖阶段：蓝色按钮写字；宝箱/结果阶段：不要底色，直接画放大的返回图标
+        if (ph === 'off') {
+          gachaBtn.label = '抽奖';
+          drawButton(ctx, gachaBtn, COLOR.refreshBtn, null, true);
+        } else if (ph === 'chests' || ph === 'result') {
+          const iconSize = gachaBtn.h * 1.5;
+          const iconOk = Icons.draw(ctx, 'back',
+            gachaBtn.x + gachaBtn.w / 2, gachaBtn.y + gachaBtn.h / 2, iconSize);
+
+          if (!iconOk) {
+            gachaBtn.label = '返回';
+            drawButton(ctx, gachaBtn, COLOR.fightBtn, null, true);
+          }
         }
 
         // 垃圾桶只在正常阶段和出结果阶段有用
@@ -525,8 +533,7 @@ function create(options) {
     // 12. 左上角菜单按钮
     drawMenuBtn(ctx);
 
-    // 13. 设置弹窗：盖在最上面
-    if (menuOpen) drawMenu(ctx);
+    // 13. 设置弹窗在单独的层画（见下面的 Overlay.onDraw），这里不画
 
   }
 
@@ -1299,6 +1306,23 @@ function create(options) {
     Speed.setActive(battle.state === 'battle');
     battle.update(dt);
   });
+
+  // 菜单画在更上层（30），否则会被人物（层 10）盖住
+  Overlay.onDraw(function (ctx) {
+    if (!menuOpen) return;
+    try {
+      drawMenu(ctx);
+    } catch (e) {
+      console.error('[battle-view] 菜单绘制出错：' + ((e && e.stack) || e));
+    }
+  }, 30);
+
+  // 打开菜单就暂停，关掉就恢复
+  function setMenu(open) {
+    menuOpen = open;
+    if (open) Ticker.pause();
+    else Ticker.resume();
+  }
 
   // 绘制里任何错误都要打出来，否则会静默变成「半屏不显示」
   let paintErrLogged = false;
