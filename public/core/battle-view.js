@@ -153,8 +153,8 @@ function create(options) {
   })();
 
   /* ---------- 两个按钮：刷新（带价格）+ 开始战斗，大小一样 ---------- */
-  const buttonH = board.cellH * 0.4;
-  const buttonW = Math.min(board.cellW * 1.1, battle.width * 0.31);
+  const buttonH = board.cellH * 0.52;
+  const buttonW = Math.min(board.cellW * 1.32, battle.width * 0.36);
   const buttonGap = board.cellW * 0.14;
 
   const slot0 = shop && shop.slots && shop.slots[0] ? shop.slots[0] : null;
