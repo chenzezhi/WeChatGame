@@ -28,6 +28,23 @@ const callbacks = [];
 // 上一帧的时间戳，单位毫秒
 let last = 0;
 
+// 是否暂停：暂停时所有每帧回调都不跑（打开菜单时用）
+let paused = false;
+
+// 暂停 / 恢复
+function pause() {
+  paused = true;
+}
+
+function resume() {
+  paused = false;
+  last = 0;   // 清掉上一帧时间，避免恢复瞬间跳一大步
+}
+
+function isPaused() {
+  return paused;
+}
+
 // 登记一个每帧回调
 // fn - 接收 dt（毫秒）的函数
 function onFrame(fn) {
@@ -37,6 +54,13 @@ function onFrame(fn) {
 // 推进一帧，由主循环调用
 function tick() {
   const now = Date.now();
+
+  // 暂停：只更新时间戳，不推进任何逻辑
+  if (paused) {
+    last = now;
+    return;
+  }
+
 
   // 第一帧没有上一帧可比，按 16ms 算
   const raw = last ? Math.min(now - last, 100) : 16;
@@ -54,4 +78,4 @@ function tick() {
   }
 }
 
-module.exports = { onFrame: onFrame, tick: tick };
+module.exports = { onFrame: onFrame, tick: tick, pause: pause, resume: resume, isPaused: isPaused };
