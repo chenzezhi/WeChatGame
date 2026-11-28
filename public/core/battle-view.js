@@ -433,7 +433,8 @@ function create(options) {
         // 没抽奖时是「抽奖」；宝箱阶段和出结果阶段都显示「返回」
         if (ph === 'off' || ph === 'chests' || ph === 'result') {
           gachaBtn.label = ph === 'off' ? '抽奖' : '返回';
-          drawButton(ctx, gachaBtn, ph === 'off' ? COLOR.refreshBtn : COLOR.fightBtn, null, true);
+          drawButton(ctx, gachaBtn, ph === 'off' ? COLOR.refreshBtn : COLOR.fightBtn, null, true,
+            ph === 'off' ? null : 'back');
         }
 
         // 垃圾桶只在正常阶段和出结果阶段有用
@@ -449,7 +450,7 @@ function create(options) {
     if (battle.state === 'build') {
       const rp = battle.refreshPrice();
       drawButton(ctx, refreshButton, COLOR.refreshBtn, rp, battle.coins >= rp);
-      drawButton(ctx, fightButton, COLOR.fightBtn, null, true);
+      drawButton(ctx, fightButton, COLOR.fightBtn, null, true, 'combat');
     } else if (battle.state === 'over') {
       // 全屏压暗，中间出一个重新开始
       ctx.fillStyle = 'rgba(0,0,0,0.6)';
@@ -787,7 +788,7 @@ function create(options) {
   // bg - 底色
   // cost - 要显示的价格，null 表示不显示
   // affordable - 钱够不够，不够就把价格画成红色
-  function drawButton(ctx, btn, bg, cost, affordable) {
+  function drawButton(ctx, btn, bg, cost, affordable, iconKey) {
     roundRectPath(ctx, btn.x, btn.y, btn.w, btn.h, btn.h * 0.25);
     ctx.fillStyle = bg;
     ctx.fill();
@@ -800,6 +801,11 @@ function create(options) {
 
     // 没有价格的就居中写（开始战斗 / 重新开始）
     if (!cost) {
+      // 有图标就用图标，没有就写字
+      if (iconKey && Icons.draw(ctx, iconKey, btn.x + btn.w / 2, btn.y + btn.h / 2, btn.h * 0.8)) {
+        return;
+      }
+
       ctx.textAlign = 'center';
       ctx.fillStyle = COLOR.btnText;
       ctx.fillText(btn.label, btn.x + btn.w / 2, btn.y + btn.h / 2);

@@ -283,6 +283,9 @@ function badgeTextOf(def) {
 // 按武器表里的 kind 分发
 // def - 卡牌表里的一行（含 kind / color）
 function drawWeapon(ctx, def, cx, cy, s) {
+  // 第一把武器（箭）有美术图就直接用，图本身是向右倾 45° 的，照原样画
+  if (def.name === 'arrow' && Icons.draw(ctx, 'weapon', cx, cy, s * 1.2)) return;
+
   const kind = def.kind || 'sword';
   const color = def.color || '#d8dee8';
 
@@ -309,10 +312,20 @@ function drawWeapon(ctx, def, cx, cy, s) {
 // 带旋转的武器：绕自身中心转
 // angle - 弧度，0 表示朝右；图形本身是朝上的，所以加 90°
 function drawWeaponAimed(ctx, def, cx, cy, s, angle) {
+  // 美术图的刀刃本身朝右上 45°，转方向时要减掉这个偏移
+  const ART_TILT = Math.PI / 4;
+
   ctx.save();
   ctx.translate(cx, cy);
-  ctx.rotate((angle || 0) + Math.PI / 2);
-  drawWeapon(ctx, def, 0, 0, s);
+
+  if (def.name === 'arrow' && Icons.ready('weapon')) {
+    ctx.rotate((angle || 0) + Math.PI / 2 - ART_TILT);
+    Icons.draw(ctx, 'weapon', 0, 0, s * 1.2);
+  } else {
+    ctx.rotate((angle || 0) + Math.PI / 2);
+    drawWeapon(ctx, def, 0, 0, s);
+  }
+
   ctx.restore();
 }
 
