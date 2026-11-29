@@ -552,9 +552,7 @@ Battle.prototype.sellCard = function (cell) {
   if (this.onCoin) this.onCoin(price);
   cell.card = null;
 
-  // 抽奖结果里卖掉一张，同样算「拿走」，回到宝箱界面
-  if (this.gacha.phase === 'result') this._backToChests();
-
+  // 卖的是棋盘上的卡，和抽奖的免费卡无关，不推进抽奖状态
   return price;
 };
 
