@@ -295,124 +295,6 @@ function drawWeaponAimed(ctx, def, cx, cy, s, angle) {
 
 /* ---------------- 怪物 / 篝火 ---------------- */
 
-// 小怪：圆身子 + 角 + 眼睛 + 嘴 + 血条
-// kind - 用来区分颜色深浅
-function drawMonster(ctx, cx, cy, s, hpRatio, kind) {
-  const r = s * 0.34;
-  const body = kind === 'boss' ? '#7a2a8f' : kind === 'elite' ? '#a85f1f' : COLOR.monster;
-  const dark = kind === 'boss' ? '#4a1550' : kind === 'elite' ? '#6b3a0f' : COLOR.monsterDark;
-
-  // 角
-  ctx.fillStyle = dark;
-  for (let i = 0; i < 2; i++) {
-    const dir = i === 0 ? -1 : 1;
-    ctx.beginPath();
-    ctx.moveTo(cx + dir * r * 0.55, cy - r * 0.75);
-    ctx.lineTo(cx + dir * r * 1.05, cy - r * 1.35);
-    ctx.lineTo(cx + dir * r * 0.95, cy - r * 0.55);
-    ctx.closePath();
-    ctx.fill();
-  }
-
-  // 身子
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.fillStyle = body;
-  ctx.fill();
-  ctx.lineWidth = Math.max(1.5, s * 0.05);
-  ctx.strokeStyle = dark;
-  ctx.stroke();
-
-  // 眼睛
-  const eyeR = Math.max(2, r * 0.26);
-  for (let i = 0; i < 2; i++) {
-    const ex = cx + (i === 0 ? -r * 0.36 : r * 0.36);
-    ctx.beginPath();
-    ctx.arc(ex, cy - r * 0.1, eyeR, 0, Math.PI * 2);
-    ctx.fillStyle = COLOR.monsterEye;
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(ex, cy - r * 0.05, eyeR * 0.45, 0, Math.PI * 2);
-    ctx.fillStyle = dark;
-    ctx.fill();
-  }
-
-  // 嘴
-  ctx.beginPath();
-  ctx.arc(cx, cy + r * 0.42, r * 0.3, Math.PI * 0.15, Math.PI * 0.85);
-  ctx.lineWidth = Math.max(1.2, s * 0.04);
-  ctx.strokeStyle = dark;
-  ctx.stroke();
-
-  // 血条
-  if (hpRatio < 1) {
-    const bw = s * 0.8;
-    const bh = Math.max(3, s * 0.08);
-    const bx = cx - bw / 2;
-    const by = cy - r - bh * 3;
-    ctx.fillStyle = COLOR.hpBack;
-    ctx.fillRect(bx, by, bw, bh);
-    ctx.fillStyle = COLOR.hpFill;
-    ctx.fillRect(bx, by, bw * Math.max(0, hpRatio), bh);
-  }
-}
-
-// 篝火：交叉柴火 + 围石 + 两层火苗
-// frame - 0~3，火苗的跳动帧（几帧循环看起来就在烧）
-function drawCampfire(ctx, cx, cy, s, frame) {
-  const f = frame || 0;
-
-  // 火苗每帧的形态：左右轻摆 + 高低起伏
-  const sway = [0, 0.05, 0, -0.05][f];
-  const tall = [1, 1.07, 1.13, 1.05][f];
-  const wide = [1, 1.04, 0.97, 1.02][f];
-
-  // 柴火
-  ctx.save();
-  ctx.translate(cx, cy + s * 0.3);
-  ctx.fillStyle = COLOR.campLog;
-  for (let i = 0; i < 2; i++) {
-    ctx.save();
-    ctx.rotate((i === 0 ? -1 : 1) * 0.35);
-    roundRectPath(ctx, -s * 0.34, -s * 0.06, s * 0.68, s * 0.12, s * 0.05);
-    ctx.fill();
-    ctx.restore();
-  }
-  ctx.restore();
-
-  // 围石
-  ctx.fillStyle = COLOR.campStone;
-  for (let i = 0; i < 6; i++) {
-    const a = (Math.PI * 2 * i) / 6;
-    ctx.beginPath();
-    ctx.arc(cx + Math.cos(a) * s * 0.34, cy + s * 0.28 + Math.sin(a) * s * 0.1, s * 0.07, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // 外焰（带帧摆动）
-  const topY = cy - s * 0.5 * tall;
-  const swing = s * sway;
-
-  ctx.beginPath();
-  ctx.moveTo(cx + swing, topY);
-  ctx.quadraticCurveTo(cx + s * 0.3 * wide, cy - s * 0.05, cx + s * 0.16, cy + s * 0.22);
-  ctx.quadraticCurveTo(cx, cy + s * 0.3, cx - s * 0.16, cy + s * 0.22);
-  ctx.quadraticCurveTo(cx - s * 0.3 * wide, cy - s * 0.05, cx + swing, topY);
-  ctx.closePath();
-  ctx.fillStyle = COLOR.campFlame;
-  ctx.fill();
-
-  // 内焰
-  const inTop = cy - s * 0.2 * tall;
-  ctx.beginPath();
-  ctx.moveTo(cx + swing * 0.6, inTop);
-  ctx.quadraticCurveTo(cx + s * 0.14 * wide, cy + s * 0.02, cx + s * 0.08, cy + s * 0.18);
-  ctx.quadraticCurveTo(cx, cy + s * 0.24, cx - s * 0.08, cy + s * 0.18);
-  ctx.quadraticCurveTo(cx - s * 0.14 * wide, cy + s * 0.02, cx + swing * 0.6, inTop);
-  ctx.closePath();
-  ctx.fillStyle = COLOR.campInner;
-  ctx.fill();
-}
 
 
 module.exports = {
@@ -428,8 +310,6 @@ module.exports = {
   drawBoltShape: drawBoltShape,
   drawWeapon: drawWeapon,
   drawWeaponAimed: drawWeaponAimed,
-  drawMonster: drawMonster,
-  drawCampfire: drawCampfire,
   drawBadge: drawBadge,
   badgeTextOf: badgeTextOf,
 };
