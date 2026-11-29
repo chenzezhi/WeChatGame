@@ -57,7 +57,7 @@ module.exports = {
    */
   bossBannerFrame: 'drawMapAni',
   bossBannerTopRatio: 0.167,
-  bossBannerWidthRatio: 0.7,   // 宽度占屏幕比例（0.7 = 七成屏宽，完整可见）   // 宽度占屏幕比例（1.2 = 比屏幕宽，左右会切一点）
+  bossBannerWidthRatio: 0.5,   // 宽度占屏幕比例（0.7 = 七成屏宽，完整可见）   // 宽度占屏幕比例（1.2 = 比屏幕宽，左右会切一点）
 
   // 横幅显示总时长，单位毫秒（最后 0.4 秒淡出）
   bossBannerMs: 3000,
