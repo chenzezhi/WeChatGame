@@ -72,6 +72,13 @@ function build(board, env) {
   const safeY0 = by0 - cw * 0.55;
   const safeY1 = by1 + cw * 0.55;
 
+  // 棋盘半径与「世界角落」半径，用来把距离归一化
+  const innerRadius = Math.sqrt((board.width / 2) ** 2 + (board.height / 2) ** 2) / cw;
+  const outerRadius = Math.sqrt(
+    Math.max((left - cx) ** 2, (right - cx) ** 2) +
+    Math.max((top - cy) ** 2, (bottom - cy) ** 2)
+  ) / cw;
+
   const step = cw * 1.05;
 
   for (let y = top; y <= bottom; y += step) {
@@ -79,12 +86,22 @@ function build(board, env) {
       // 棋盘范围内不撒
       if (x > safeX0 && x < safeX1 && y > safeY0 && y < safeY1) continue;
 
-      // 越靠近棋盘越密，越远越稀，看起来像自然林地
-      const dx = Math.max(safeX0 - x, 0, x - safeX1);
-      const dy = Math.max(safeY0 - y, 0, y - safeY1);
-      const dist = Math.sqrt(dx * dx + dy * dy) / cw;   // 离棋盘几格远
+      // 离棋盘中心多远（单位：格）
+      const dcx = x - cx;
+      const dcy = y - cy;
+      const dist = Math.sqrt(dcx * dcx + dcy * dcy) / cw;
 
-      const density = Math.max(0.25, 0.85 - dist * 0.06);
+      // 棋盘半径（对角线一半，单位：格）
+      const innerR = innerRadius;
+      const outerR = outerRadius;
+
+      // 棋盘周围留安全区：太近直接跳过
+      if (dist < innerR + 1.2) continue;
+
+      // 从「安全区边缘」到「世界角落」按距离线性加密：远处密、近处疏
+      const t = Math.min(1, (dist - innerR - 1.2) / Math.max(1, outerR - innerR - 1.2));
+      const density = 0.18 + t * 0.77;   // 近处 18% → 远处 95%
+
       if (Math.random() > density) continue;
 
       const name = pickTree();
