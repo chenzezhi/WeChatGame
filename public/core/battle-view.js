@@ -405,10 +405,25 @@ function create(options) {
       const act = MONSTER.actions[kind];
       const sizeRatio = MONSTER.size[kind];
 
+      // 击退偏移只影响画面，不影响真实坐标（怪物还在走）
+      const mx = m.x + (m.kx || 0);
+      const my = m.y + (m.ky || 0);
+
       if (act && sizeRatio) {
         const hh = board.cellW * sizeRatio;
         const action = m.attacking ? act.atk : act.walk;
-        MonsterSheet.draw(ctx, action, m.animT, m.x, m.y, hh);
+        MonsterSheet.draw(ctx, action, m.animT, mx, my, hh);
+
+        // 白闪：命中瞬间在怪身上叠一层很淡的白，70ms 内快速衰减
+        if (m.flashT > 0) {
+          const a = (m.flashT / 70) * 0.35;
+          ctx.globalAlpha = a;
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(mx, my, hh * 0.32, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
       }
 
       // 血条：精灵图没有内置血条，这里补一条

@@ -48,6 +48,11 @@ function Monster(rec, x, y, tx, ty, hpMul) {
 
   // 动画计时，单位毫秒（给精灵图算当前第几帧）
   this.animT = 0;
+
+  // 受击反馈：白闪剩余时间（毫秒）、击退偏移（会被拉回 0）
+  this.flashT = 0;
+  this.kx = 0;
+  this.ky = 0;
 }
 
 // 单颗子弹
@@ -613,6 +618,29 @@ Battle.prototype._monstersByDistance = function (x, y) {
   return list;
 };
 
+// 受击反馈：白闪 + 击退
+// m - 怪物
+// dx, dy - 推力方向（不必是单位向量）
+Battle.prototype._hitFeedback = function (m, dx, dy) {
+  if (!m) return;
+
+  // 白闪：只在没闪的时候重新点亮，避免高频率命中变「光污染」
+  if (m.flashT <= 0) m.flashT = 70;
+
+  // 击退：位移很小，并且会被衰减拉回
+  const len = Math.sqrt(dx * dx + dy * dy) || 1;
+  const push = 5;
+  m.kx += (dx / len) * push;
+  m.ky += (dy / len) * push;
+
+  // 限制最大偏移，避免被推飞
+  const max = 10;
+  if (m.kx > max) m.kx = max;
+  if (m.kx < -max) m.kx = -max;
+  if (m.ky > max) m.ky = max;
+  if (m.ky < -max) m.ky = -max;
+};
+
 // 从某点看向最近怪物的角度（给画图用：子弹要转过去对准）
 // x, y - 参照点
 // 返回弧度值，没有目标时返回 null
@@ -909,6 +937,13 @@ Battle.prototype.update = function (dt) {
     // 动画计时：走和打的循环都靠它
     m.animT += dt;
 
+    // 受击反馈衰减
+    if (m.flashT > 0) m.flashT -= dt;
+    m.kx *= 0.86;
+    m.ky *= 0.86;
+    if (Math.abs(m.kx) < 0.3) m.kx = 0;
+    if (Math.abs(m.ky) < 0.3) m.ky = 0;
+
     const dx = m.tx - m.x;
     const dy = m.ty - m.y;
     const len = Math.sqrt(dx * dx + dy * dy) || 1;
@@ -993,9 +1028,9 @@ Battle.prototype.update = function (dt) {
       const bodyR = (this.board ? this.board.cellW : 80) * (this.tpl.monsterSizeRatio || 0.5) / 2;
       const reach = radius + bodyR;
 
-      // 冷却记在「这一把刃」自己身上：每把刃对每只怪各自算 0.6 秒
-      // 所以 5 把刃同时扫一只怪 = 5 份伤害，不会被别的刃的冷却挡住
-      const hitCd = this.tpl.spinHitCdMs == null ? 600 : this.tpl.spinHitCdMs;
+      // 伤害频率 = f(转速)：转得越快，同一只怪挨打越密
+      // 4200 / spinSpd → 转速 7 时是 600ms，转速 14 时是 300ms
+      const hitCd = 4200 / (b.def.spinSpd || 6);
 
       for (let k = 0; k < this.monsters.length; k++) {
         const m = this.monsters[k];
@@ -1021,6 +1056,10 @@ Battle.prototype.update = function (dt) {
 
         m.hp -= b.def.damage || 0;
         this.hitCount += 1;
+
+        // 受击反馈：从刃中心朝怪的方向推
+        this._hitFeedback(m, mdx, mdy);
+
         if (this.onHit) this.onHit();
 
         if (m.hp <= 0) this._killMonster(m);
@@ -1050,6 +1089,9 @@ Battle.prototype.update = function (dt) {
         t.hp -= b.def.damage || 0;
         this.hitCount += 1;
         b.alive = false;
+
+        // 受击反馈：白闪 + 沿子弹方向轻推一下
+        this._hitFeedback(t, b.vx, b.vy);
 
         if (this.onHit) this.onHit();
 
