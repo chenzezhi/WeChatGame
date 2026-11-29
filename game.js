@@ -10,6 +10,7 @@
 
 main();
 
+// 启动顺序：先拿画布 → 画加载界面 → 拉资源分包 → 进游戏
 function main() {
   try {
     // 1. 引擎：require 进来时会调 wx.createCanvas()，那一次就是唯一的上屏画布
@@ -21,16 +22,131 @@ function main() {
     // 3. 铺底色，后面所有内容都画在它上面
     paintBackground(cax, stage);
 
-    // 4. 场景：所有渲染都从 demo.js 里的那一张表格来
+    // 4. 先把资源分包拉下来，加载完再进游戏
+    //    （图片、音频、数据都在 src/assets 里，属于分包）
+    loadAssets(stage, function () {
+      boot(cax, stage);
+    });
+  } catch (e) {
+    // 任何异常都把错误画到屏幕上，避免卡在微信启动页看不到原因
+    showError(e);
+  }
+}
+
+/**
+ * 加载资源分包，完成后调 onDone。
+ *
+ * 分包配置在 game.json 的 subpackages 里（name: assets, root: src/assets/）。
+ * 加载完成后 src/assets 下的文件路径不变，可以直接读。
+ *
+ * @param {Object} stage  - 用来画进度
+ * @param {Function} onDone - 加载完成后的回调
+ */
+function loadAssets(stage, onDone) {
+  // 老环境或开发者工具不支持分包时，直接往下走
+  if (typeof wx === 'undefined' || !wx.loadSubpackage) {
+    console.log('[game] 当前环境不支持分包，跳过加载');
+    onDone();
+    return;
+  }
+
+  drawLoading(stage, '资源加载中', 0, false);
+
+  var task = wx.loadSubpackage({
+    name: 'assets',
+    success: function () {
+      console.log('[game] 资源分包加载完成');
+      onDone();
+    },
+    fail: function (err) {
+      var msg = (err && (err.errMsg || err.message)) || '未知错误';
+      console.error('[game] 分包加载失败：' + msg);
+      drawLoading(stage, '资源加载失败，请退出重进', 0, true);
+    },
+  });
+
+  // 有进度就实时画出来
+  if (task && task.onProgressUpdate) {
+    task.onProgressUpdate(function (res) {
+      drawLoading(stage, '资源加载中', res.progress || 0, false);
+    });
+  }
+}
+
+/**
+ * 在画布上直接画一行加载提示和一条进度条。
+ * 不依赖任何资源，所以加载失败时也能显示。
+ *
+ * @param {Object} stage
+ * @param {string} text    - 提示文字
+ * @param {number} percent - 0~100
+ * @param {boolean} isError - 是否错误态（红色）
+ */
+function drawLoading(stage, text, percent, isError) {
+  var canvas = stage.canvas;
+  if (!canvas) return;
+
+  var ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  var w = canvas.width;
+  var h = canvas.height;
+
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+  // 底色
+  ctx.fillStyle = '#fefeff';
+  ctx.fillRect(0, 0, w, h);
+
+  // 文字
+  var size = Math.max(12, Math.round(w * 0.05));
+  ctx.font = 'bold ' + size + 'px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = isError ? '#c0392b' : '#2c3440';
+  ctx.fillText(text, w / 2, h / 2 - size);
+
+  // 进度条（错误态不画）
+  if (!isError) {
+    var barW = w * 0.6;
+    var barH = Math.max(6, size * 0.4);
+    var bx = (w - barW) / 2;
+    var by = h / 2 + size * 0.4;
+
+    ctx.fillStyle = 'rgba(0,0,0,0.12)';
+    ctx.fillRect(bx, by, barW, barH);
+
+    ctx.fillStyle = '#4a7ebb';
+    ctx.fillRect(bx, by, barW * Math.max(0, Math.min(100, percent)) / 100, barH);
+
+    // 百分比数字
+    ctx.fillStyle = '#2c3440';
+    ctx.font = Math.round(size * 0.7) + 'px sans-serif';
+    ctx.fillText(Math.round(percent) + '%', w / 2, by + barH + size * 0.7);
+  }
+
+  ctx.restore();
+}
+
+/**
+ * 真正的启动：场景装配 + 主循环。
+ * 资源（分包）已就绪后才会被调用。
+ *
+ * @param {Object} cax
+ * @param {Object} stage
+ */
+function boot(cax, stage) {
+  try {
+    // 1. 场景：所有渲染都从 demo.js 里的那一张表格来
     require('./public/core/demo.js').start({ cax: cax, stage: stage });
 
-    // 5. 主循环
+    // 2. 主循环
     startLoop(stage);
 
     // 打印启动成功，带上画布的物理像素尺寸
     console.log('[game] 启动，画布 ' + stage.canvas.width + 'x' + stage.canvas.height);
   } catch (e) {
-    // 任何异常都把错误画到屏幕上，避免卡在微信启动页看不到原因
     showError(e);
   }
 }
