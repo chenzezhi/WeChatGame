@@ -42,11 +42,11 @@ staff  weapon 3     15     4     720  340       0    0        0          0      
 staff  weapon 4     17     8     680  360       0    0        0          0       0    0      88   #7a2fc0 staff
 staff  weapon 5     20     16    640  380       0    0        0          0       0    0      132  #7a2fc0 staff
 
-blade  weapon 1     6      1     2000 220       0    0        0          7       2.2  46     70   #c9d4e0 spin
-blade  weapon 2     8      2     1900 230       0    0        0          7.5     2.4  50     140  #a8bcd4 spin
-blade  weapon 3     10     3     1800 240       0    0        0          8       2.6  54     220  #86a4c8 spin
-blade  weapon 4     13     4     1700 250       0    0        0          8.5     2.8  58     320  #5c82b4 spin
-blade  weapon 5     16     8     1600 260       0    0        0          9       3    62     460  #5c82b4 spin
+blade  weapon 1     6      1     2000 500       0    0        0          7       2.2  46     70   #c9d4e0 spin
+blade  weapon 2     8      2     1900 480       0    0        0          7.5     2.4  50     140  #a8bcd4 spin
+blade  weapon 3     10     3     1800 470       0    0        0          8       2.6  54     220  #86a4c8 spin
+blade  weapon 4     13     4     1700 450       0    0        0          8.5     2.8  58     320  #5c82b4 spin
+blade  weapon 5     16     8     1600 400       0    0        0          9       3    62     460  #5c82b4 spin
 
 heart  heal   1     0      0     0    0         10    0        0          0       0    0      20   #ff6f91 heal
 heart  heal   2     0      0     0    0         20    0        0          0       0    0      40   #ff4d7a heal
