@@ -49,6 +49,11 @@ module.exports = {
    * 有 BOSS 在场时才显示，位置往下留了空间，不会和左上角银币打架。
    */
   bossBanner: '',
+
+  /* 图集帧名：gameMap 图集里那张「BOSS 来袭」
+   * 填了就用图集帧（优先），留空才看 bossBanner 的图片路径
+   */
+  bossBannerFrame: 'drawMapAni',
   bossBannerTopRatio: 0.14,
   bossBannerWidthRatio: 0.8,
 };

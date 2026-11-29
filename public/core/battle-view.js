@@ -32,6 +32,8 @@ const Fire = require('./fire.js');
 const FIRE = require('../config/fire.js');
 const Icons = require('./icons.js');
 const MonsterSheet = require('./monster-sheet.js');
+const Frames = require('./frames.js');
+const assets = require('./asset-manager.js');
 const ICONS = require('../config/icons.js');
 const MONSTER = require('../config/monster.js');
 const texture = require('./texture.js');
@@ -80,6 +82,9 @@ function create(options) {
   const monsterSize = board.cellW * (tpl.monsterSizeRatio == null ? 0.5 : tpl.monsterSizeRatio);
   const campfireSize = board.cellW * (tpl.campfireSizeRatio == null ? 1 : tpl.campfireSizeRatio);
   const fontPx = Math.max(12, Math.round(board.cellW * 0.16));
+
+  // 通用图集（垃圾桶、BOSS 横幅、格子底图都在里面）
+  const gameMapAtlas = assets.atlas('gameMap');
 
   // 怪物精灵图：加载一次
   MonsterSheet.load(MONSTER);
@@ -397,13 +402,21 @@ function create(options) {
     }
 
     // 5.5 BOSS 来袭横幅：场上有 BOSS 才显示，位置在屏幕上方留白处
-    if (bossAlive && bossBanner && bossBanner.image) {
+    if (bossAlive) {
       const bw = battle.width * (MONSTER.bossBannerWidthRatio || 0.8);
-      const bh = bw * (bossBanner.height / bossBanner.width);
-      const bx = (battle.width - bw) / 2;
-      const by = battle.height * (MONSTER.bossBannerTopRatio || 0.14) - bh / 2;
+      const by = battle.height * (MONSTER.bossBannerTopRatio || 0.14);
 
-      ctx.drawImage(bossBanner.image, bx, by, bw, bh);
+      // 优先用图集帧（gameMap 里的「BOSS 来袭」）
+      let drawn = false;
+      if (MONSTER.bossBannerFrame) {
+        drawn = Frames.drawByWidth(ctx, gameMapAtlas, MONSTER.bossBannerFrame, battle.width / 2, by, bw);
+      }
+
+      // 没图集帧就用单独图片
+      if (!drawn && bossBanner && bossBanner.image) {
+        const bh = bw * (bossBanner.height / bossBanner.width);
+        ctx.drawImage(bossBanner.image, (battle.width - bw) / 2, by - bh / 2, bw, bh);
+      }
     }
 
     // 6. 子弹：旋刃自转放大，普通子弹朝目标
@@ -790,9 +803,25 @@ function create(options) {
     ctx.restore();
   }
 
-  // 画垃圾桶；hover 时变红并掀盖子
+  // 画垃圾桶：优先用图集里的 recycle（悬停换 recycle2），没有才代码画
   function drawTrash(ctx, hover) {
     const r = trashRect;
+
+    // 垃圾桶图标来自 gameMap 图集：正常 recycle，悬停 recycle2
+    const name = hover ? 'recycle2' : 'recycle';
+    const iconH = r.h * 1.15;
+
+    if (Frames.draw(ctx, gameMapAtlas, name, r.x + r.w / 2, r.y + r.h / 2, iconH)) {
+      // 悬停时加一层淡淡的红底，给出「可以丢这」的提示
+      if (hover) {
+        ctx.fillStyle = 'rgba(220,70,70,0.22)';
+        roundRectPath(ctx, r.x, r.y, r.w, r.h, r.w * 0.18);
+        ctx.fill();
+      }
+      return;
+    }
+
+    // 兜底：代码画垃圾桶
     const cx = r.x + r.w / 2;
     const cy = r.y + r.h / 2;
 

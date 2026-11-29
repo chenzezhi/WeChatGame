@@ -17,7 +17,7 @@
 module.exports = {
 
   // 素材根目录（包内相对路径，末尾带 /）
-  baseDir: 'src/assets/',
+  baseDir: 'src/assets/合图/',
 
   // 支持的图片格式，按顺序探测（谁先存在用谁）
   imageExtensions: ['png', 'jpg', 'jpeg', 'webp'],
