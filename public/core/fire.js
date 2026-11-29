@@ -114,14 +114,22 @@ function drawBody(ctx, cx, cy, size, timeMs) {
   const L = conf.layout;
   const t = timeMs || 0;
 
+  // 每个部件的横向 / 纵向偏移（都是相对 size 的比例，正数往右下）
+  const dx = function (part) {
+    return cx + size * ((part && part.offsetX) || 0);
+  };
+  const dy = function (part, base) {
+    return base + size * ((part && part.offsetY) || 0);
+  };
+
   // 有底座才画石圈 / 柴火 / 光晕（换成一列八行那张图时就关掉）
   if (conf.useBase !== false) {
-    drawPart(ctx, conf.parts.stone, cx, cy + size * L.stone.offsetY, size * L.stone.scale);
-    drawPart(ctx, conf.parts.log, cx, cy + size * L.log.offsetY, size * L.log.scale);
+    drawPart(ctx, conf.parts.stone, dx(L.stone), dy(L.stone, cy), size * L.stone.scale);
+    drawPart(ctx, conf.parts.log, dx(L.log), dy(L.log, cy), size * L.log.scale);
 
     const pulseMs = L.glow.pulseMs || 520;
     const pulse = 1 + Math.sin((t / pulseMs) * Math.PI * 2) * (L.glow.pulse || 0);
-    drawPart(ctx, conf.parts.glow, cx, cy + size * L.glow.offsetY, size * L.glow.scale * pulse);
+    drawPart(ctx, conf.parts.glow, dx(L.glow), dy(L.glow, cy), size * L.glow.scale * pulse);
   }
 
   // 4. 火焰帧：按 frameMs 逐帧循环
@@ -139,7 +147,7 @@ function drawBody(ctx, cx, cy, size, timeMs) {
     h: g.cellH,
   };
 
-  drawPart(ctx, frame, cx, cy + size * L.flame.offsetY, size * L.flame.scale);
+  drawPart(ctx, frame, dx(L.flame), dy(L.flame, cy), size * L.flame.scale);
 
   return true;
 }
