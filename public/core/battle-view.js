@@ -357,7 +357,21 @@ function create(options) {
 
     Fire.draw(ctx, battle.campfire.x, battle.campfire.y, campfireSize, battle._time);
 
-    // 1.5 篝火右下角：爱心 + 当前耐久
+    // 2. 格子上的卡牌：不旋转，永远朝上摆着
+    // 正在被拖走的那一格先空出来，做出「拔出来」的效果
+    for (let i = 0; i < board.cells.length; i++) {
+      const cell = board.cells[i];
+      if (!cell.card || !cell.card.def) continue;
+      if (cell === dragFromCell) continue;
+
+      // 格子底座（按等级变色）+ 武器图标
+      // 底座和格子同尺寸，放上去正好盖满，不会露出格子边
+      CardArt.drawCell(ctx, cardAtlas, cell.card.level, cell.x + cell.w / 2, cell.y + cell.h / 2, cell.w);
+      drawWeapon(ctx, cell.card.def, cell.x + cell.w / 2, cell.y + cell.h / 2, cardSize);
+      drawBadge(ctx, badgeTextOf(cell.card.def), cell.x + cell.w * 0.86, cell.y + cell.h * 0.9, board.cellW * 0.13);
+    }
+
+    // 2.5 篝火血量：画在卡片之后，才不会被格子上的卡盖住
     // 掉血时爱心会「蹦两下」：先放大再回弹，幅度不大但有反馈
     const st = battle.status();
     const heartBase = campfireSize * 0.26;
@@ -374,20 +388,6 @@ function create(options) {
 
     drawHeartShape(ctx, '#ff4d6d', hx, hy, heartSize);
     drawBadge(ctx, String(Math.round(st.hp)), hx + heartBase * 1.5, hy + heartBase * 0.55, campfireSize * 0.2);
-
-    // 2. 格子上的卡牌：不旋转，永远朝上摆着
-    // 正在被拖走的那一格先空出来，做出「拔出来」的效果
-    for (let i = 0; i < board.cells.length; i++) {
-      const cell = board.cells[i];
-      if (!cell.card || !cell.card.def) continue;
-      if (cell === dragFromCell) continue;
-
-      // 格子底座（按等级变色）+ 武器图标
-      // 底座和格子同尺寸，放上去正好盖满，不会露出格子边
-      CardArt.drawCell(ctx, cardAtlas, cell.card.level, cell.x + cell.w / 2, cell.y + cell.h / 2, cell.w);
-      drawWeapon(ctx, cell.card.def, cell.x + cell.w / 2, cell.y + cell.h / 2, cardSize);
-      drawBadge(ctx, badgeTextOf(cell.card.def), cell.x + cell.w * 0.86, cell.y + cell.h * 0.9, board.cellW * 0.13);
-    }
 
     // 5. 怪物：精英 / 首领用精灵图，普通小怪还是代码画的形状
     let bossAlive = false;
