@@ -574,6 +574,9 @@ Battle.prototype.moveWeapon = function (fromCell, toCell) {
     toCell.card = src;
     toCell.lastFire = -99999;
     fromCell.card = null;
+
+    // 挪动也算「放到格子上」，音效统一走这个钩子
+    if (this.onPlace) this.onPlace(toCell);
     return true;
   }
 
@@ -591,6 +594,9 @@ Battle.prototype.moveWeapon = function (fromCell, toCell) {
   toCell.card = { name: src.name, level: lv, def: def };
   toCell.lastFire = -99999;
   fromCell.card = null;
+
+  // 合成成功也响一声，和放牌用同一个音效
+  if (this.onPlace) this.onPlace(toCell);
   return true;
 };
 
