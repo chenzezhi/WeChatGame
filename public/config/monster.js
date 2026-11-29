@@ -55,5 +55,11 @@ module.exports = {
    */
   bossBannerFrame: 'drawMapAni',
   bossBannerTopRatio: 0.14,
-  bossBannerWidthRatio: 0.8,
+  bossBannerWidthRatio: 1.2,   // 宽度占屏幕比例（1.2 = 比屏幕宽，左右会切一点）
+
+  // 横幅显示总时长，单位毫秒（最后 0.4 秒淡出）
+  bossBannerMs: 3000,
+
+  // 出现时左右摇摆的时长，单位毫秒
+  bossBannerShakeMs: 1500,
 };

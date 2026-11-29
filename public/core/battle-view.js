@@ -401,21 +401,49 @@ function create(options) {
       }
     }
 
-    // 5.5 BOSS 来袭横幅：场上有 BOSS 才显示，位置在屏幕上方留白处
-    if (bossAlive) {
-      const bw = battle.width * (MONSTER.bossBannerWidthRatio || 0.8);
-      const by = battle.height * (MONSTER.bossBannerTopRatio || 0.14);
+    // 5.5 BOSS 来袭横幅：出现时抖动一下，停留，最后淡出
+    if (battle.bossBannerAt >= 0) {
+      const elapsed = battle._time - battle.bossBannerAt;
+      const total = MONSTER.bossBannerMs || 3000;
 
-      // 优先用图集帧（gameMap 里的「BOSS 来袭」）
-      let drawn = false;
-      if (MONSTER.bossBannerFrame) {
-        drawn = Frames.drawByWidth(ctx, gameMapAtlas, MONSTER.bossBannerFrame, battle.width / 2, by, bw);
-      }
+      if (elapsed < total) {
+        const bw = battle.width * (MONSTER.bossBannerWidthRatio || 1.2);
+        const by = battle.height * (MONSTER.bossBannerTopRatio || 0.14);
 
-      // 没图集帧就用单独图片
-      if (!drawn && bossBanner && bossBanner.image) {
-        const bh = bw * (bossBanner.height / bossBanner.width);
-        ctx.drawImage(bossBanner.image, (battle.width - bw) / 2, by - bh / 2, bw, bh);
+        // 最后 0.4 秒淡出
+        const fadeStart = total - 400;
+        const alpha = elapsed > fadeStart ? Math.max(0, (total - elapsed) / 400) : 1;
+
+        // 前 1.5 秒左右摇摆，幅度越来越小
+        let shake = 0;
+        const shakeMs = MONSTER.bossBannerShakeMs || 1500;
+        if (elapsed < shakeMs) {
+          const k = 1 - elapsed / shakeMs;
+          shake = Math.sin(elapsed / 55) * 0.05 * k;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(battle.width / 2, by);
+
+        if (shake) {
+          ctx.rotate(shake);
+          ctx.translate(Math.sin(elapsed / 40) * 6 * (1 - elapsed / shakeMs), 0);
+        }
+
+        // 优先用图集帧（gameMap 里的「BOSS 来袭」）
+        let drawn = false;
+        if (MONSTER.bossBannerFrame) {
+          drawn = Frames.drawByWidth(ctx, gameMapAtlas, MONSTER.bossBannerFrame, 0, 0, bw);
+        }
+
+        // 没图集帧就用单独图片
+        if (!drawn && bossBanner && bossBanner.image) {
+          const bh = bw * (bossBanner.height / bossBanner.width);
+          ctx.drawImage(bossBanner.image, -bw / 2, -bh / 2, bw, bh);
+        }
+
+        ctx.restore();
       }
     }
 
@@ -807,19 +835,16 @@ function create(options) {
   function drawTrash(ctx, hover) {
     const r = trashRect;
 
-    // 垃圾桶图标来自 gameMap 图集：正常 recycle，悬停 recycle2
-    const name = hover ? 'recycle2' : 'recycle';
-    const iconH = r.h * 1.15;
+    const cx = r.x + r.w / 2;
+    const cy = r.y + r.h / 2;
 
-    if (Frames.draw(ctx, gameMapAtlas, name, r.x + r.w / 2, r.y + r.h / 2, iconH)) {
-      // 悬停时加一层淡淡的红底，给出「可以丢这」的提示
-      if (hover) {
-        ctx.fillStyle = 'rgba(220,70,70,0.22)';
-        roundRectPath(ctx, r.x, r.y, r.w, r.h, r.w * 0.18);
-        ctx.fill();
-      }
-      return;
+    // 悬停时先在底部铺一层「红光」（recycle2 本身就是淡红底色图）
+    if (hover) {
+      Frames.draw(ctx, gameMapAtlas, 'recycle2', cx, cy, r.h * 1.5);
     }
+
+    // 上面永远画垃圾桶本体
+    if (Frames.draw(ctx, gameMapAtlas, 'recycle', cx, cy, r.h * 1.15)) return;
 
     // 兜底：代码画垃圾桶
     const cx = r.x + r.w / 2;

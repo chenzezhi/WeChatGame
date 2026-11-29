@@ -130,6 +130,7 @@ function Battle(deps) {
   this.lastWaveBonus = 0;   // 最近一次通关奖励了多少银币
   this.viewZoom = 1;        // 画面当前缩放，由 battle-view 每帧写入
   this.hpPulseT = 0;        // 掉血后爱心脉动剩余时间，单位毫秒
+  this.bossBannerAt = -1;   // BOSS 首次出现的时间戳，-1 表示还没出现
 
   // 速度卡效果：乘几、还剩多少毫秒
   this.speedBoost = { mul: 1, left: 0 };
@@ -487,6 +488,11 @@ Battle.prototype._spawnOne = function () {
 
   const p = this._spawnPoint();
   this.monsters.push(new Monster(item.rec, p.x, p.y, this.cx, this.cy, item.hpMul));
+
+  // 第一只 BOSS 出现时记下时间，横幅据此播抖动 + 淡出
+  if (item.rec.kind === 'boss' && this.bossBannerAt < 0) {
+    this.bossBannerAt = this._time;
+  }
 };
 
 /* ---------------- 开火 ---------------- */
@@ -1092,6 +1098,8 @@ Battle.prototype.restart = function () {
   this.refreshCount = 0;
   this.selected = null;
   this.speedBoost = { mul: 1, left: 0 };
+
+  this.bossBannerAt = -1;
 
   this.gacha.phase = 'off';
   this.gacha.saved = null;
