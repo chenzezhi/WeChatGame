@@ -49,7 +49,7 @@ function drawRect(ctx, atlas, name, x, y, w, h) {
 // size - 格子边长
 function drawCell(ctx, atlas, level, cx, cy, size) {
   const ART = require('../config/art.js');
-  const name = ART.cellBg[Math.max(0, Math.min(4, (level || 1) - 1))];
+  const name = ART.bg[Math.max(0, Math.min(4, (level || 1) - 1))];
   if (!name) return false;
 
   return drawRect(ctx, atlas, name, cx - size / 2, cy - size / 2, size, size);
@@ -60,7 +60,7 @@ function drawCell(ctx, atlas, level, cx, cy, size) {
 // x, y, w, h - 卡槽矩形
 function drawSlot(ctx, atlas, level, x, y, w, h) {
   const ART = require('../config/art.js');
-  const name = ART.slotBg[Math.max(0, Math.min(4, (level || 1) - 1))];
+  const name = ART.bg[Math.max(0, Math.min(4, (level || 1) - 1))];
   if (!name) return false;
 
   return drawRect(ctx, atlas, name, x, y, w, h);

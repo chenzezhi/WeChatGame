@@ -26,6 +26,7 @@ module.exports = {
    * 名字必须和 json 里的帧名前缀一致（不带最后的 _帧号）
    */
   actions: {
+    normal: { walk: '9591-walk1', atk: '9591-atk1' },
     elite: { walk: '9591-walk1', atk: '9591-atk1' },
     boss: { walk: '9591-walk2', atk: '9591-atk2' },
   },
@@ -34,6 +35,7 @@ module.exports = {
    * 首领特意做得很大，一眼能看出是 BOSS
    */
   size: {
+    normal: 0.55,
     elite: 0.85,
     boss: 1.8,
   },
