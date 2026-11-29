@@ -98,6 +98,9 @@ function create(options) {
     zoom: tpl.battleZoom || 0.5,
   });
 
+  // 图集一就绪就把树烘焙好（趁加载阶段做完，别等玩家进游戏才卡一下）
+  MapDecor.prewarm(mapAtlas, decor);
+
   // 怪物精灵图：加载一次
   MonsterSheet.load(MONSTER);
 
