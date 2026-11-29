@@ -30,6 +30,17 @@ module.exports = {
     'prop_bg_5',   // 5 级：红
   ],
 
+  /* ★ 地图素材包（树木 / 篝火底座）
+   * 图集名要能和 asset-manager 拼出路径：src/assets/合图/<名字>.png
+   * fireBase - 篝火底座（石砌火盆）
+   * trees    - 边缘随机撒的树 / 草丛，可以自己加减
+   */
+  mapAtlas: '游戏地图素材包1',
+  fireBase: 'unFire',
+  fireBaseWidthRatio: 1.15,   // 底座宽度占篝火尺寸的比例
+  fireBaseOffsetY: 0.34,      // 底座中心相对篝火的纵向偏移（正数往下）
+  trees: ['sleepTree', 'tree1', 'tree2'],
+
   /* 武器图标（可选）
    * 填了就用图集里的图，留空继续用代码画的形状。
    */

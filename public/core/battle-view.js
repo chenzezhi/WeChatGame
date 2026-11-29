@@ -34,6 +34,8 @@ const Icons = require('./icons.js');
 const MonsterSheet = require('./monster-sheet.js');
 const Frames = require('./frames.js');
 const CardArt = require('./card-art.js');
+const MapDecor = require('./map-decor.js');
+const ART = require('../config/art.js');
 const assets = require('./asset-manager.js');
 const ICONS = require('../config/icons.js');
 const MONSTER = require('../config/monster.js');
@@ -85,6 +87,10 @@ function create(options) {
   // 通用图集（垃圾桶、BOSS 横幅、格子底图都在里面）
   const gameMapAtlas = assets.atlas('gameMap');
   const cardAtlas = assets.atlas('武器和格子底座');
+  const mapAtlas = assets.atlas(ART.mapAtlas);
+
+  // 地图边缘的树木：生成一次，每帧照着画
+  const decor = MapDecor.build(board);
 
   // 怪物精灵图：加载一次
   MonsterSheet.load(MONSTER);
@@ -330,7 +336,16 @@ function create(options) {
     ctx.save();
     World.apply(ctx);
 
-    // 1. 篝火：只用精灵图，没图就不画
+    // 0. 地图边缘的树（最底层装饰）
+    MapDecor.draw(ctx, mapAtlas, decor);
+
+    // 1. 篝火：先画底座，再画火
+    const fbW = campfireSize * (ART.fireBaseWidthRatio || 1.15);
+    Frames.drawByWidth(ctx, mapAtlas, ART.fireBase,
+      battle.campfire.x,
+      battle.campfire.y + campfireSize * (ART.fireBaseOffsetY || 0.34),
+      fbW);
+
     Fire.draw(ctx, battle.campfire.x, battle.campfire.y, campfireSize, battle._time);
 
     // 1.5 篝火右下角：爱心 + 当前耐久
