@@ -491,6 +491,9 @@ function create(options) {
             const pv = battle.gacha.preview[i];
             if (pv) {
               const drift = ((battle.gacha.t % 120) / 120) * slot.h * 0.12;
+
+              // 底座跟着等级变色，滚动时看起来就是一张张卡在过
+              CardArt.drawSlot(ctx, cardAtlas, pv.level, slot.x, slot.y, slot.w, slot.h);
               drawWeapon(ctx, pv, slot.x + slot.w / 2, slot.y + slot.h * 0.4 + drift, slotIconSize);
             }
             continue;
