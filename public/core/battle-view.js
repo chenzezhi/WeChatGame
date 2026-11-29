@@ -359,7 +359,8 @@ function create(options) {
       if (cell === dragFromCell) continue;
 
       // 格子底座（按等级变色）+ 武器图标
-      CardArt.drawCell(ctx, cardAtlas, cell.card.level, cell.x + cell.w / 2, cell.y + cell.h / 2, cell.w * 0.92);
+      // 底座和格子同尺寸，放上去正好盖满，不会露出格子边
+      CardArt.drawCell(ctx, cardAtlas, cell.card.level, cell.x + cell.w / 2, cell.y + cell.h / 2, cell.w);
       drawWeapon(ctx, cell.card.def, cell.x + cell.w / 2, cell.y + cell.h / 2, cardSize);
       drawBadge(ctx, badgeTextOf(cell.card.def), cell.x + cell.w * 0.86, cell.y + cell.h * 0.9, board.cellW * 0.13);
     }
