@@ -3,83 +3,38 @@
 /* ==================== 功能 ====================
  * MonsterSheet —— 怪物精灵图（Cocos 图集）
  *
- * 读一份 Cocos 导出的 json（帧名带动作和帧号，比如 9591-walk1_06），
- * 按动作分组后逐帧播放。支持裁剪帧对齐（不抖）和 y 轴翻转。
+ * 底层直接用 cocos-atlas（它已经处理好「旋转帧烘焙」和名字索引），
+ * 这一层只做两件事：
+ *   1. 按 名字_帧号 把帧分组成一个个动作（walk1 / atk1 / ...）
+ *   2. 按时间取当前帧，用 ctx 画出来（含裁剪帧对齐）
  * ==============================================*/
 
 /* ==================== 用法 ====================
- * const MonsterSheet = require('./monster-sheet.js');
- * const MONSTER = require('../config/monster.js');
- *
  * MonsterSheet.load(MONSTER);
  * MonsterSheet.ready();
- * MonsterSheet.actions();                          // ['9591-walk1', ...]
+ * MonsterSheet.actions();
  * MonsterSheet.draw(ctx, '9591-walk1', t, cx, cy, h);
  * ==============================================*/
 
 /* ==================== 注意 ====================
- * rect.y 是从图片顶部算的（和 canvas 一致），直接用；
- * v 偏移在 offset 里（y 向上为正），要把裁剪块摆回原始框的中心。
+ * 图集里 rotated 的帧在 cocos-atlas 里已经烘焙成不旋转的小图，
+ * 所以这里可以统一按「源矩形 + 缩放」画，不会出现歪掉或切错的问题。
  *
- * 每帧裁剪尺寸不一样（trimmed），必须用 originalSize + offset 摆回同一个框，
- * 否则播放时会一帧大一点、位置抖一下。
+ * 裁剪帧对齐公式（offset 是裁剪块相对原始框中心的偏移，y 向上为正）：
+ *   dx = cx + offsetX * scale - dw / 2
+ *   dy = cy - offsetY * scale - dh / 2
  * ==============================================*/
 
-const texture = require('./texture.js');
+const cocosAtlas = require('./cocos-atlas.js');
 
-// 图片（texture.load 的结果）
-let img = null;
+// 图集对象
+let map = null;
 
-// 动作名 -> 帧数组（按帧号排好序）
+// 动作名 -> [{ idx, name }, ...]（按帧号排好序）
 let groups = {};
 
 // 配置
 let conf = null;
-
-// 把 json 摊平成帧列表，并按动作分组
-// data - json 解析结果（外壳套了好几层，递归翻到底）
-// 返回 { 动作名: [帧, ...] }
-function groupFrames(data) {
-  const out = {};
-
-  function walk(node) {
-    if (!node || typeof node !== 'object') return;
-
-    if (Array.isArray(node)) {
-      for (let i = 0; i < node.length; i++) walk(node[i]);
-      return;
-    }
-
-    // 命中帧
-    if (node.name && node.rect) {
-      const m = String(node.name).match(/^(.*?)_(\d+)$/);
-
-      if (m) {
-        const action = m[1];
-        const idx = Number(m[2]);
-
-        if (!out[action]) out[action] = [];
-        out[action].push({ idx: idx, f: node });
-      }
-      return;
-    }
-
-    for (const k in node) {
-      if (Object.prototype.hasOwnProperty.call(node, k)) walk(node[k]);
-    }
-  }
-
-  walk(data);
-
-  // 按帧号排序，剥掉外层包装
-  const ret = {};
-  for (const action in out) {
-    ret[action] = out[action]
-      .sort(function (a, b) { return a.idx - b.idx; })
-      .map(function (x) { return x.f; });
-  }
-  return ret;
-}
 
 // 加载图集
 // cfg - public/config/monster.js
@@ -87,40 +42,46 @@ function load(cfg) {
   conf = cfg || {};
   groups = {};
 
-  // 1. 读 json
-  try {
-    if (typeof wx === 'undefined' || !wx.getFileSystemManager) {
-      throw new Error('当前环境读不了包内文件');
-    }
+  map = cocosAtlas.create({ image: cfg.png, jsonPath: cfg.json });
 
-    const text = wx.getFileSystemManager().readFileSync(cfg.json, 'utf8');
-    groups = groupFrames(JSON.parse(text));
+  map.onReady(function () {
+    buildGroups();
 
     const names = Object.keys(groups);
     console.log('[monster-sheet] 动作 ' + names.length + ' 个：' + names.join(', '));
+  });
 
-  } catch (err) {
-    console.error('[monster-sheet] json 读取失败：' + err.message);
+  map.onError(function (err) {
+    console.error('[monster-sheet] 加载失败：' + ((err && err.message) || err));
+  });
+}
+
+// 把 名字_帧号 分组
+function buildGroups() {
+  groups = {};
+  if (!map || !map.names) return;
+
+  for (let i = 0; i < map.names.length; i++) {
+    const name = map.names[i];
+    const m = String(name).match(/^(.*?)_(\d+)$/);
+    if (!m) continue;
+
+    const action = m[1];
+    const idx = Number(m[2]);
+
+    if (!groups[action]) groups[action] = [];
+    groups[action].push({ idx: idx, name: name });
   }
 
-  // 2. 读图
-  if (cfg.png) {
-    texture.load(
-      cfg.png,
-      function (t) {
-        img = t;
-        console.log('[monster-sheet] 图 ' + t.width + 'x' + t.height);
-      },
-      function (err) {
-        console.warn('[monster-sheet] 图加载失败：' + err.message);
-      }
-    );
+  // 按帧号排序
+  for (const action in groups) {
+    groups[action].sort(function (a, b) { return a.idx - b.idx; });
   }
 }
 
-// 是否可用（图 + json 都就绪）
+// 是否可用
 function ready() {
-  return !!(img && img.image && Object.keys(groups).length);
+  return !!(map && map.ready && Object.keys(groups).length);
 }
 
 // 所有动作名
@@ -133,10 +94,10 @@ function count(action) {
   return groups[action] ? groups[action].length : 0;
 }
 
-// 把某个动作的某一帧画出来
+// 画某个动作的一帧
 // ctx - Canvas 2D 上下文
 // action - 动作名
-// tMs - 这个动作已经播了多久，单位毫秒
+// tMs - 这个动作已播放多久，单位毫秒
 // cx, cy - 怪物中心，单位 px
 // targetH - 目标高度，单位 px
 // 返回 true 表示画出来了
@@ -148,33 +109,30 @@ function draw(ctx, action, tMs, cx, cy, targetH) {
 
   const frameMs = (conf && conf.frameMs) || 100;
   const i = Math.floor((tMs || 0) / frameMs) % list.length;
-  const f = list[i];
 
-  const r = f.rect;
-  const ow = (f.originalSize && f.originalSize.width) || r.width;
-  const oh = (f.originalSize && f.originalSize.height) || r.height;
+  let f = null;
+  try {
+    f = map.get(list[i].name);
+  } catch (e) {
+    return false;
+  }
+  if (!f) return false;
+
+  // 原始框尺寸（未裁剪）
+  const ow = f.width || f.w;
+  const oh = f.height || f.h;
 
   const scale = targetH / oh;
+  const dw = f.w * scale;
+  const dh = f.h * scale;
 
-  const ox = (f.offset && f.offset.x) || 0;
-  const oy = (f.offset && f.offset.y) || 0;
+  const ox = f.offsetX || 0;
+  const oy = f.offsetY || 0;
 
-  // 源矩形：rect.y 就是从图片顶部算的，直接用，不要再翻
-  const srcY = r.y;
+  const dx = cx + ox * scale - dw / 2;
+  const dy = cy - oy * scale - dh / 2;
 
-  const dw = r.width * scale;
-  const dh = r.height * scale;
-
-  // 目标位置：
-  // offset 是「裁剪块中心」相对「原始框中心」的偏移（y 向上为正）
-  const boxLeft = cx - (ow * scale) / 2;
-  const boxTop = cy - (oh * scale) / 2;
-
-  const trimCenterX = boxLeft + (ow / 2 + ox) * scale;
-  const trimCenterY = boxTop + (oh / 2 - oy) * scale;
-
-  const dx = trimCenterX - dw / 2;
-  const dy = trimCenterY - dh / 2;
+  const src = f.image || map.image;
 
   ctx.save();
 
@@ -184,7 +142,7 @@ function draw(ctx, action, tMs, cx, cy, targetH) {
     ctx.scale(-1, 1);
   }
 
-  ctx.drawImage(img.image, r.x, srcY, r.width, r.height, dx, dy, dw, dh);
+  ctx.drawImage(src, f.x, f.y, f.w, f.h, dx, dy, dw, dh);
 
   ctx.restore();
   return true;
