@@ -89,8 +89,13 @@ function create(options) {
   const cardAtlas = assets.atlas('武器和格子底座');
   const mapAtlas = assets.atlas(ART.mapAtlas);
 
-  // 地图边缘的树木：生成一次，每帧照着画
-  const decor = MapDecor.build(board);
+  // 地图边缘的树木：按「战斗缩放后的可视范围」铺满，生成一次就好
+  // 因为缩放是瞬间完成的，必须提前把屏幕外那片也铺好，否则边缘会空
+  const decor = MapDecor.build(board, {
+    width: battle.width,
+    height: battle.height,
+    zoom: tpl.battleZoom || 0.5,
+  });
 
   // 怪物精灵图：加载一次
   MonsterSheet.load(MONSTER);
