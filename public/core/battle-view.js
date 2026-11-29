@@ -581,15 +581,15 @@ function create(options) {
       ctx.textBaseline = 'middle';
 
       const text = '豹子！+' + battle.gacha.reward + ' 银币';
-      const cx = battle.width / 2;
-      const cy = shop && shop.slots && shop.slots[0] ? shop.slots[0].y + shop.slots[0].h / 2 : battle.height * 0.85;
+      const jx = battle.width / 2;
+      const jy = shop && shop.slots && shop.slots[0] ? shop.slots[0].y + shop.slots[0].h / 2 : battle.height * 0.85;
 
       ctx.lineWidth = Math.max(3, size * 0.14);
       ctx.strokeStyle = 'rgba(0,0,0,0.65)';
-      ctx.strokeText(text, cx, cy);
+      ctx.strokeText(text, jx, jy);
 
       ctx.fillStyle = '#ffd94a';
-      ctx.fillText(text, cx, cy);
+      ctx.fillText(text, jx, jy);
     }
 
     // 弹一下的提示：2 秒后自动消失，最后 0.3 秒淡出
@@ -602,16 +602,16 @@ function create(options) {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
-      const cx = battle.width / 2;
-      const cy = battle.height * 0.58;
+      const tx = battle.width / 2;
+      const ty = battle.height * 0.58;
 
       ctx.globalAlpha = alpha;
       ctx.lineWidth = Math.max(3, size * 0.16);
       ctx.strokeStyle = 'rgba(0,0,0,0.6)';
-      ctx.strokeText(toastText, cx, cy);
+      ctx.strokeText(toastText, tx, ty);
 
       ctx.fillStyle = '#ffe9c9';
-      ctx.fillText(toastText, cx, cy);
+      ctx.fillText(toastText, tx, ty);
       ctx.globalAlpha = 1;
     }
 
