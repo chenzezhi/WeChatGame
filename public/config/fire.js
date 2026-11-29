@@ -49,13 +49,15 @@ module.exports = {
     log: { x: 0.80, y: 0.50, w: 0.185, h: 0.20 },
   },
 
-  /* 各部件画多大（相对篝火整体 size）
-   * 偏移也是相对 size：正的往下、负的往上
+  /* 各部件的位置与大小（都相对篝火整体 size）
+   * scale   - 缩放倍数
+   * offsetX - 横向偏移，正数往右（0.05 ≈ 右移 5%）
+   * offsetY - 纵向偏移，正数往下
    */
   layout: {
-    stone: { scale: 1.05, offsetY: 0.2 },
-    log: { scale: 1.0, offsetY: 0.12 },
-    glow: { scale: 1.6, offsetY: -0.08, pulse: 0.08, pulseMs: 520 },
-    flame: { scale: 1.05, offsetY: -0.2 },
+    stone: { scale: 1.05, offsetX: 0, offsetY: 0.2 },
+    log: { scale: 1.0, offsetX: 0, offsetY: 0.12 },
+    glow: { scale: 1.6, offsetX: 0, offsetY: -0.08, pulse: 0.08, pulseMs: 520 },
+    flame: { scale: 1.05, offsetX: 0, offsetY: -0.2 },
   },
 };
