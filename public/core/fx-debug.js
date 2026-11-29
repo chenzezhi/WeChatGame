@@ -3,10 +3,10 @@
 /* ==================== 功能 ====================
  * FxDebug —— 特效切图的调试视图
  *
- * 把特效大图（半透明）铺在屏幕上，再用方框画出 json 里每一个切图矩形，
- * 一眼就能看出方框有没有套准图上的小图。
- *
- * 旋转帧用红框、普通帧用蓝框，左上角显示统计数字。
+ * 把特效大图（半透明）铺在屏幕上，再用两种颜色的方框画切图矩形：
+ *   蓝框 = json 里的 y 直接用
+ *   绿框 = y 在大图高度内上下翻转
+ * 哪一套正好套住图上的小图，就说明哪套约定是对的。
  * ==============================================*/
 
 /* ==================== 用法 ====================
@@ -103,20 +103,31 @@ function draw(ctx, w, h) {
 
     if (f.rotated) rotated++;
 
-    // 旋转帧红框，普通帧蓝框
-    ctx.strokeStyle = f.rotated ? '#e02020' : '#0070ff';
-    ctx.lineWidth = f.rotated ? 2 : 1;
-
+    // 方案 A（蓝）：json 里的 y 直接用
+    ctx.strokeStyle = '#0070ff';
+    ctx.lineWidth = 1;
     ctx.strokeRect(ox + r.x * s, oy + r.y * s, r.width * s, r.height * s);
+
+    // 方案 B（绿）：把 y 在大图高度内上下翻转，即 y' = 图高 - y - 帧高
+    var y2 = img.height - r.y - r.height;
+    ctx.strokeStyle = '#00b050';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(ox + r.x * s, oy + y2 * s, r.width * s, r.height * s);
   }
 
   // 顶部信息
   ctx.fillStyle = '#000';
   text(ctx, '特效 ' + (FXCFG.effects[target] || {}).name +
     '  图 ' + img.width + 'x' + img.height +
-    '  帧 ' + frames.length + '（旋转 ' + rotated + '，红框）', 12, 24);
+    '  帧 ' + frames.length + '（旋转 ' + rotated + '）', 12, 24);
 
-  text(ctx, '蓝/红框 = json 切图矩形，看它有没有正好套住图上的小图', 12, h - 16);
+  // 颜色说明
+  ctx.fillStyle = '#0070ff';
+  text(ctx, '■ 蓝框 = json 原样', 12, 50);
+  ctx.fillStyle = '#00b050';
+  text(ctx, '■ 绿框 = y 上下翻转', 12, 74);
+  ctx.fillStyle = '#000';
+  text(ctx, '看哪一套框正好套住图上的小图', 12, h - 16);
 }
 
 // 画一行字
