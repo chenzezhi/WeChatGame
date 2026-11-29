@@ -33,6 +33,7 @@ const FIRE = require('../config/fire.js');
 const Icons = require('./icons.js');
 const MonsterSheet = require('./monster-sheet.js');
 const Frames = require('./frames.js');
+const CardArt = require('./card-art.js');
 const assets = require('./asset-manager.js');
 const ICONS = require('../config/icons.js');
 const MONSTER = require('../config/monster.js');
@@ -85,6 +86,7 @@ function create(options) {
 
   // 通用图集（垃圾桶、BOSS 横幅、格子底图都在里面）
   const gameMapAtlas = assets.atlas('gameMap');
+  const cardAtlas = assets.atlas('武器和格子底座');
 
   // 怪物精灵图：加载一次
   MonsterSheet.load(MONSTER);
@@ -364,6 +366,8 @@ function create(options) {
       if (!cell.card || !cell.card.def) continue;
       if (cell === dragFromCell) continue;
 
+      // 格子底座（按等级变色）+ 武器图标
+      CardArt.drawCell(ctx, cardAtlas, cell.card.level, cell.x + cell.w / 2, cell.y + cell.h / 2, cell.w * 0.92);
       drawWeapon(ctx, cell.card.def, cell.x + cell.w / 2, cell.y + cell.h / 2, cardSize);
       drawBadge(ctx, badgeTextOf(cell.card.def), cell.x + cell.w * 0.86, cell.y + cell.h * 0.9, board.cellW * 0.13);
     }
@@ -479,10 +483,10 @@ function create(options) {
         for (let i = 0; i < shop.slots.length; i++) {
           const slot = shop.slots[i];
 
-          // 槽位底板：一块圆角深色块，保证卡牌有底
-          ctx.fillStyle = build ? 'rgba(18,22,30,0.72)' : 'rgba(18,22,30,0.0)';
-          roundRectPath(ctx, slot.x, slot.y, slot.w, slot.h, slot.w * 0.12);
-          ctx.fill();
+          // 槽位底座：用图集里的竖长条，按卡牌等级上色
+          if (build && slot.weapon && !slot.sold) {
+            CardArt.drawSlot(ctx, cardAtlas, slot.level, slot.x, slot.y, slot.w, slot.h);
+          }
 
           if (!build) continue;
 
@@ -558,9 +562,15 @@ function create(options) {
       drawButton(ctx, restartButton, COLOR.fightBtn, null, true);
     }
 
-    // 9. 拖拽中的武器跟着手指，并在上方显示核心属性
+    // 9. 拖拽：底座 + 图标整体跟手，大小不变（不再缩小）
     if (dragPoint && dragDef) {
-      drawWeaponAimed(ctx, dragDef, dragPoint.x, dragPoint.y, slotIconSize * 0.8, -Math.PI / 2);
+      const lv = dragDef.level || 1;
+      const gw = slotIconSize * 1.15;
+      const gh = gw * 1.35;
+
+      CardArt.drawSlot(ctx, cardAtlas, lv, dragPoint.x - gw / 2, dragPoint.y - gh / 2, gw, gh);
+      drawWeapon(ctx, dragDef, dragPoint.x, dragPoint.y, slotIconSize);
+
       drawDragHint(ctx, dragDef);
     }
 
