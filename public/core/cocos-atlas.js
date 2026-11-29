@@ -77,6 +77,10 @@ function AtlasMap(options) {
   this._errorCbs = [];                        // 等待加载失败的回调
   this._loading = false;                      // 是否正在加载
   this._autoLoad = options.autoLoad !== false;
+
+  // 是否把帧的 y 在大图高度内上下翻转
+  // 给「y 是左下角原点」的图集（比如从 plist 转出来的）用
+  this.flipY = !!options.flipY;
 }
 
 // 初始化：读 json → 建帧 → 建序号索引 → 开始加载
@@ -255,6 +259,9 @@ AtlasMap.prototype._onImage = function (t) {
   this.imageWidth = t.width;
   this.imageHeight = t.height;
 
+  // 需要翻转的图集：先把每帧的 y 改对，再烘焙旋转帧
+  if (this.flipY) this._flipY();
+
   try {
     this._bake();
   } catch (err) {
@@ -284,6 +291,20 @@ AtlasMap.prototype._onFail = function (err) {
   var cbs = this._errorCbs;
   this._errorCbs = [];
   fire(cbs, this.error);
+};
+
+
+/* --------------------------------------------------------------------------
+ * y 轴翻转
+ * ------------------------------------------------------------------------ */
+
+// 把每帧的 y 从「左下角原点」改成「左上角原点」
+// 公式：y' = 图高 - y - 帧高
+AtlasMap.prototype._flipY = function () {
+  for (var i = 0; i < this.names.length; i++) {
+    var f = this.frames[this.names[i]];
+    f.y = this.imageHeight - f.y - f.h;
+  }
 };
 
 

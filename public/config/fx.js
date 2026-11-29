@@ -30,6 +30,9 @@ module.exports = {
   // 等重新配对后再加回来
   preload: [],
 
+  // 调试视图里看哪张特效（配合 config/art.js 的 fxDebug）
+  debugTarget: 'boom',
+
   // 事件键 -> 特效
   effects: {
     // 爆炸：怪物阵亡（已按原图验证过坐标，可放心用）

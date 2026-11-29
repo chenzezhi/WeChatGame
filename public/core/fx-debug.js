@@ -3,10 +3,10 @@
 /* ==================== 功能 ====================
  * FxDebug —— 特效切图的调试视图
  *
- * 把特效大图（半透明）铺在屏幕上，再用两种颜色的方框画切图矩形：
- *   蓝框 = json 里的 y 直接用
- *   绿框 = y 在大图高度内上下翻转
- * 哪一套正好套住图上的小图，就说明哪套约定是对的。
+ * 把特效大图（半透明）铺在屏幕上，再用方框画出切图矩形，
+ * 一眼就能看出方框有没有套准图上的小图。
+ *
+ * 普通帧绿框、旋转帧红框，左上角显示图的尺寸和帧数。
  * ==============================================*/
 
 /* ==================== 用法 ====================
@@ -34,8 +34,12 @@ var img = null;
 // 是否已经开始加载
 var started = false;
 
-// 调试哪个特效
-var target = 'boom';
+// 调试哪个特效，取自 config/fx.js 的 debugTarget
+// 可以写 effects 里的键名（如 'boom'），也可以直接写文件名（如 '1014_hit'）
+var target = FXCFG.debugTarget || 'boom';
+
+// 实际用的文件名（不带扩展名）
+var fileName = '';
 
 // 读 json + 载图，只做一次
 function load() {
@@ -43,9 +47,9 @@ function load() {
   started = true;
 
   var e = FXCFG.effects[target];
-  if (!e) return;
+  fileName = (e && e.name) || target;
 
-  var base = FXCFG.dir + e.name;
+  var base = FXCFG.dir + fileName;
 
   try {
     var fs = wx.getFileSystemManager();
@@ -103,31 +107,26 @@ function draw(ctx, w, h) {
 
     if (f.rotated) rotated++;
 
-    // 方案 A（蓝）：json 里的 y 直接用
-    ctx.strokeStyle = '#0070ff';
-    ctx.lineWidth = 1;
-    ctx.strokeRect(ox + r.x * s, oy + r.y * s, r.width * s, r.height * s);
-
-    // 方案 B（绿）：把 y 在大图高度内上下翻转，即 y' = 图高 - y - 帧高
+    // 已确认：plist 的 xy 就是左上角原点，所以这里的 y 要在大图高度内翻回去
     var y2 = img.height - r.y - r.height;
-    ctx.strokeStyle = '#00b050';
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = f.rotated ? '#e02020' : '#00b050';
+    ctx.lineWidth = f.rotated ? 2 : 1;
     ctx.strokeRect(ox + r.x * s, oy + y2 * s, r.width * s, r.height * s);
   }
 
   // 顶部信息
   ctx.fillStyle = '#000';
-  text(ctx, '特效 ' + (FXCFG.effects[target] || {}).name +
+  text(ctx, '特效 ' + fileName +
     '  图 ' + img.width + 'x' + img.height +
     '  帧 ' + frames.length + '（旋转 ' + rotated + '）', 12, 24);
 
   // 颜色说明
-  ctx.fillStyle = '#0070ff';
-  text(ctx, '■ 蓝框 = json 原样', 12, 50);
   ctx.fillStyle = '#00b050';
-  text(ctx, '■ 绿框 = y 上下翻转', 12, 74);
+  text(ctx, '■ 绿框 = 普通帧', 12, 50);
+  ctx.fillStyle = '#e02020';
+  text(ctx, '■ 红框 = 旋转帧', 12, 74);
   ctx.fillStyle = '#000';
-  text(ctx, '看哪一套框正好套住图上的小图', 12, h - 16);
+  text(ctx, '方框应该正好套住图上的小图', 12, h - 16);
 }
 
 // 画一行字

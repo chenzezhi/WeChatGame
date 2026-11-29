@@ -81,6 +81,7 @@ function prepare(name) {
   var map = cocosAtlas.create({
     image: dir + name + '.png',
     jsonPath: dir + name + '.json',
+    flipY: true,       // 特效合图的 y 是左下角原点，要翻成左上角
   });
 
   rec.map = map;
