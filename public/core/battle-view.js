@@ -31,7 +31,9 @@ const Bgm = require('./bgm.js');
 const Fire = require('./fire.js');
 const FIRE = require('../config/fire.js');
 const Icons = require('./icons.js');
+const MonsterSheet = require('./monster-sheet.js');
 const ICONS = require('../config/icons.js');
+const MONSTER = require('../config/monster.js');
 const texture = require('./texture.js');
 
 // 界面色
@@ -78,6 +80,17 @@ function create(options) {
   const monsterSize = board.cellW * (tpl.monsterSizeRatio == null ? 0.5 : tpl.monsterSizeRatio);
   const campfireSize = board.cellW * (tpl.campfireSizeRatio == null ? 1 : tpl.campfireSizeRatio);
   const fontPx = Math.max(12, Math.round(board.cellW * 0.16));
+
+  // 怪物精灵图：加载一次
+  MonsterSheet.load(MONSTER);
+
+  // BOSS 横幅（留空就不画）
+  let bossBanner = null;
+  if (MONSTER.bossBanner) {
+    texture.load(MONSTER.bossBanner,
+      function (t) { bossBanner = t; },
+      function (err) { console.warn('[battle-view] BOSS 横幅加载失败：' + err.message); });
+  }
 
   // 图标（银币 / 爱心 / 菜单图标）：加载一次
   Icons.load(ICONS);
@@ -350,10 +363,47 @@ function create(options) {
       drawBadge(ctx, badgeTextOf(cell.card.def), cell.x + cell.w * 0.86, cell.y + cell.h * 0.9, board.cellW * 0.13);
     }
 
-    // 5. 怪物
+    // 5. 怪物：精英 / 首领用精灵图，普通小怪还是代码画的形状
+    let bossAlive = false;
+
     for (let i = 0; i < battle.monsters.length; i++) {
       const m = battle.monsters[i];
-      drawMonster(ctx, m.x, m.y, monsterSize, m.maxHp ? m.hp / m.maxHp : 1, m.rec.kind);
+      const kind = m.rec.kind;
+
+      if (kind === 'boss') bossAlive = true;
+
+      const act = MONSTER.actions[kind];
+      const sizeRatio = MONSTER.size[kind];
+
+      if (act && sizeRatio && MonsterSheet.ready()) {
+        const hh = board.cellW * sizeRatio;
+        const action = m.attacking ? act.atk : act.walk;
+        MonsterSheet.draw(ctx, action, m.animT, m.x, m.y, hh);
+      } else {
+        drawMonster(ctx, m.x, m.y, monsterSize, m.maxHp ? m.hp / m.maxHp : 1, kind);
+      }
+
+      // 血条：精灵图没有内置血条，这里补一条
+      if (act && MonsterSheet.ready() && m.maxHp > 1) {
+        const bw = board.cellW * (sizeRatio || 0.6) * 0.7;
+        const bh = Math.max(3, board.cellW * 0.02);
+        const bx = m.x - bw / 2;
+        const by = m.y - board.cellW * (sizeRatio || 0.6) * 0.5 - bh * 2;
+        ctx.fillStyle = COLOR.hpBack;
+        ctx.fillRect(bx, by, bw, bh);
+        ctx.fillStyle = COLOR.hpFill;
+        ctx.fillRect(bx, by, bw * Math.max(0, m.hp / m.maxHp), bh);
+      }
+    }
+
+    // 5.5 BOSS 来袭横幅：场上有 BOSS 才显示，位置在屏幕上方留白处
+    if (bossAlive && bossBanner && bossBanner.image) {
+      const bw = battle.width * (MONSTER.bossBannerWidthRatio || 0.8);
+      const bh = bw * (bossBanner.height / bossBanner.width);
+      const bx = (battle.width - bw) / 2;
+      const by = battle.height * (MONSTER.bossBannerTopRatio || 0.14) - bh / 2;
+
+      ctx.drawImage(bossBanner.image, bx, by, bw, bh);
     }
 
     // 6. 子弹：旋刃自转放大，普通子弹朝目标
