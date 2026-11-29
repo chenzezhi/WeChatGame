@@ -553,11 +553,14 @@ function create(options) {
       drawButton(ctx, restartButton, COLOR.fightBtn, null, true);
     }
 
-    // 9. 拖拽：底座 + 图标整体跟手，大小不变（不再缩小）
+    // 9. 拖拽：原样跟手（和卡槽里一模一样的大小，不缩放不旋转）
     if (dragPoint && dragDef) {
       const lv = dragDef.level || 1;
-      const gw = slotIconSize * 1.15;
-      const gh = gw * 1.35;
+      const s0 = shop && shop.slots && shop.slots[0] ? shop.slots[0] : null;
+
+      // 直接用卡槽的尺寸，保证和槽里看到的一模一样
+      const gw = s0 ? s0.w : slotIconSize * 1.2;
+      const gh = s0 ? s0.h : slotIconSize * 1.6;
 
       CardArt.drawSlot(ctx, cardAtlas, lv, dragPoint.x - gw / 2, dragPoint.y - gh / 2, gw, gh);
       drawWeapon(ctx, dragDef, dragPoint.x, dragPoint.y, slotIconSize);
