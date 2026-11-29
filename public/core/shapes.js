@@ -1,6 +1,17 @@
 'use strict';
 
 const Icons = require('./icons.js');
+const Frames = require('./frames.js');
+const ART = require('../config/art.js');
+
+// 武器图标的图集（由 battle-view 在启动时注入）
+let iconAtlas = null;
+
+// 注入武器图标用的图集
+// atlas - asset-manager.atlas('武器和格子底座')
+function setIconAtlas(atlas) {
+  iconAtlas = atlas;
+}
 
 /* ==================== 功能 ====================
  * Shapes —— 战斗画面的纯绘图函数
@@ -247,9 +258,6 @@ function badgeTextOf(def) {
 // 按武器表里的 kind 分发
 // def - 卡牌表里的一行（含 kind / color）
 function drawWeapon(ctx, def, cx, cy, s) {
-  // 第一把武器（箭）有美术图就直接用，图本身是向右倾 45° 的，照原样画
-  if (def.name === 'arrow' && Icons.draw(ctx, 'weapon', cx, cy, s * 1.2)) return;
-
   const kind = def.kind || 'sword';
   const color = def.color || '#d8dee8';
 
@@ -262,43 +270,37 @@ function drawWeapon(ctx, def, cx, cy, s) {
     ctx.shadowBlur = s * 0.45;
   }
 
-  if (kind === 'spin') drawSpinShape(ctx, color, cx, cy, s);
-  else if (kind === 'heal') drawHeartShape(ctx, color, cx, cy, s * 0.9);
-  else if (kind === 'speed') drawBoltShape(ctx, color, cx, cy, s * 0.9);
-  else if (kind === 'axe') drawAxeShape(ctx, color, cx, cy, s);
-  else if (kind === 'spear') drawSpearShape(ctx, color, cx, cy, s);
-  else if (kind === 'staff') drawStaffShape(ctx, color, cx, cy, s);
-  else drawSwordShape(ctx, color, cx, cy, s);
+  // 1. 图集里有图标就优先用（配置在 config/art.js 的 icon 里）
+  const iconName = ART.icon && ART.icon[kind];
+  if (iconName && iconAtlas && Frames.draw(ctx, iconAtlas, iconName, cx, cy, s * 1.25)) {
+    if (isMax) ctx.restore();
+    return;
+  }
 
+  // 2. 旋刃保留手绘（图集里没有合适的旋转刃）
+  if (kind === 'spin') {
+    drawSpinShape(ctx, color, cx, cy, s);
+    if (isMax) ctx.restore();
+    return;
+  }
+
+  // 3. 其他武器没有图标就不画（手绘版已移除）
   if (isMax) ctx.restore();
 }
 
 // 带旋转的武器：绕自身中心转
 // angle - 弧度，0 表示朝右；图形本身是朝上的，所以加 90°
 function drawWeaponAimed(ctx, def, cx, cy, s, angle) {
-  // 美术图的刀刃本身朝右上 45°，转方向时要减掉这个偏移
-  const ART_TILT = Math.PI / 4;
-
   ctx.save();
   ctx.translate(cx, cy);
-
-  if (def.name === 'arrow' && Icons.ready('weapon')) {
-    ctx.rotate((angle || 0) + Math.PI / 2 - ART_TILT);
-    Icons.draw(ctx, 'weapon', 0, 0, s * 1.2);
-  } else {
-    ctx.rotate((angle || 0) + Math.PI / 2);
-    drawWeapon(ctx, def, 0, 0, s);
-  }
-
+  ctx.rotate((angle || 0) + Math.PI / 2);
+  drawWeapon(ctx, def, 0, 0, s);
   ctx.restore();
 }
 
-/* ---------------- 怪物 / 篝火 ---------------- */
-
-
-
 module.exports = {
   COLOR: COLOR,
+  setIconAtlas: setIconAtlas,
   roundRectPath: roundRectPath,
   drawCoin: drawCoin,
   drawSwordShape: drawSwordShape,

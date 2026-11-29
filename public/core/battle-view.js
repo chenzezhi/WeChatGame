@@ -46,6 +46,7 @@ const texture = require('./texture.js');
 // 纯绘图函数都在 shapes.js 里（拆出去是为了控制单文件体积）
 const {
   COLOR,
+  setIconAtlas,
   roundRectPath,
   drawCoin,
   drawSwordShape,
@@ -88,6 +89,9 @@ function create(options) {
   // 通用图集（垃圾桶、BOSS 横幅、格子底图都在里面）
   const gameMapAtlas = assets.atlas('gameMap');
   const cardAtlas = assets.atlas('武器和格子底座');
+
+  // 把图集交给 shapes，让武器图标从图集里取
+  setIconAtlas(cardAtlas);
   const mapAtlas = assets.atlas(ART.mapAtlas);
 
   // 地图边缘的树木：按「战斗缩放后的可视范围」铺满，生成一次就好
