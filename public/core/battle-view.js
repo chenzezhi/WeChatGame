@@ -54,8 +54,6 @@ const {
   drawBoltShape,
   drawWeapon,
   drawWeaponAimed,
-  drawMonster,
-  drawCampfire,
   drawBadge,
   badgeTextOf,
 } = require('./shapes.js');
@@ -332,14 +330,8 @@ function create(options) {
     ctx.save();
     World.apply(ctx);
 
-    // 1. 篝火：优先用精灵图（15 帧动画 + 石圈 + 柴火 + 光晕）
-    //    图还没加载好时退回代码画的那版，保证画面不空
-    const fireOk = Fire.draw(ctx, battle.campfire.x, battle.campfire.y, campfireSize, battle._time);
-
-    if (!fireOk) {
-      const fireFrame = Math.floor(battle._time / 110) % 4;
-      drawCampfire(ctx, battle.campfire.x, battle.campfire.y, campfireSize, fireFrame);
-    }
+    // 1. 篝火：只用精灵图，没图就不画
+    Fire.draw(ctx, battle.campfire.x, battle.campfire.y, campfireSize, battle._time);
 
     // 1.5 篝火右下角：爱心 + 当前耐久
     // 掉血时爱心会「蹦两下」：先放大再回弹，幅度不大但有反馈
@@ -384,12 +376,10 @@ function create(options) {
       const act = MONSTER.actions[kind];
       const sizeRatio = MONSTER.size[kind];
 
-      if (act && sizeRatio && MonsterSheet.ready()) {
+      if (act && sizeRatio) {
         const hh = board.cellW * sizeRatio;
         const action = m.attacking ? act.atk : act.walk;
         MonsterSheet.draw(ctx, action, m.animT, m.x, m.y, hh);
-      } else {
-        drawMonster(ctx, m.x, m.y, monsterSize, m.maxHp ? m.hp / m.maxHp : 1, kind);
       }
 
       // 血条：精灵图没有内置血条，这里补一条
