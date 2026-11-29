@@ -330,6 +330,12 @@ function create(options) {
   // 把这一帧所有动态内容画出来
   // ctx - Canvas 2D 上下文，坐标是画布物理像素
   function paintAll(ctx) {
+    // 调试选择器：铺满屏幕，其它一律不画
+    if (ART.iconPicker) {
+      drawIconPicker(ctx);
+      return;
+    }
+
     // 0. 世界缩放：布阵 1，战斗时缩小（平滑过渡）
     const targetZoom = battle.state === 'build' ? 1 : (tpl.battleZoom || 0.62);
     worldZoom += (targetZoom - worldZoom) * 0.18;
@@ -870,6 +876,60 @@ function create(options) {
     ctx.textBaseline = 'middle';
     ctx.fillStyle = Speed.get() > 1 ? '#ffd94a' : COLOR.hud;
     ctx.fillText(text, b.x + b.w / 2, b.y + b.h / 2);
+  }
+
+  // ============ 调试：武器图标选择器 ============
+  // 把所有 prop_icon_* 按网格铺满屏幕，每格下面写编号
+  function drawIconPicker(ctx) {
+    const W = battle.width;
+    const H = battle.height;
+
+    ctx.fillStyle = '#0e1218';
+    ctx.fillRect(0, 0, W, H);
+
+    // 取所有图标帧，并按图上的位置排序（行优先），方便和原图对照
+    const names = (cardAtlas.names || []).filter(function (n) {
+      return /^prop_icon_/.test(n);
+    });
+
+    if (!names.length) {
+      ctx.fillStyle = '#ff8080';
+      ctx.font = '24px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('图集里没找到 prop_icon_*', W / 2, H / 2);
+      return;
+    }
+
+    // 8 列，行数自适应
+    const cols = 8;
+    const rows = Math.ceil(names.length / cols);
+    const cw = W / cols;
+    const ch = H / rows;
+
+    // 每格：图标 + 编号
+    for (let i = 0; i < names.length; i++) {
+      const name = names[i];
+      const cx = (i % cols) * cw;
+      const cy = Math.floor(i / cols) * ch;
+
+      // 序号（去掉前缀的数字部分）
+      const label = name.replace('prop_icon_', '');
+
+      // 格子边框，方便数位置
+      ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(cx, cy, cw, ch);
+
+      // 图标
+      Frames.draw(ctx, cardAtlas, name, cx + cw / 2, cy + ch * 0.4, ch * 0.55);
+
+      // 编号
+      ctx.fillStyle = '#ffe9c9';
+      ctx.font = 'bold ' + Math.round(ch * 0.16) + 'px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, cx + cw / 2, cy + ch * 0.82);
+    }
   }
 
   // 左上角：菜单按钮（齿轮图标，不要底色）
