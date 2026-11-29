@@ -473,11 +473,6 @@ function create(options) {
         for (let i = 0; i < shop.slots.length; i++) {
           const slot = shop.slots[i];
 
-          // 槽位底座：用图集里的竖长条，按卡牌等级上色
-          if (build && slot.weapon && !slot.sold) {
-            CardArt.drawSlot(ctx, cardAtlas, slot.level, slot.x, slot.y, slot.w, slot.h);
-          }
-
           if (!build) continue;
 
           const phase = battle.gacha.phase;
@@ -503,6 +498,8 @@ function create(options) {
           if (slot.sold || !slot.weapon) continue;
           if (slot === dragFromSlot) continue;   // 正在被拖走
 
+          // 整张卡 = 等级底色 + 武器图标（和棋盘上同一套，拖走时整块消失）
+          CardArt.drawSlot(ctx, cardAtlas, slot.level, slot.x, slot.y, slot.w, slot.h);
           drawWeapon(ctx, slot.weapon, slot.x + slot.w / 2, slot.y + slot.h * 0.42, slotIconSize);
           drawBadge(ctx, badgeTextOf(slot.weapon), slot.x + slot.w * 0.84, slot.y + slot.h * 0.58, slot.w * 0.14);
 

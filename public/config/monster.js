@@ -56,7 +56,7 @@ module.exports = {
    * 填了就用图集帧（优先），留空才看 bossBanner 的图片路径
    */
   bossBannerFrame: 'drawMapAni',
-  bossBannerTopRatio: 0.14,
+  bossBannerTopRatio: 0.167,
   bossBannerWidthRatio: 1.4,   // 宽度占屏幕比例（1.2 = 比屏幕宽，左右会切一点）
 
   // 横幅显示总时长，单位毫秒（最后 0.4 秒淡出）
