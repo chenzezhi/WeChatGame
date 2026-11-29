@@ -35,7 +35,13 @@ module.exports = {
      * buyMarkup     - 直接买 2 级以上时相对合成价的倍率
      */
     weaponWeights: { arrow: 26, axe: 20, spear: 16, staff: 12, blade: 8, heart: 10, boost: 8 },
-    levelWeights: [58, 27, 11, 3, 1],
+    /* ★ 商店等级解锁（跟着棋盘走）
+     * 1 级固定权重 100，永远最高
+     * 每有 1 张 N 级卡，就给 N 级加这么多权重（逐级递减）
+     * 5 级不在这里，只能靠合成 / 抽奖拿到
+     */
+    levelUnlockRate: [0, 4, 3, 2, 1],
+    levelWeightCap: 80,   // 高等级权重封顶，保证 1 级永远最高
     buyMarkup: 1.2,
 
     spawnMargin: 220,    // 怪物出生点离屏幕边缘的距离，单位 px（大于 0 就在屏幕外）（负数在外，正数在内）

@@ -314,6 +314,41 @@ Battle.prototype._pickWeapon = function () {
   return names[names.length - 1];
 };
 
+// 按棋盘上现有的卡算「商店等级权重」
+// 规则：
+//   1 级永远 100（保证低级卡始终最高）
+//   每有 1 张 N 级卡，就给 N 级加一点权重（逐级递减，见 levelUnlockRate）
+//   5 级永远不刷（只能靠合成 / 抽奖）
+// 返回长度 5 的权重数组
+Battle.prototype.shopLevelWeights = function () {
+  const tpl = this.tpl;
+  const rate = tpl.levelUnlockRate || [0, 4, 3, 2, 1];
+  const cap = tpl.levelWeightCap == null ? 80 : tpl.levelWeightCap;
+
+  // 数一下棋盘上各等级各有几张
+  const counts = [0, 0, 0, 0, 0];
+  if (this.board && this.board.cells) {
+    for (let i = 0; i < this.board.cells.length; i++) {
+      const card = this.board.cells[i].card;
+      if (!card) continue;
+      const lv = card.level;
+      if (lv >= 1 && lv <= 5) counts[lv - 1] += 1;
+    }
+  }
+
+  const w = [100, 0, 0, 0, 0];
+
+  // 2~4 级：按棋盘数量解锁，且不能超过上限（保证 1 级权重始终最高）
+  for (let lv = 2; lv <= 4; lv++) {
+    w[lv - 1] = Math.min(cap, counts[lv - 1] * (rate[lv - 1] || 0));
+  }
+
+  // 5 级：永远不刷
+  w[4] = 0;
+
+  return w;
+};
+
 // 按权重随机挑一个等级，返回 1~maxLevel
 Battle.prototype._pickLevel = function () {
   const weights = this.tpl.levelWeights || [70, 25, 5, 0];
@@ -351,7 +386,7 @@ Battle.prototype.fillShop = function () {
 
   for (let i = 0; i < shop.slots.length; i++) {
     const name = this._pickWeapon();
-    const level = this._pickLevel();
+    const level = this._pickLevelBy(this.shopLevelWeights());
     const def = this.weaponDef(name, level);
 
     shop.slots[i].weapon = def;
