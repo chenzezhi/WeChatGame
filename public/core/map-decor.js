@@ -1,25 +1,32 @@
 'use strict';
 
 /* ==================== 功能 ====================
- * MapDecor —— 地图装饰（边缘树木）
+ * MapDecor —— 地图边缘的树木装饰
  *
- * 在棋盘外围随机撒一些树/草丛，让地图不那么空旷。
- * 位置在创建时随机生成一次，之后每帧照着画，不会闪。
+ * 棋盘外铺一圈树：越靠屏幕边缘越密，棋盘周围留安全区。
+ * 生成一次 → 一次性烘焙成离屏画布 → 每帧只 drawImage 一次。
  * ==============================================*/
 
 /* ==================== 用法 ====================
- * const MapDecor = require('./map-decor.js');
- * const list = MapDecor.build(board);        // 生成一次
- * MapDecor.draw(ctx, atlas, list);           // 每帧画
+ * const decor = MapDecor.build(board, { width: w, height: h, zoom: 0.5 });
+ * MapDecor.prewarm(mapAtlas, decor);      // 图集一就绪就烘焙
+ * MapDecor.draw(ctx, mapAtlas, decor);    // 每帧
  * ==============================================*/
 
 /* ==================== 注意 ====================
- * 坐标是「世界坐标」，所以战斗时画面缩小，装饰会跟着缩，不会突兀。
- * 树木只铺在棋盘外圈，不会压到格子上。
+ * 烘焙要等图集就绪（atlas.ready），所以 prewarm 里挂 onReady。
+ * 离屏画布按 BAKE_SCALE 缩小，避免超大画布在部分机型上失败。
+ * 任何一步失败都只打日志，不抛错——装饰不该拖垮整个画面。
  * ==============================================*/
 
 const ART = require('../config/art.js');
 const Frames = require('./frames.js');
+
+// 烘焙缩放（世界坐标 × 这个值 = 离屏画布像素）
+const BAKE_SCALE = 0.5;
+
+// 离屏画布边长上限
+const MAX_CANVAS = 2048;
 
 // 随机挑一种树
 function pickTree() {
@@ -28,15 +35,20 @@ function pickTree() {
   return list[Math.floor(Math.random() * list.length)];
 }
 
-// 生成装饰列表
-// board - Board 对象（要有 originX / originY / width / height / cellW）
-// env - { width, height, zoom }：屏幕尺寸和战斗缩放倍数
-//       传了就能按「缩放后的可视范围」铺满，边缘不会空
-//       不传就退回只铺棋盘外 2 排
-// 返回 [{ name, x, y, size }, ...]
+// 生成装饰数据
+// board - Board 对象
+// env - { width, height, zoom }
+// 返回 { spots, bounds, scale, canvas, baked, baking }
 function build(board, env) {
-  const out = [];
-  if (!board || !board.cellW) return out;
+  const empty = {
+    spots: [],
+    bounds: { x: 0, y: 0, w: 0, h: 0 },
+    scale: BAKE_SCALE,
+    canvas: null,
+    baked: false,
+    baking: false,
+  };
+  if (!board || !board.cellW) return empty;
 
   const cw = board.cellW;
   const e = env || {};
@@ -47,89 +59,163 @@ function build(board, env) {
   const bx1 = bx0 + board.width;
   const by1 = by0 + board.height;
 
-  // 棋盘中心（= 篝火位置，也是缩放中心）
+  // 棋盘中心（= 篝火位置 = 缩放中心）
   const cx = bx0 + board.width / 2;
   const cy = by0 + board.height / 2;
 
-  // 可视世界的范围：屏幕尺寸 ÷ 缩放倍数，再以棋盘中心展开
-  let left = bx0 - cw * 1.2;
-  let right = bx1 + cw * 1.2;
-  let top = by0 - cw * 1.2;
-  let bottom = by1 + cw * 1.2;
+  // 可视世界范围：屏幕 ÷ 缩放，以棋盘中心展开
+  let left = bx0 - cw * 1.5;
+  let right = bx1 + cw * 1.5;
+  let top = by0 - cw * 1.5;
+  let bottom = by1 + cw * 1.5;
 
   if (zoom > 0 && e.width && e.height) {
-    const halfW = (e.width / 2) / zoom;
-    const halfH = (e.height / 2) / zoom;
+    const halfW = e.width / 2 / zoom;
+    const halfH = e.height / 2 / zoom;
     left = cx - halfW;
     right = cx + halfW;
     top = cy - halfH;
     bottom = cy + halfH;
   }
 
-  // 棋盘外再留一圈缓冲，避免树压到格子上
-  const safeX0 = bx0 - cw * 0.55;
-  const safeX1 = bx1 + cw * 0.55;
-  const safeY0 = by0 - cw * 0.55;
-  const safeY1 = by1 + cw * 0.55;
-
-  // 棋盘半径与「世界角落」半径，用来把距离归一化
-  const innerRadius = Math.sqrt((board.width / 2) ** 2 + (board.height / 2) ** 2) / cw;
-  const outerRadius = Math.sqrt(
-    Math.max((left - cx) ** 2, (right - cx) ** 2) +
-    Math.max((top - cy) ** 2, (bottom - cy) ** 2)
+  // 棋盘半径 / 最远角落半径（单位：格）
+  const innerR = Math.sqrt((board.width / 2) ** 2 + (board.height / 2) ** 2) / cw;
+  const outerR = Math.sqrt(
+    Math.max((left - cx) ** 2, (right - cx) ** 2) + Math.max((top - cy) ** 2, (bottom - cy) ** 2)
   ) / cw;
 
-  const step = cw * 1.05;
+  const spots = [];
+
+  // 撒点间距：远小于一格，才会显得茂密
+  const step = cw * 0.45;
 
   for (let y = top; y <= bottom; y += step) {
     for (let x = left; x <= right; x += step) {
-      // 棋盘范围内不撒
-      if (x > safeX0 && x < safeX1 && y > safeY0 && y < safeY1) continue;
+      const jx = x + (Math.random() - 0.5) * step * 0.9;
+      const jy = y + (Math.random() - 0.5) * step * 0.9;
 
-      // 离棋盘中心多远（单位：格）
-      const dcx = x - cx;
-      const dcy = y - cy;
-      const dist = Math.sqrt(dcx * dcx + dcy * dcy) / cw;
+      // 离棋盘中心的距离（单位：格）
+      const dist = Math.sqrt((jx - cx) ** 2 + (jy - cy) ** 2) / cw;
 
-      // 棋盘半径（对角线一半，单位：格）
-      const innerR = innerRadius;
-      const outerR = outerRadius;
+      // 棋盘周围安全区
+      if (dist < innerR + 1.0) continue;
 
-      // 棋盘周围留安全区：太近直接跳过
-      if (dist < innerR + 1.2) continue;
+      const t = Math.min(1, (dist - innerR - 1.0) / Math.max(1, outerR - innerR - 1.0));
 
-      // 从「安全区边缘」到「世界角落」按距离线性加密：远处密、近处疏
-      const t = Math.min(1, (dist - innerR - 1.2) / Math.max(1, outerR - innerR - 1.2));
-      const density = 0.18 + t * 0.77;   // 近处 18% → 远处 95%
-
+      // 近处很疏（10%）→ 远处极密（98%）
+      const density = 0.1 + t * 0.88;
       if (Math.random() > density) continue;
 
       const name = pickTree();
       if (!name) continue;
 
-      out.push({
+      spots.push({
         name: name,
-        x: x + (Math.random() - 0.5) * cw * 0.5,
-        y: y + (Math.random() - 0.5) * cw * 0.5,
-        size: cw * (0.6 + Math.random() * 0.55),
+        x: jx,
+        y: jy,
+        size: cw * (0.55 + Math.random() * 0.7),
       });
     }
   }
 
-  return out;
+  // 画布太大就再缩一点
+  let scale = BAKE_SCALE;
+  const wWorld = right - left;
+  const hWorld = bottom - top;
+  if (wWorld * scale > MAX_CANVAS) scale = MAX_CANVAS / wWorld;
+  if (hWorld * scale > MAX_CANVAS) scale = Math.min(scale, MAX_CANVAS / hWorld);
+
+  return {
+    spots: spots,
+    bounds: { x: left, y: top, w: wWorld, h: hWorld },
+    scale: scale,
+    canvas: null,
+    baked: false,
+    baking: false,
+  };
 }
 
-// 画装饰
-// ctx - Canvas 2D 上下文（已经在世界坐标里）
-// atlas - 图集对象
-// list - build 的结果
-function draw(ctx, atlas, list) {
-  if (!list || !list.length) return;
+// 把树一次性画到离屏画布
+// 返回是否烘焙成功
+function bake(atlas, decor) {
+  if (!atlas || !atlas.ready || !atlas.image) return false;
+  if (!decor || decor.baked || decor.baking) return false;
+  if (!decor.spots.length) return false;
+  if (typeof wx === 'undefined' || !wx.createCanvas) return false;
 
-  for (let i = 0; i < list.length; i++) {
-    const d = list[i];
-    Frames.draw(ctx, atlas, d.name, d.x, d.y, d.size);
+  decor.baking = true;
+
+  let canvas = null;
+  try {
+    canvas = wx.createCanvas();
+  } catch (err) {
+    decor.baking = false;
+    return false;
+  }
+  if (!canvas) {
+    decor.baking = false;
+    return false;
+  }
+
+  const s = decor.scale;
+  const b = decor.bounds;
+
+  canvas.width = Math.max(1, Math.round(b.w * s));
+  canvas.height = Math.max(1, Math.round(b.h * s));
+
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    decor.baking = false;
+    return false;
+  }
+
+  try {
+    for (let i = 0; i < decor.spots.length; i++) {
+      const d = decor.spots[i];
+      Frames.draw(ctx, atlas, d.name, (d.x - b.x) * s, (d.y - b.y) * s, d.size * s);
+    }
+  } catch (err) {
+    console.error('[map-decor] 烘焙出错：' + err.message);
+  }
+
+  decor.canvas = canvas;
+  decor.baked = true;
+  decor.baking = false;
+
+  console.log('[map-decor] 树 ' + decor.spots.length + ' 棵，已烘焙 ' + canvas.width + 'x' + canvas.height);
+  return true;
+}
+
+// 预热：图集一就绪就烘焙，趁加载阶段做完
+function prewarm(atlas, decor) {
+  if (!decor || decor.baked || !decor.spots.length) return;
+
+  if (atlas && atlas.onReady) {
+    atlas.onReady(function () {
+      bake(atlas, decor);
+    });
+    return;
+  }
+
+  bake(atlas, decor);
+}
+
+// 每帧画（只画一张烘焙好的图）
+function draw(ctx, atlas, decor) {
+  if (!decor || !decor.spots || !decor.spots.length) return;
+
+  try {
+    if (!decor.baked) {
+      if (!bake(atlas, decor)) return;   // 图集还没好，这一帧先不画
+    }
+
+    const b = decor.bounds;
+    ctx.drawImage(decor.canvas, b.x, b.y, b.w, b.h);
+  } catch (err) {
+    // 装饰画不出来也不该拖垮整个画面
+    decor.spots = [];
+    console.error('[map-decor] 绘制失败：' + err.message);
   }
 }
 
-module.exports = { build: build, draw: draw };
+module.exports = { build: build, draw: draw, prewarm: prewarm };
