@@ -29,14 +29,14 @@ module.exports = {
 
   // 命中：子弹打到怪物
   hit: {
-    file: 'src/assets/music/子弹击中.mp3',
+    file: 'src/assets/音效/gameMap/monsterHit.mp3',
     volume: 0.45,
     gapMs: 50,
   },
 
   // 阵亡：怪物被打死
   kill: {
-    file: 'src/assets/music/怪物阵亡.mp3',
+    file: 'src/assets/音效/gameMap/die_9621.mp3',
     volume: 0.6,
     gapMs: 40,
   },
@@ -50,9 +50,23 @@ module.exports = {
 
   // 银币增加：只在卖卡 / 豹子奖励时响（击杀不响，否则和阵亡声叠一起太吵）
   coin: {
-    file: 'src/assets/music/银币增加.mp3',
+    file: 'src/assets/音效/sound/getCoin.mp3',
     volume: 0.5,
     gapMs: 50,
+  },
+
+  // 升级：武器升到满级
+  levelUp: {
+    file: 'src/assets/音效/sound/attributeUp.mp3',
+    volume: 0.6,
+    gapMs: 200,
+  },
+
+  // 首领登场：BOSS 波次开始
+  boss: {
+    file: 'src/assets/音效/gameMap/dragonComing.mp3',
+    volume: 0.7,
+    gapMs: 2000,
   },
 
   // 游戏失败：篝火耐久归零

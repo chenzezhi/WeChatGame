@@ -13,6 +13,15 @@ function setIconAtlas(atlas) {
   iconAtlas = atlas;
 }
 
+// 外部图标提供者：武器合图里没有的素材（比如弓箭原图）由它补位
+let iconProvider = null;
+
+// 注入外部图标提供者
+// fn - (ctx, kind, cx, cy, size) => bool，画出来了返回 true
+function setIconProvider(fn) {
+  iconProvider = fn;
+}
+
 /* ==================== 功能 ====================
  * Shapes —— 战斗画面的纯绘图函数
  *
@@ -257,6 +266,16 @@ function badgeTextOf(def) {
 
 // 按武器表里的 kind 分发
 // def - 卡牌表里的一行（含 kind / color）
+// 按等级取图标：值为字符串时所有等级通用，为数组时按等级取
+// kind - 武器类型；level - 等级（1 起）
+// 返回图集帧名，没有则返回 null
+function iconFor(kind, level) {  const v = ART.icon && ART.icon[kind];
+  if (!v) return null;
+  if (typeof v === 'string') return v;
+  if (Array.isArray(v)) return v[Math.min(Math.max(level, 1), v.length) - 1] || null;
+  return null;
+}
+
 function drawWeapon(ctx, def, cx, cy, s) {
   const kind = def.kind || 'sword';
   const color = def.color || '#d8dee8';
@@ -270,21 +289,34 @@ function drawWeapon(ctx, def, cx, cy, s) {
     ctx.shadowBlur = s * 0.45;
   }
 
-  // 1. 图集里有图标就优先用（配置在 config/art.js 的 icon 里）
-  const iconName = ART.icon && ART.icon[kind];
+  // 0. 外部提供的图标（不在武器合图里的素材，比如弓箭原图）
+  if (iconProvider && iconProvider(ctx, kind, cx, cy, s)) {
+    if (isMax) ctx.restore();
+    return;
+  }
+
+  // 1. 图集里有图标就优先用
+  const iconName = iconFor(kind, Number(def.level) || 1);
   if (iconName && iconAtlas && Frames.draw(ctx, iconAtlas, iconName, cx, cy, s * 1.25)) {
     if (isMax) ctx.restore();
     return;
   }
 
-  // 2. 旋刃保留手绘（图集里没有合适的旋转刃）
+  // 2. 没有图标：旋刃用旋转刃形
   if (kind === 'spin') {
     drawSpinShape(ctx, color, cx, cy, s);
     if (isMax) ctx.restore();
     return;
   }
 
-  // 3. 其他武器没有图标就不画（手绘版已移除）
+  // 3. 其他武器：暂时用手绘形状兜底（等美术图到位再逐个换成图标）
+  if (kind === 'axe') drawAxeShape(ctx, color, cx, cy, s);
+  else if (kind === 'spear') drawSpearShape(ctx, color, cx, cy, s);
+  else if (kind === 'staff') drawStaffShape(ctx, color, cx, cy, s);
+  else if (kind === 'heal') drawHeartShape(ctx, color, cx, cy, s * 0.9);
+  else if (kind === 'speed') drawBoltShape(ctx, color, cx, cy, s * 0.9);
+  else drawSwordShape(ctx, color, cx, cy, s);
+
   if (isMax) ctx.restore();
 }
 
@@ -301,6 +333,7 @@ function drawWeaponAimed(ctx, def, cx, cy, s, angle) {
 module.exports = {
   COLOR: COLOR,
   setIconAtlas: setIconAtlas,
+  setIconProvider: setIconProvider,
   roundRectPath: roundRectPath,
   drawCoin: drawCoin,
   drawSwordShape: drawSwordShape,

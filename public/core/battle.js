@@ -700,7 +700,9 @@ Battle.prototype._killMonster = function (m) {
   const reward = base > 0 ? base + bonus : 0;
 
   if (reward) this.coins += reward;
-  if (this.onKill) this.onKill(m.rec);
+
+  // 带上坐标：外面可以据此在死亡位置播爆炸特效
+  if (this.onKill) this.onKill(m.rec, m.x, m.y);
 };
 
 // 从某个格子朝最近的怪物发一轮子弹
@@ -803,7 +805,9 @@ Battle.prototype._flushShots = function () {
       this.bullets.push(sb);
 
       this.shotCount += 1;
-      if (this.onShoot) this.onShoot(s.def);
+
+      // 带上出水口坐标：外面可以据此在发射点播特效
+      if (this.onShoot) this.onShoot(s.def, s.x, s.y);
       continue;
     }
 
@@ -817,7 +821,7 @@ Battle.prototype._flushShots = function () {
     this.shotCount += 1;
 
     // 每真正飞出一发就叫一声，多发就是连续响
-    if (this.onShoot) this.onShoot(s.def);
+    if (this.onShoot) this.onShoot(s.def, s.x + ox, s.y + oy);
   }
 
   this._shotQueue = keep;
@@ -1060,7 +1064,7 @@ Battle.prototype.update = function (dt) {
         // 受击反馈：从刃中心朝怪的方向推
         this._hitFeedback(m, mdx, mdy);
 
-        if (this.onHit) this.onHit();
+        if (this.onHit) this.onHit(m.x, m.y);
 
         if (m.hp <= 0) this._killMonster(m);
       }
@@ -1093,7 +1097,7 @@ Battle.prototype.update = function (dt) {
         // 受击反馈：白闪 + 沿子弹方向轻推一下
         this._hitFeedback(t, b.vx, b.vy);
 
-        if (this.onHit) this.onHit();
+        if (this.onHit) this.onHit(t.x, t.y);
 
         if (t.hp <= 0) {
           t.alive = false;
@@ -1105,7 +1109,7 @@ Battle.prototype.update = function (dt) {
           // 击杀奖励只加钱，不叫音效（和阵亡声叠在一起太吵）
           if (reward) this.coins += reward;
 
-          if (this.onKill) this.onKill(t.rec);
+          if (this.onKill) this.onKill(t.rec, t.x, t.y);
         }
       }
     } else {

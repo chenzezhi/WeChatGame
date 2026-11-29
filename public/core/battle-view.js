@@ -32,6 +32,7 @@ const Fire = require('./fire.js');
 const FIRE = require('../config/fire.js');
 const Icons = require('./icons.js');
 const MonsterSheet = require('./monster-sheet.js');
+const Fx = require('./fx.js');
 const Frames = require('./frames.js');
 const CardArt = require('./card-art.js');
 const MapDecor = require('./map-decor.js');
@@ -47,6 +48,7 @@ const texture = require('./texture.js');
 const {
   COLOR,
   setIconAtlas,
+  setIconProvider,
   roundRectPath,
   drawCoin,
   drawSwordShape,
@@ -92,6 +94,22 @@ function create(options) {
 
   // 把图集交给 shapes，让武器图标从图集里取
   setIconAtlas(cardAtlas);
+
+  // 弓箭的普通形态不在武器合图里，用特效包里的 arrow 图补位
+  // 画出来了返回 true，shapes 就不用手绘尖头形状兜底
+  setIconProvider(function (ctx, kind, cx, cy, size) {
+    if (kind !== 'sword') return false;
+
+    const arrow = Fx.atlas('arrow');
+    if (!arrow || !arrow.has('arrow1')) return false;
+
+    const f = arrow.get('arrow1');
+    const w = size * 1.25;
+    const h = w * (f.h / Math.max(1, f.w));
+
+    ctx.drawImage(f.image, f.x, f.y, f.w, f.h, cx - w / 2, cy - h / 2, w, h);
+    return true;
+  });
   const mapAtlas = assets.atlas(ART.mapAtlas);
 
   // 地图边缘的树木：按「战斗缩放后的可视范围」铺满，生成一次就好
@@ -336,6 +354,9 @@ function create(options) {
       return;
     }
 
+    // 特效计时：按真实时间推进，播完的自动出队
+    Fx.update();
+
     // 0. 世界缩放：布阵 1，战斗时缩小（平滑过渡）
     const targetZoom = battle.state === 'build' ? 1 : (tpl.battleZoom || 0.62);
     worldZoom += (targetZoom - worldZoom) * 0.18;
@@ -458,6 +479,23 @@ function create(options) {
       const angle = b.target && b.target.alive
         ? Math.atan2(b.target.y + (b.oy || 0) - b.y, b.target.x + (b.ox || 0) - b.x)
         : Math.atan2(b.vy || 0, b.vx || 1);
+
+      // 弓箭：素材里有箭就用素材，没有就退回画图标
+      const arrowMap = Fx.atlas('arrow');
+
+      if (b.def.kind === 'sword' && arrowMap && arrowMap.has('arrow1')) {
+        const f = arrowMap.get('arrow1');
+        const len = bulletSize * 2.4;              // 箭长，跟着格子宽走
+        const th = len * (f.h / Math.max(1, f.w)); // 箭粗，按原图比例算
+
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        ctx.rotate(angle);
+        ctx.drawImage(f.image, f.x, f.y, f.w, f.h, -len / 2, -th / 2, len, th);
+        ctx.restore();
+        continue;
+      }
+
       drawWeaponAimed(ctx, b.def, b.x, b.y, bulletSize, angle);
     }
 
@@ -542,6 +580,7 @@ function create(options) {
 
 
     // 世界内容画完，恢复屏幕坐标，按钮和 HUD 不跟着缩
+    Fx.draw(ctx);
     ctx.restore();
 
     // 7.5 BOSS 来袭横幅（屏幕坐标，不受世界缩放影响）

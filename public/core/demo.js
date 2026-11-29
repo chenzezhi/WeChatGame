@@ -42,6 +42,7 @@ const Battle = require('./battle.js');
 const BattleView = require('./battle-view.js');
 const Touch = require('./touch.js');
 const Sound = require('./sound.js');
+const Fx = require('./fx.js');
 const Bgm = require('./bgm.js');
 const assets = require('./asset-manager.js');
 const TEMPLATE = require('../config/render.js').template;
@@ -51,6 +52,7 @@ const PLAYER = require('../config/player.js');
 const SHOP = require('../config/shop.js');
 const BGM = require('../config/bgm.js');
 const SFX = require('../config/sound.js');
+const FXCFG = require('../config/fx.js');
 const COMBAT = require('../config/combat.js');
 
 // 播一个具名音效
@@ -65,6 +67,9 @@ function start(env) {
   const stage = env.stage;
   const w = stage.canvas.width;    // 物理像素
   const h = stage.canvas.height;
+
+  // 特效图集：启动时先读起来，避免第一只怪死的时候没动画
+  Fx.load(FXCFG);
 
   const sm = SpriteMap.of(assets.atlas('gameMap'));
   let am = null;
@@ -190,20 +195,28 @@ function start(env) {
               battle.onStep = function () {
                 playSfx('step');
               };
-              battle.onShoot = function () {
+              battle.onShoot = function (def, x, y) {
                 playSfx('shoot');
+                Fx.play('shoot', x, y);
               };
-              battle.onHit = function () {
+              battle.onHit = function (x, y) {
                 playSfx('hit');
+                Fx.play('hit', x, y);
               };
-              battle.onKill = function () {
+              battle.onKill = function (rec, x, y) {
                 playSfx('kill');
+                Fx.play('boom', x, y);
               };
               battle.onCampfireHit = function () {
                 playSfx('campHit');
               };
-              battle.onPlace = function () {
+              battle.onPlace = function (cell) {
                 playSfx('place');
+
+                // 合成到满级：额外叫一声升级
+                if (cell && cell.card && cell.card.level >= (COMBAT.maxLevel || 5)) {
+                  playSfx('levelUp');
+                }
               };
               battle.onCoin = function () {
                 playSfx('coin');

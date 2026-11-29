@@ -55,7 +55,7 @@ module.exports = {
    * true  = 屏幕上铺开所有武器图标（带编号），用来认图
    * false = 正常游戏
    */
-  iconPicker: true,
+  iconPicker: false,
 
   /* 武器图标（键 = 武器 kind，值 = 图集帧名）
    * 名字来自「武器和格子底座」图集，都是 prop_icon_xxx 这种数字名，
@@ -63,11 +63,13 @@ module.exports = {
    * 留空 = 该武器不显示图标。
    */
   icon: {
-    sword: 'prop_icon_124',   // 剑（箭头武器 arrow 的 kind 是 sword）
-    axe: 'prop_icon_245',     // 斧
-    spear: 'prop_icon_282',   // 矛
-    staff: 'prop_icon_294',   // 法杖
-    heal: 'prop_icon_141',    // 加耐久（手掌）
-    speed: 'prop_icon_263',   // 加速（太极）
+    // 值可以是字符串（全等级通用），也可以是数组（按等级取，L5 用最后一个）
+    sword: 'prop_icon_252',   // 箭：暂时用 003（满级形态），普通形态素材待补
+    axe: '',                   // 斧：待补
+    spear: '',                 // 矛：待补
+    staff: '',                 // 法杖：待补
+    heal: '',                  // 加耐久：待补
+    speed: '',                 // 加速：待补
+    spin: '',                  // 旋刃：保留手绘
   },
 };
