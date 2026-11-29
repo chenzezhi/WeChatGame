@@ -846,9 +846,7 @@ function create(options) {
     // 上面永远画垃圾桶本体
     if (Frames.draw(ctx, gameMapAtlas, 'recycle', cx, cy, r.h * 1.15)) return;
 
-    // 兜底：代码画垃圾桶
-    const cx = r.x + r.w / 2;
-    const cy = r.y + r.h / 2;
+    // 兜底：代码画垃圾桶（cx / cy 上面已经算过了）
 
     // 底板
     ctx.fillStyle = hover ? 'rgba(220,70,70,0.3)' : 'rgba(0,0,0,0.35)';
