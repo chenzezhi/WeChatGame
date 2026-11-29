@@ -469,61 +469,38 @@ function readJson(path) {
   return data;
 }
 
-// 把 Cocos 的数组结构拆成扁平的帧列表
-// data - json 解析结果，兼容数组、{ frames: [...] }、{ 名字: {...} } 三种格式
+// 把 Cocos 导出的 json 拆成扁平的帧列表
+// data - json 解析结果。原始导出文件外面套了好几层数组（类型标记等），
+//        这里用递归一路翻到底，只收「有 name 和 rect」的对象，其余全部跳过。
 // 返回帧信息数组
 function parseFrames(data) {
   var out = [];
-  var i, j;
 
-  if (!data) return out;
+  // 递归查找帧对象
+  function walk(node) {
+    if (!node || typeof node !== "object") return;
 
-  if (Array.isArray(data)) {
-    for (i = 0; i < data.length; i++) {
-      var entry = data[i];
-      if (!entry) continue;
-
-      // 正常格式：entry[0] 是帧信息数组
-      var group = entry[0];
-      if (Array.isArray(group)) {
-        for (j = 0; j < group.length; j++) push(group[j]);
-      } else {
-        push(group);
-      }
-
-      // 兼容扁平格式
-      if (entry.name) push(entry);
+    // 数组：逐个往下翻
+    if (Array.isArray(node)) {
+      for (var i = 0; i < node.length; i++) walk(node[i]);
+      return;
     }
-    return out;
-  }
 
-  // 兼容 { frames: [...] } 和 { name: {...} }
-  var list = data.frames || data;
+    // 命中帧：只要 name + rect，其余字段（uv / vertices 等）一律不读
+    if (node.name && node.rect) {
+      out.push(node);
+      return;
+    }
 
-  if (Array.isArray(list)) {
-    for (i = 0; i < list.length; i++) push(list[i]);
-    return out;
-  }
-
-  if (typeof list === 'object') {
-    var keys = Object.keys(list);
-    for (i = 0; i < keys.length; i++) {
-      var item = list[keys[i]];
-      if (!item) continue;
-      if (!item.name) item.name = keys[i];   // 名字写在 key 上时补回来
-      push(item);
+    // 普通对象：翻它的每个字段
+    for (var k in node) {
+      if (Object.prototype.hasOwnProperty.call(node, k)) walk(node[k]);
     }
   }
 
+  walk(data);
   return out;
-
-  // 只收有名字也有 rect 的条目
-  function push(item) {
-    if (!item || !item.name || !item.rect) return;
-    out.push(item);
-  }
 }
-
 
 /* --------------------------------------------------------------------------
  * 小工具
