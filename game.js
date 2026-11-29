@@ -16,7 +16,7 @@ function main() {
     // 0. 屏幕日志：手机上不开控制台也能看到关键信息
     var ScreenLog = require('./public/core/screen-log.js');
     ScreenLog.install();
-    ScreenLog.setVisible(true);    // 屏幕日志开关（调试期先打开）
+    ScreenLog.setVisible(false);   // 屏幕日志：正式测试版关掉，调试时改回 true
     ScreenLog.push('[game] 开始启动');
 
     // 1. 引擎：require 进来时会调 wx.createCanvas()，那一次就是唯一的上屏画布
