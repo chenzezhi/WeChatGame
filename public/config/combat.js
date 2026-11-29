@@ -21,7 +21,7 @@ module.exports = {
 
   // 模板：战斗的默认参数
   template: {
-    coins: 1000,           // 开局银币
+    coins: 100,           // 开局银币
     cellHp: 100,          // 篝火耐久（怪物走到篝火扣它的 damage）
     maxLevel: 5,         // 武器最高等级，到顶就不能再合成
 
