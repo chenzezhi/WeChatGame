@@ -69,13 +69,16 @@ function build(board, env) {
   let top = by0 - cw * 1.5;
   let bottom = by1 + cw * 1.5;
 
+  // 用「屏幕四角反算世界坐标」，而不是拿屏幕中心对称推
+  // 因为缩放中心是篝火（棋盘中心），它不在屏幕正中，对称推会导致上下覆盖不均
   if (zoom > 0 && e.width && e.height) {
-    const halfW = e.width / 2 / zoom;
-    const halfH = e.height / 2 / zoom;
-    left = cx - halfW;
-    right = cx + halfW;
-    top = cy - halfH;
-    bottom = cy + halfH;
+    const worldX = function (sx) { return cx + (sx - cx) / zoom; };
+    const worldY = function (sy) { return cy + (sy - cy) / zoom; };
+
+    left = worldX(0) - cw * 1.5;
+    right = worldX(e.width) + cw * 1.5;
+    top = worldY(0) - cw * 1.5;
+    bottom = worldY(e.height) + cw * 1.5;
   }
 
   // 棋盘半径 / 最远角落半径（单位：格）
