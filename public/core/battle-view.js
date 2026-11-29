@@ -879,7 +879,7 @@ function create(options) {
   }
 
   // ============ 调试：武器图标选择器 ============
-  // 把所有 prop_icon_* 按网格铺满屏幕，每格下面写编号
+  // 把所有 prop_icon_* 按图上的位置铺满屏幕，编号从 1 开始（001、002…）
   function drawIconPicker(ctx) {
     const W = battle.width;
     const H = battle.height;
@@ -887,45 +887,59 @@ function create(options) {
     ctx.fillStyle = '#0e1218';
     ctx.fillRect(0, 0, W, H);
 
-    // 取所有图标帧，并按图上的位置排序（行优先），方便和原图对照
-    const names = (cardAtlas.names || []).filter(function (n) {
-      return /^prop_icon_/.test(n);
-    });
+    // 收集所有图标帧，带上它在大图里的位置
+    const items = [];
+    const names = (cardAtlas.names || []);
+    for (let i = 0; i < names.length; i++) {
+      const name = names[i];
+      if (!/^prop_icon_/.test(name)) continue;
 
-    if (!names.length) {
+      let f = null;
+      try { f = cardAtlas.get(name); } catch (e) { f = null; }
+      if (!f) continue;
+
+      items.push({ name: name, x: f.x, y: f.y });
+    }
+
+    if (!items.length) {
       ctx.fillStyle = '#ff8080';
       ctx.font = '24px sans-serif';
       ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
       ctx.fillText('图集里没找到 prop_icon_*', W / 2, H / 2);
       return;
     }
 
-    // 8 列，行数自适应
+    // 按图上的位置排序：从上到下、从左到右
+    items.sort(function (a, b) {
+      return (a.y - b.y) || (a.x - b.x);
+    });
+
+    // 网格：8 列，行数自适应，保证全部塞进屏幕
     const cols = 8;
-    const rows = Math.ceil(names.length / cols);
+    const rows = Math.ceil(items.length / cols);
     const cw = W / cols;
     const ch = H / rows;
 
-    // 每格：图标 + 编号
-    for (let i = 0; i < names.length; i++) {
-      const name = names[i];
+    for (let i = 0; i < items.length; i++) {
+      const it = items[i];
       const cx = (i % cols) * cw;
       const cy = Math.floor(i / cols) * ch;
 
-      // 序号（去掉前缀的数字部分）
-      const label = name.replace('prop_icon_', '');
-
-      // 格子边框，方便数位置
+      // 格子边框
       ctx.strokeStyle = 'rgba(255,255,255,0.12)';
       ctx.lineWidth = 1;
-      ctx.strokeRect(cx, cy, cw, ch);
+      ctx.strokeRect(cx + 1, cy + 1, cw - 2, ch - 2);
 
-      // 图标
-      Frames.draw(ctx, cardAtlas, name, cx + cw / 2, cy + ch * 0.4, ch * 0.55);
+      // 图标（占格子 55% 高）
+      Frames.draw(ctx, cardAtlas, it.name, cx + cw / 2, cy + ch * 0.38, ch * 0.52);
 
-      // 编号
+      // 编号：从 1 开始，补零到三位
+      const n = i + 1;
+      const label = n < 10 ? '00' + n : n < 100 ? '0' + n : String(n);
+
       ctx.fillStyle = '#ffe9c9';
-      ctx.font = 'bold ' + Math.round(ch * 0.16) + 'px sans-serif';
+      ctx.font = 'bold ' + Math.round(ch * 0.17) + 'px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(label, cx + cw / 2, cy + ch * 0.82);
