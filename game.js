@@ -13,6 +13,11 @@ main();
 // 启动顺序：先拿画布 → 画加载界面 → 拉资源分包 → 进游戏
 function main() {
   try {
+    // 0. 屏幕日志：手机上不开控制台也能看到关键信息
+    var ScreenLog = require('./public/core/screen-log.js');
+    ScreenLog.install();
+    ScreenLog.push('[game] 开始启动');
+
     // 1. 引擎：require 进来时会调 wx.createCanvas()，那一次就是唯一的上屏画布
     var cax = require('./libs/cax.js');
 
@@ -43,6 +48,8 @@ function main() {
  * @param {Function} onDone - 加载完成后的回调
  */
 function loadAssets(stage, onDone) {
+  var ScreenLog = require('./public/core/screen-log.js');
+
   // 老环境或开发者工具不支持分包时，直接往下走
   if (typeof wx === 'undefined' || !wx.loadSubpackage) {
     console.log('[game] 当前环境不支持分包，跳过加载');
@@ -50,17 +57,21 @@ function loadAssets(stage, onDone) {
     return;
   }
 
+  ScreenLog.push('[game] 加载资源分包…');
+
   drawLoading(stage, '资源加载中', 0, false);
 
   var task = wx.loadSubpackage({
     name: 'assets',
     success: function () {
       console.log('[game] 资源分包加载完成');
+      ScreenLog.push('[game] 分包加载完成');
       onDone();
     },
     fail: function (err) {
       var msg = (err && (err.errMsg || err.message)) || '未知错误';
       console.error('[game] 分包加载失败：' + msg);
+      ScreenLog.push('[game] 分包失败：' + msg, true);
       drawLoading(stage, '资源加载失败，请退出重进', 0, true);
     },
   });
@@ -127,6 +138,9 @@ function drawLoading(stage, text, percent, isError) {
   }
 
   ctx.restore();
+
+  // 把屏幕日志也画上（左下角）
+  require('./public/core/screen-log.js').drawInto(ctx, canvas);
 }
 
 /**
@@ -188,6 +202,12 @@ function startLoop(stage) {
   var Ticker = require('./public/core/ticker.js');
   // 原生画布覆盖层：篝火 / 怪物 / 子弹 / 武器 / HUD 都在这里画
   var Overlay = require('./public/core/overlay.js');
+
+  // 屏幕日志：画在最上层，方便手机上看
+  var ScreenLog = require('./public/core/screen-log.js');
+  Overlay.onDraw(function (ctx) {
+    ScreenLog.drawInto(ctx, stage.canvas);
+  }, 90);
 
   function frame() {
     // 先推进逻辑：会动的东西在这一步改坐标
