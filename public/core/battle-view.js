@@ -573,17 +573,29 @@ function create(options) {
       drawButton(ctx, restartButton, COLOR.fightBtn, null, true);
     }
 
-    // 9. 拖拽：原样跟手（和卡槽里一模一样的大小，不缩放不旋转）
+    // 9. 拖拽：平时原样跟手；到垃圾桶上方时缩小并上抬，别挡住红光
     if (dragPoint && dragDef) {
       const lv = dragDef.level || 1;
       const s0 = shop && shop.slots && shop.slots[0] ? shop.slots[0] : null;
 
       // 直接用卡槽的尺寸，保证和槽里看到的一模一样
-      const gw = s0 ? s0.w : slotIconSize * 1.2;
-      const gh = s0 ? s0.h : slotIconSize * 1.6;
+      let gw = s0 ? s0.w : slotIconSize * 1.2;
+      let gh = s0 ? s0.h : slotIconSize * 1.6;
+      let cx2 = dragPoint.x;
+      let cy2 = dragPoint.y;
+      let iconSize = slotIconSize;
 
-      CardArt.drawSlot(ctx, cardAtlas, lv, dragPoint.x - gw / 2, dragPoint.y - gh / 2, gw, gh);
-      drawWeapon(ctx, dragDef, dragPoint.x, dragPoint.y, slotIconSize);
+      // 悬停在垃圾桶上：缩小 + 上抬，让垃圾桶（红光）露出来
+      if (isOverTrash() && dragFromCell && dragFromCell.card) {
+        const k = ART.trashShrink == null ? 0.55 : ART.trashShrink;
+        gw *= k;
+        gh *= k;
+        iconSize *= k;
+        cy2 -= gh * (ART.trashLiftRatio == null ? 0.75 : ART.trashLiftRatio);
+      }
+
+      CardArt.drawSlot(ctx, cardAtlas, lv, cx2 - gw / 2, cy2 - gh / 2, gw, gh);
+      drawWeapon(ctx, dragDef, cx2, cy2, iconSize);
 
       drawDragHint(ctx, dragDef);
     }
