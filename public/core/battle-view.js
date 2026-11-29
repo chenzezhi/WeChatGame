@@ -344,12 +344,6 @@ function create(options) {
     // 0. 地图边缘的树（最底层装饰）
     MapDecor.draw(ctx, mapAtlas, decor);
 
-    // 0.5 棋盘底图（整块铺满棋盘区域，不平铺）
-    if (ART.boardBg) {
-      CardArt.drawRect(ctx, mapAtlas, ART.boardBg,
-        board.originX, board.originY, board.width, board.height);
-    }
-
     // 1. 篝火：先画底座，再画火
     const fbW = campfireSize * (ART.fireBaseWidthRatio || 1.15);
     Frames.drawByWidth(ctx, mapAtlas, ART.fireBase,
