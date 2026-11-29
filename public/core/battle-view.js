@@ -420,52 +420,6 @@ function create(options) {
       }
     }
 
-    // 5.5 BOSS 来袭横幅：出现时抖动一下，停留，最后淡出
-    if (battle.bossBannerAt >= 0) {
-      const elapsed = battle._time - battle.bossBannerAt;
-      const total = MONSTER.bossBannerMs || 3000;
-
-      if (elapsed < total) {
-        const bw = battle.width * (MONSTER.bossBannerWidthRatio || 1.2);
-        const by = battle.height * (MONSTER.bossBannerTopRatio || 0.14);
-
-        // 最后 0.4 秒淡出
-        const fadeStart = total - 400;
-        const alpha = elapsed > fadeStart ? Math.max(0, (total - elapsed) / 400) : 1;
-
-        // 前 1.5 秒左右摇摆，幅度越来越小
-        let shake = 0;
-        const shakeMs = MONSTER.bossBannerShakeMs || 1500;
-        if (elapsed < shakeMs) {
-          const k = 1 - elapsed / shakeMs;
-          shake = Math.sin(elapsed / 55) * 0.05 * k;
-        }
-
-        ctx.save();
-        ctx.globalAlpha = alpha;
-        ctx.translate(battle.width / 2, by);
-
-        if (shake) {
-          ctx.rotate(shake);
-          ctx.translate(Math.sin(elapsed / 40) * 6 * (1 - elapsed / shakeMs), 0);
-        }
-
-        // 优先用图集帧（gameMap 里的「BOSS 来袭」）
-        let drawn = false;
-        if (MONSTER.bossBannerFrame) {
-          drawn = Frames.drawByWidth(ctx, gameMapAtlas, MONSTER.bossBannerFrame, 0, 0, bw);
-        }
-
-        // 没图集帧就用单独图片
-        if (!drawn && bossBanner && bossBanner.image) {
-          const bh = bw * (bossBanner.height / bossBanner.width);
-          ctx.drawImage(bossBanner.image, -bw / 2, -bh / 2, bw, bh);
-        }
-
-        ctx.restore();
-      }
-    }
-
     // 6. 子弹：旋刃自转放大，普通子弹朝目标
     for (let i = 0; i < battle.bullets.length; i++) {
       const b = battle.bullets[i];
@@ -564,6 +518,53 @@ function create(options) {
 
     // 世界内容画完，恢复屏幕坐标，按钮和 HUD 不跟着缩
     ctx.restore();
+
+    // 7.5 BOSS 来袭横幅（屏幕坐标，不受世界缩放影响）
+    // 出现时抖动一下，停留，最后淡出
+    if (battle.bossBannerAt >= 0) {
+      const elapsed = battle._time - battle.bossBannerAt;
+      const total = MONSTER.bossBannerMs || 3000;
+
+      if (elapsed < total) {
+        const bw = battle.width * (MONSTER.bossBannerWidthRatio || 1.2);
+        const by = battle.height * (MONSTER.bossBannerTopRatio || 0.12);
+
+        // 最后 0.4 秒淡出
+        const fadeStart = total - 400;
+        const alpha = elapsed > fadeStart ? Math.max(0, (total - elapsed) / 400) : 1;
+
+        // 前 1.5 秒左右摇摆，幅度越来越小
+        let shake = 0;
+        const shakeMs = MONSTER.bossBannerShakeMs || 1500;
+        if (elapsed < shakeMs) {
+          const k = 1 - elapsed / shakeMs;
+          shake = Math.sin(elapsed / 55) * 0.05 * k;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(battle.width / 2, by);
+
+        if (shake) {
+          ctx.rotate(shake);
+          ctx.translate(Math.sin(elapsed / 40) * 6 * (1 - elapsed / shakeMs), 0);
+        }
+
+        // 优先用图集帧（gameMap 里的「BOSS 来袭」）
+        let drawn = false;
+        if (MONSTER.bossBannerFrame) {
+          drawn = Frames.drawByWidth(ctx, gameMapAtlas, MONSTER.bossBannerFrame, 0, 0, bw);
+        }
+
+        // 没图集帧就用单独图片
+        if (!drawn && bossBanner && bossBanner.image) {
+          const bh = bw * (bossBanner.height / bossBanner.width);
+          ctx.drawImage(bossBanner.image, -bw / 2, -bh / 2, bw, bh);
+        }
+
+        ctx.restore();
+      }
+    }
 
     // 8. 两个按钮（刷新价格每次会涨，实时读）
     if (battle.state === 'build') {
