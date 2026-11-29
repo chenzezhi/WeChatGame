@@ -57,8 +57,8 @@ module.exports = {
      * bossEvery  - 每几波来一个首领
      */
     waveClearBase: 10,   // 通关奖励基数：第 1 波给 10，第 2 波 11，第 3 波 12……
-    waveBase: 3,
-    waveAdd: 1.4,
+    waveBase: 4,
+    waveAdd: 2.2,
     hpGrowth: 1.18,
     speedGrowth: 1.02,
     eliteFrom: 3,
