@@ -51,13 +51,17 @@ module.exports = {
   /* 武器图标（可选）
    * 填了就用图集里的图，留空继续用代码画的形状。
    */
+  /* 武器图标（键 = 武器 kind，值 = 图集帧名）
+   * 名字来自「武器和格子底座」图集，都是 prop_icon_xxx 这种数字名，
+   * 我按图上的位置对了一版，如果哪个不对，改这里一个字符串就行。
+   * 留空 = 该武器不显示图标。
+   */
   icon: {
-    blade: '',
-    arrow: '',
-    axe: '',
-    spear: '',
-    staff: '',
-    heart: '',
-    boost: '',
+    sword: 'prop_icon_124',   // 剑（箭头武器 arrow 的 kind 是 sword）
+    axe: 'prop_icon_245',     // 斧
+    spear: 'prop_icon_282',   // 矛
+    staff: 'prop_icon_294',   // 法杖
+    heal: 'prop_icon_141',    // 加耐久（手掌）
+    speed: 'prop_icon_263',   // 加速（太极）
   },
 };
