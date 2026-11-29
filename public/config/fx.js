@@ -26,33 +26,22 @@ module.exports = {
   dir: 'src/assets/特效/',
 
   // 额外预加载的合图：不是一次性特效，但启动就要能用
-  // 目前只有弓箭子弹的外观（arrow1 / arrow2）
-  preload: ['arrow'],
+  // 暂时清空：arrow 那张图和 json 不是同一张合图，画出来是个白糊糊的方框
+  // 等重新配对后再加回来
+  preload: [],
 
   // 事件键 -> 特效
   effects: {
-    // 发射：武器出水口闪一下
-    shoot: {
-      name: '1004_missile',
-      fps: 24,        // 每秒播多少帧
-      scale: 1.8,     // 缩放倍数
-      alpha: 0.9,     // 不透明度 0~1
-    },
-
-    // 命中：子弹打到怪
-    hit: {
-      name: '1014_hit',
-      fps: 26,
-      scale: 1.6,
-      alpha: 1,
-    },
-
-    // 爆炸：怪物阵亡
+    // 爆炸：怪物阵亡（已按原图验证过坐标，可放心用）
     boom: {
       name: '1007lv5_boom',
       fps: 20,
       scale: 2.5,
       alpha: 1,
     },
+
+    // 以下两个的图片配对不可靠，先停用，等重新从源包抽取后再打开
+    // shoot: { name: '1004_missile', fps: 24, scale: 1.8, alpha: 0.9 },
+    // hit:   { name: '1014_hit',     fps: 26, scale: 1.6, alpha: 1 },
   },
 };
