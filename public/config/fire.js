@@ -58,6 +58,6 @@ module.exports = {
     stone: { scale: 1.05, offsetX: 0, offsetY: 0.2 },
     log: { scale: 1.0, offsetX: 0, offsetY: 0.12 },
     glow: { scale: 1.6, offsetX: 0, offsetY: -0.08, pulse: 0.08, pulseMs: 520 },
-    flame: { scale: 1.05, offsetX: 0.15, offsetY: 0.2 },
+    flame: { scale: 1.05, offsetX: 0.1, offsetY: 0.35 },
   },
 };
