@@ -18,8 +18,8 @@
  * ==============================================*/
 
 /* ==================== 注意 ====================
- * Cocos 的 rect 是左下角原点，canvas 是左上角，所以源 y 要翻：
- *   srcY = 图高 - (rect.y + rect.h)
+ * rect.y 是从图片顶部算的（和 canvas 一致），直接用；
+ * v 偏移在 offset 里（y 向上为正），要把裁剪块摆回原始框的中心。
  *
  * 每帧裁剪尺寸不一样（trimmed），必须用 originalSize + offset 摆回同一个框，
  * 否则播放时会一帧大一点、位置抖一下。
@@ -155,21 +155,26 @@ function draw(ctx, action, tMs, cx, cy, targetH) {
   const oh = (f.originalSize && f.originalSize.height) || r.height;
 
   const scale = targetH / oh;
-  const boxW = ow * scale;
-  const boxH = oh * scale;
 
   const ox = (f.offset && f.offset.x) || 0;
   const oy = (f.offset && f.offset.y) || 0;
 
-  // 源矩形：Cocos 的 y 是左下角原点，要翻过来
-  const srcY = img.height - (r.y + r.height);
-
-  // 目标位置：原始框居中，裁剪块按 offset 摆进去
-  const dx = cx - boxW / 2 + ox * scale;
-  const dy = cy + boxH / 2 - (oy + r.height) * scale;
+  // 源矩形：rect.y 就是从图片顶部算的，直接用，不要再翻
+  const srcY = r.y;
 
   const dw = r.width * scale;
   const dh = r.height * scale;
+
+  // 目标位置：
+  // offset 是「裁剪块中心」相对「原始框中心」的偏移（y 向上为正）
+  const boxLeft = cx - (ow * scale) / 2;
+  const boxTop = cy - (oh * scale) / 2;
+
+  const trimCenterX = boxLeft + (ow / 2 + ox) * scale;
+  const trimCenterY = boxTop + (oh / 2 - oy) * scale;
+
+  const dx = trimCenterX - dw / 2;
+  const dy = trimCenterY - dh / 2;
 
   ctx.save();
 
