@@ -17,7 +17,7 @@ const Icons = require('./icons.js');
 
 // 画一个宝箱
 // tier - 0 铜 / 1 银 / 2 金
-function drawChest(ctx, slot, tier, price) {
+function drawChest(ctx, slot, tier, price, coins) {
   const themes = [
     { body: '#8a5a2b', lid: '#a06a33', band: '#d9a441' },
     { body: '#8f97a3', lid: '#aab3c0', band: '#e6edf5' },
@@ -65,7 +65,7 @@ function drawChest(ctx, slot, tier, price) {
   drawCoin(ctx, px + iconR, py, iconR);
 
   ctx.textAlign = 'left';
-  ctx.fillStyle = battle.coins >= price ? 'rgba(240,244,250,0.95)' : '#ff6a6a';
+  ctx.fillStyle = coins >= price ? 'rgba(240,244,250,0.95)' : '#ff6a6a';
   ctx.fillText(numText, px + iconR * 2 + gap, py);
 }
 
@@ -74,10 +74,10 @@ function drawChest(ctx, slot, tier, price) {
 
 // 画槽位下方的价格：银币图标 + 数字，钱不够变红
 // slot - 商店槽位 { x, y, w, h, price }
-function drawSlotPrice(ctx, slot) {
+function drawSlotPrice(ctx, slot, coins) {
   if (!slot.price) return;
 
-  const afford = battle.coins >= slot.price;
+  const afford = coins >= slot.price;
   const fontSize = Math.max(10, Math.round(slot.h * 0.17));
   const iconR = fontSize * 0.45;
   const numText = String(slot.price);
