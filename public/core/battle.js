@@ -45,6 +45,9 @@ function Monster(rec, x, y, tx, ty, hpMul) {
   // 走到篝火旁边后停下持续攻击
   this.attacking = false;
   this.atkTimer = rec.atkCd || 1000;
+
+  // 动画计时，单位毫秒（给精灵图算当前第几帧）
+  this.animT = 0;
 }
 
 // 单颗子弹
@@ -858,6 +861,9 @@ Battle.prototype.update = function (dt) {
     const m = this.monsters[i];
     if (!m.alive) continue;
 
+    // 动画计时：走和打的循环都靠它
+    m.animT += dt;
+
     const dx = m.tx - m.x;
     const dy = m.ty - m.y;
     const len = Math.sqrt(dx * dx + dy * dy) || 1;
@@ -889,7 +895,11 @@ Battle.prototype.update = function (dt) {
     }
 
     const speedMul = Math.pow(this.tpl.speedGrowth || 1, this.wave - 1);
-    const step = (m.rec.speed || 0) * speedMul * (dt / 1000);
+
+    // BOSS 走得慢：体型大 + 慢速，压迫感才出来
+    const kindMul = m.rec.kind === 'boss' ? (this.tpl.bossSpeedMul == null ? 0.55 : this.tpl.bossSpeedMul) : 1;
+
+    const step = (m.rec.speed || 0) * speedMul * kindMul * (dt / 1000);
 
     m.x += (dx / len) * step;
     m.y += (dy / len) * step;

@@ -107,6 +107,9 @@ module.exports = {
     // 加速卡的触发冷却，单位毫秒（每张卡各自计时）
     speedCdMs: 2000,
 
+    // BOSS 移动速度倍率（1 = 和普通怪一样，0.55 = 慢一半多）
+    bossSpeedMul: 0.55,
+
     // 怪物画多大，占格子宽度的比例
     monsterSizeRatio: 0.5,
 
