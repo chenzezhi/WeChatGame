@@ -95,19 +95,30 @@ function create(options) {
   // 把图集交给 shapes，让武器图标从图集里取
   setIconAtlas(cardAtlas);
 
-  // 弓箭的普通形态不在武器合图里，用特效包里的 arrow 图补位
+  // 弓箭单图（竖着的箭）和地图边缘阴影，两张都是独立 png，不是合图
+  let arrowTex = null;
+  let vignette = null;
+
+  texture.load(ART.arrowImage, function (t) {
+    arrowTex = t;
+  });
+
+  if (ART.vignette && ART.vignette.file) {
+    texture.load(ART.vignette.file, function (t) {
+      vignette = t;
+    });
+  }
+
+  // 弓箭的图标不在武器合图里，用那张单图补位
   // 画出来了返回 true，shapes 就不用手绘尖头形状兜底
   setIconProvider(function (ctx, kind, cx, cy, size) {
-    if (kind !== 'sword') return false;
+    if (kind !== 'sword' || !arrowTex) return false;
 
-    const arrow = Fx.atlas('arrow');
-    if (!arrow || !arrow.has('arrow1')) return false;
+    // 图是竖着的，按高度对齐图标尺寸，宽度按原图比例算
+    const h = size * 1.25;
+    const w = h * (arrowTex.width / Math.max(1, arrowTex.height));
 
-    const f = arrow.get('arrow1');
-    const w = size * 1.25;
-    const h = w * (f.h / Math.max(1, f.w));
-
-    ctx.drawImage(f.image, f.x, f.y, f.w, f.h, cx - w / 2, cy - h / 2, w, h);
+    ctx.drawImage(arrowTex.image, cx - w / 2, cy - h / 2, w, h);
     return true;
   });
   const mapAtlas = assets.atlas(ART.mapAtlas);
@@ -480,18 +491,15 @@ function create(options) {
         ? Math.atan2(b.target.y + (b.oy || 0) - b.y, b.target.x + (b.ox || 0) - b.x)
         : Math.atan2(b.vy || 0, b.vx || 1);
 
-      // 弓箭：素材里有箭就用素材，没有就退回画图标
-      const arrowMap = Fx.atlas('arrow');
-
-      if (b.def.kind === 'sword' && arrowMap && arrowMap.has('arrow1')) {
-        const f = arrowMap.get('arrow1');
-        const len = bulletSize * 2.4;              // 箭长，跟着格子宽走
-        const th = len * (f.h / Math.max(1, f.w)); // 箭粗，按原图比例算
+      // 弓箭：直接拉那张单图，转成飞行方向
+      if (b.def.kind === 'sword' && arrowTex) {
+        const len = bulletSize * 2.4;                                 // 箭长
+        const th = len * (arrowTex.width / Math.max(1, arrowTex.height)); // 箭粗，按原图比例
 
         ctx.save();
         ctx.translate(b.x, b.y);
-        ctx.rotate(angle);
-        ctx.drawImage(f.image, f.x, f.y, f.w, f.h, -len / 2, -th / 2, len, th);
+        ctx.rotate(angle + Math.PI / 2);   // 图本身朝上，转 90° 才朝右
+        ctx.drawImage(arrowTex.image, -th / 2, -len / 2, th, len);
         ctx.restore();
         continue;
       }
@@ -582,6 +590,15 @@ function create(options) {
     // 世界内容画完，恢复屏幕坐标，按钮和 HUD 不跟着缩
     Fx.draw(ctx);
     ctx.restore();
+
+    // 地图边缘阴影：铺满整个画布，把四周压暗（画在 HUD 之前，不遮按钮）
+    if (vignette && ART.vignette) {
+      ctx.save();
+      ctx.globalAlpha = ART.vignette.alpha == null ? 0.75 : ART.vignette.alpha;
+      if (ART.vignette.blend) ctx.globalCompositeOperation = ART.vignette.blend;
+      ctx.drawImage(vignette.image, 0, 0, battle.width, battle.height);
+      ctx.restore();
+    }
 
     // 7.5 BOSS 来袭横幅（屏幕坐标，不受世界缩放影响）
     // 出现时抖动一下，停留，最后淡出

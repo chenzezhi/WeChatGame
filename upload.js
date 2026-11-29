@@ -85,6 +85,13 @@ const project = new ci.Project({
     'forktest.js',
     'forkchild.js',
     'node-android-fix.js',
+    // 没调用的素材不上传：文件仍在本地，只是不进包
+    'src/assets/特效/**/*',
+    'src/assets/图集/**/*',
+    'src/assets/音效/gameMap/**/*',
+    'src/assets/texture/**/*',
+    'others/**/*',
+    'docs/**/*',
   ],
 });
 

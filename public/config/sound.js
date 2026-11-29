@@ -29,14 +29,14 @@ module.exports = {
 
   // 命中：子弹打到怪物
   hit: {
-    file: 'src/assets/音效/gameMap/monsterHit.mp3',
+    file: 'src/assets/现用/monsterHit.mp3',
     volume: 0.45,
     gapMs: 50,
   },
 
   // 阵亡：怪物被打死
   kill: {
-    file: 'src/assets/音效/gameMap/die_9621.mp3',
+    file: 'src/assets/现用/die_9621.mp3',
     volume: 0.6,
     gapMs: 40,
   },
@@ -64,7 +64,7 @@ module.exports = {
 
   // 首领登场：BOSS 波次开始
   boss: {
-    file: 'src/assets/音效/gameMap/dragonComing.mp3',
+    file: 'src/assets/现用/dragonComing.mp3',
     volume: 0.7,
     gapMs: 2000,
   },

@@ -23,7 +23,7 @@
 
 module.exports = {
   // 特效素材目录（结尾要带斜杠）
-  dir: 'src/assets/特效/',
+  dir: 'src/assets/现用/',
 
   // 额外预加载的合图：不是一次性特效，但启动就要能用
   // 暂时清空：arrow 那张图和 json 不是同一张合图，画出来是个白糊糊的方框
@@ -34,7 +34,7 @@ module.exports = {
   effects: {
     // 爆炸：怪物阵亡（已按原图验证过坐标，可放心用）
     boom: {
-      name: '1007lv5_boom',
+      name: 'boom',
       fps: 20,
       scale: 2.5,
       alpha: 1,
