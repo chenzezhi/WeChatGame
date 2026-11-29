@@ -231,7 +231,12 @@ function draw(ctx) {
       var f = frames[Math.min(step, frames.length - 1)];
       if (!f || !f.image) continue;
 
-      ctx.drawImage(f.image, f.x, f.y, f.w, f.h, -f.w / 2, -f.h / 2, f.w, f.h);
+      // 裁剪帧对齐：图层不是以自己中心对齐，而是按裁剪前的原始框对齐
+      // offset 是「裁剪块中心相对原始框中心」的偏移，y 向上为正，所以要反号
+      var ox = f.offsetX || 0;
+      var oy = f.offsetY || 0;
+
+      ctx.drawImage(f.image, f.x, f.y, f.w, f.h, ox - f.w / 2, -oy - f.h / 2, f.w, f.h);
     }
 
     ctx.restore();

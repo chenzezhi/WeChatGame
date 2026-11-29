@@ -33,6 +33,7 @@ const FIRE = require('../config/fire.js');
 const Icons = require('./icons.js');
 const MonsterSheet = require('./monster-sheet.js');
 const Fx = require('./fx.js');
+const FxDebug = require('./fx-debug.js');
 const Frames = require('./frames.js');
 const CardArt = require('./card-art.js');
 const MapDecor = require('./map-decor.js');
@@ -362,6 +363,12 @@ function create(options) {
     // 调试选择器：铺满屏幕，其它一律不画
     if (ART.iconPicker) {
       drawIconPicker(ctx);
+      return;
+    }
+
+    // 调试：特效切图视图（大图 + 切图方框）
+    if (ART.fxDebug) {
+      FxDebug.draw(ctx, battle.width, battle.height);
       return;
     }
 
