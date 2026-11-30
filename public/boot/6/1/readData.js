@@ -1,35 +1,53 @@
 'use strict';
 
 /* ==================== 功能 ====================
- * 第 6 步 1 读数据 —— 把地图和素材清单读成结构，登记到 data。
+ * 第 6 步 1 读数据 —— 把棋盘和素材读成结构，登记到 data。
  *
  * 数据都是"文本 + 固定格式"，只是容器在 config/*.js 里。
- * 换容器（.js / .txt / .tsv）只影响怎么拿到那段文本，下面一行都不用动。
+ * 换容器（.js / .txt）只影响怎么拿到那段文本，下面一行都不用动。
  * ==============================================*/
 
 var runtime = require('../../../support/runtime.js');
 var textToGrid = require('../../../support/textToGrid.js');
 var textToRows = require('../../../support/textToRows.js');
+var textToObject = require('../../../support/textToObject.js');
 var splitAtlas = require('../../../support/splitAtlas.js');
 
 /* ==================== 约定 ====================
- * 第一层  文本（表格字符串 / 字符图）—— 容器换来换去只动这一层
- * 第二层  二维数组 / 网格            —— textToRows.parse / textToGrid.parse
- * 第三层  对象数组                    —— 按表头列名取值
+ * 第一层  文本（表格 / 键值对 / 字符图）—— 容器换来换去只动这一层
+ * 第二层  二维数组 / 对象 / 网格          —— textToRows / textToObject / textToGrid
+ * 第三层  业务结构                        —— 按表头列名或键名取值
  * 只管把数据读成结构，不认识字符是什么意思、不认识图片
  * 产出登记在 runtime 的 'data' 下：
- *     { grid: { w, h, rows }, assets: [ { name, type, path }, … ] }
+ *     {
+ *       grid:   { w, h, rows },                  棋盘布局
+ *       area:   { x, y, w },                     棋盘区域（x/y 是中心点）
+ *       assets: [ { name, type, path }, … ]      素材清单
+ *       frames: { 帧名: {x,y,w,h} }              图集帧表
+ *     }
  * 任何一个数据读不到就降级成空，不让启动崩
  * ==============================================*/
 
-// 拿文本：容器是 .js，读不到就是空字符串
-function readText(path, label) {
+// 拿模块：容器是 .js，读不到就给默认值
+function readModule(path, label, fallback) {
   try {
     return require(path);
   } catch (e) {
     console.error('[data] ' + label + '读不到：' + ((e && e.message) || e));
-    return '';
+    return fallback;
   }
+}
+
+// 棋盘区域文本 → 数字对象
+// text - 键值对文本，形如 'x = 0.5\ny = 0.5\nw = 0.8'
+// 返回 { x, y, w }，都是数字；缺项为 NaN，由用的人判断
+function parseArea(text) {
+  var o = textToObject.parse(text || '');
+  return {
+    x: Number(o.x),
+    y: Number(o.y),
+    w: Number(o.w),
+  };
 }
 
 // 素材清单文本 → 对象数组
@@ -52,7 +70,6 @@ function parseAssets(text) {
 
   var list = [];
 
-  // 第 0 行是表头，从第 1 行开始是数据
   for (var i = 1; i < rows.length; i++) {
     var r = rows[i];
     if (!r || !r[iName]) continue;
@@ -67,28 +84,25 @@ function parseAssets(text) {
   return list;
 }
 
-var MAP_TEXT = readText('../../../../config/boards.js', '地图');
-var ASSETS_TEXT = readText('../../../../config/assets.js', '素材清单');
+// 棋盘：一个模块里装两份文本
+var BOARD = readModule('../../../../config/boards.js', '棋盘', {});
+var ASSETS_TEXT = readModule('../../../../config/assets.js', '素材清单', '');
+var ATLAS_DATA = readModule('../../../../config/atlas/gameMap.js', '图集', null);
 
-// 图集帧表：数据是 Cocos 的压缩数组，交给 splitAtlas 挖出 name + rect
-var ATLAS_DATA = null;
-try {
-  ATLAS_DATA = require('../../../../config/atlas/gameMap.js');
-} catch (e) {
-  console.error('[data] 图集数据读不到：' + ((e && e.message) || e));
-}
-
-var GRID = textToGrid.parse(MAP_TEXT);
+var GRID = textToGrid.parse(BOARD.grid || '');
+var AREA = parseArea(BOARD.area);
 var ASSET_LIST = parseAssets(ASSETS_TEXT);
 var FRAMES = ATLAS_DATA ? splitAtlas.parse(ATLAS_DATA) : {};
 
 runtime.set('data', {
   grid: GRID,
+  area: AREA,
   assets: ASSET_LIST,
   frames: FRAMES,
 });
 
-// 打点：网格多大、清单几条、图集多少帧
+// 打点：一眼看出数据读成什么样
 console.log('[data] 网格 ' + GRID.w + 'x' + GRID.h +
+  '，区域 ' + AREA.x + ',' + AREA.y + ' w' + AREA.w +
   '，清单 ' + ASSET_LIST.length + ' 条' +
   '，图集 ' + Object.keys(FRAMES).length + ' 帧');
