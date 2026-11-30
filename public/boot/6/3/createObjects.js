@@ -23,21 +23,14 @@ var drawFrame = require('../../../support/drawFrame.js').drawFrame;
  * 字符 → 帧名的对应关系是本项目的事，全集中在这里
  * ==============================================*/
 
-// 棋盘在屏幕上的位置（宽高按格子是正方形来算）
-var BOARD_X = 0.1;     // 左边缘，比例
-var BOARD_Y = 0.15;    // 上边缘，比例
-var BOARD_W = 0.8;     // 宽度，比例
-
-// 字符 → 图集帧名。没有图集时退回颜色
+// 字符 → 图集帧名。没映射到的字符不画，空着就是镂空
 var CELL_FRAME = {
   g: 'gridBg1',   // 草地
-  '.': 'gridBg2', // 空地
 };
 
-// 字符 → 颜色（没有图集时的兜底）
+// 字符 → 颜色：没图集时的兜底，键要和上面保持一致
 var COLORS = {
   g: '#7ac46b',
-  '.': '#e6e1d5',
 };
 
 // 日志层的排版参数
@@ -47,7 +40,7 @@ var LOG_MAX = 8;       // 最多显示几行，超了丢最早的
 
 // 人物参数
 var PLAYER_W = 0.14;       // 人物在屏幕上的宽度，占屏宽的比例
-var PLAYER_Y = 0.72;       // 人物脚底所在的纵向位置，比例
+var PLAYER_Y = 0.9;        // 人物脚底所在的纵向位置，比例
 var PLAYER_MIN = 0.05;     // 走到最左边这个比例就掉头
 var PLAYER_MAX = 0.81;     // 走到最右边这个比例就掉头
 var PLAYER_SPEED = 0.0002; // 每毫秒移动多少比例
@@ -58,16 +51,26 @@ var player = {
   dir: 1,    // 1 向右，-1 向左
 };
 
-// 算棋盘区域：让每个格子都是正方形
+// 算棋盘区域：位置和宽度都来自数据，高度按“格子是正方形”反算
 // grid - { w, h } 网格尺寸
+// area - { x, y, w }，x / y 是棋盘中心点，比例
 // 返回 { x, y, w, h }，比例坐标
-function boardArea(grid) {
-  if (!grid || !grid.w || !grid.h) return { x: BOARD_X, y: BOARD_Y, w: BOARD_W, h: BOARD_W };
+function boardArea(grid, area) {
+  area = area || {};
 
-  var cellPx = screen.px(BOARD_W, 'x') / grid.w;   // 每格多少像素宽
-  var hPx = cellPx * grid.h;                       // 整个棋盘多少像素高
+  var w = isFinite(area.w) && area.w > 0 ? area.w : 0.8;    // 宽度，比例
+  var cx = isFinite(area.x) ? area.x : 0.5;                 // 中心横坐标
+  var cy = isFinite(area.y) ? area.y : 0.5;                 // 中心纵坐标
 
-  return { x: BOARD_X, y: BOARD_Y, w: BOARD_W, h: hPx / screen.screenH };
+  if (!grid || !grid.w || !grid.h) {
+    return { x: cx - w / 2, y: cy - w / 2, w: w, h: w };
+  }
+
+  var cellPx = screen.px(w, 'x') / grid.w;   // 每格多少像素宽
+  var h = cellPx * grid.h / screen.screenH;  // 整个棋盘占屏幕高度的比例
+
+  // 中心点 → 左上角
+  return { x: cx - w / 2, y: cy - h / 2, w: w, h: h };
 }
 
 // 按数据造出格子列表
@@ -80,7 +83,7 @@ function buildBlocks() {
   // 没有数据就返回空，别让后面的步骤崩
   if (!grid || !grid.w || !grid.h) return blocks;
 
-  var rects = layout.grid(boardArea(grid), grid.h, grid.w);
+  var rects = layout.grid(boardArea(grid, data.area), grid.h, grid.w);
 
   // 行优先配对：第 i 块 = 第 y 行第 x 列
   for (var y = 0; y < grid.h; y++) {
@@ -130,9 +133,12 @@ function drawBlocks(ctx, blocks, asset) {
     var ch = blocks[i].ch;
 
     if (asset) {
-      drawFrame(ctx, asset, CELL_FRAME[ch] || 'gridBg1', p);
+      // 有帧名的才画；没映射的字符留空 → 就是镂空
+      if (!CELL_FRAME[ch]) continue;
+      drawFrame(ctx, asset, CELL_FRAME[ch], p);
     } else {
-      ctx.fillStyle = COLORS[ch] || '#000000';
+      if (!COLORS[ch]) continue;
+      ctx.fillStyle = COLORS[ch];
       ctx.fillRect(p.x, p.y, p.w, p.h);
     }
   }
