@@ -19,7 +19,7 @@ const CHECKS = [
   // 模块对象被当函数调（drawFrame 那种）、用了根本没导出的成员
   { name: '导出 / 调用',    run: require('./checkExports.js') },
 
-  // 固定件齐备：七步、子步、兵底、队列、渲染器、config
+  // 固定件齐备：七步、子步、兜底、队列、渲染器、config
   // 少一个游戏就起不来，而且往往是黑屏零信息
   { name: '固定件',         run: require('./checkFixed.js') },
 
