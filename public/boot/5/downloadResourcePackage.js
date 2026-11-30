@@ -26,11 +26,11 @@ if (typeof wx === 'undefined' || !wx.loadSubpackage) {
       watch.mark('files');
     },
 
-    // 下载失败：原文进日志，界面只显示人话
+    // 下载失败：原文进日志，屏幕上直接显示原因，别只留个黑屏
     fail: function (err) {
       var msg = (err && (err.errMsg || err.message)) || '';
       console.error('[files] 资源包下载失败：' + msg);
-      loading.draw(0, msg);
+      require('../drawError.js').show(new Error('资源包下载失败：' + msg));
     },
   });
 
