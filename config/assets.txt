@@ -2,3 +2,4 @@
 bg image public/assets/mapBg/mb1.jpg
 girl image public/assets/小女孩.png
 map image public/assets/合图/gameMap.png
+step audio public/assets/music/walk.mp3

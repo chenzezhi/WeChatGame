@@ -26,6 +26,7 @@
  * ==============================================*/
 
 var readImage = require('./readImage.js');
+var readAudio = require('./readAudio.js');
 
 // 批量载入
 // list - 素材清单 [{ name, type, path }]
@@ -51,15 +52,20 @@ function load(list, cb) {
   }
 
   list.forEach(function (item) {
-    // 类型分派：现在只有一条路
-    if (item.type !== 'image') {
+    // 类型分派：图片走图片线，音频走音频线，别的暂时不认
+    if (item.type === 'image') {
+      readImage.load(item.path, finish);
+    } else if (item.type === 'audio') {
+      readAudio.load(item.path, finish);
+    } else {
       console.error('[assets] 暂不支持的类型 ' + item.type + '：' + item.name);
       failed++;
       done();
       return;
     }
 
-    readImage.load(item.path, function (err, asset) {
+    // 两条线共用的收尾：成功就登记，失败就计数
+    function finish(err, asset) {
       if (err) {
         console.error('[assets] ' + item.name + '：' + err.message);
         failed++;
@@ -67,7 +73,7 @@ function load(list, cb) {
         assets[item.name] = asset;
       }
       done();
-    });
+    }
   });
 }
 
