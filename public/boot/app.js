@@ -23,8 +23,8 @@ try {
   // 第 5 步 下载资源包：把文件弄到本地，达到"可读"
   require('./5/downloadResourcePackage.js');
 
-  // 第 6 步 组装游戏场景：把数据、素材、对象装成能跑的场景
-  require('./6/assembleScene.js');
+  // 第 6 步 场景：把数据、素材、对象装成能跑的场景
+  require('./6/scene.js');
 
   // 第 7 步 启动主循环：场景就绪后让画面每帧刷新
   var watch = require('./readyWatch.js');
