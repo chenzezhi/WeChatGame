@@ -20,6 +20,14 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const problems = [];
 
+// 剥掉注释：注释里的示例代码不是真代码，不能拿来做检查
+// 行注释只认“前面不是冒号”的 //，避开字符串里的 http://
+function stripComments(code) {
+  return String(code)
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/(^|[^:])\/\/.*$/gm, '$1');
+}
+
 // 记一条问题
 function add(rule, file, msg) {
   problems.push({ rule, file, msg });
@@ -83,7 +91,7 @@ const src = {};   // 相对路径 → 源码
 for (const a of abs) {
   const r = rel(a);
   try {
-    src[r] = fs.readFileSync(a, 'utf8');
+    src[r] = stripComments(fs.readFileSync(a, 'utf8'));
   } catch (e) {
     add('读文件', r, '读不出来：' + e.message);
   }
@@ -114,18 +122,23 @@ for (const file of Object.keys(src)) {
     if (!r || !r.exists) continue;
 
     const targetRel = rel(r.abs);
+    if (targetRel === file) continue;   // 自己引自己（注释里的示例），跳过
+
     const ex = exportsOf(src[targetRel]);
     if (!ex || ex.kind !== 'object') continue;
 
+    // 抹掉字符串再扫成员：require 路径里的 "runtime.js" 不能被当成 runtime.js 成员
+    const scan = code.replace(/'[^']*'/g, "''").replace(/"[^"]*"/g, '""');
+
     // 2a 被当函数调用
-    if (new RegExp('\\b' + name + '\\s*\\(').test(code)) {
+    if (new RegExp('\\b' + name + '\\s*\\(').test(scan)) {
       add('导出/调用', file, name + ' 是模块对象，却被当函数调用（应写成 ' + name + '.xxx）');
     }
 
     // 2b 用了不存在的成员
     const rx = new RegExp('\\b' + name + '\\.([A-Za-z_$][\\w$]*)', 'g');
     let u;
-    while ((u = rx.exec(code))) {
+    while ((u = rx.exec(scan))) {
       if (!ex.keys.includes(u[1])) {
         add('导出/调用', file, name + '.' + u[1] + ' 不存在（' + targetRel + ' 只导出 ' + ex.keys.join(', ') + '）');
       }
