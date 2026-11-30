@@ -12,7 +12,7 @@ set -u
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(cd "$HERE/../.." && pwd)"
-SETTLE_SECONDS=10      # 连续这么多秒没新改动才算保存完
+SETTLE_SECONDS=3      # 连续这么多秒没新改动才算保存完
 
 # 只监听这些路径（相对项目根）
 # 白名单：名单以外的文件、以及工具自己产生的产物，天然不会被看见。

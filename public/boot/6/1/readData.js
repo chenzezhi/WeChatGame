@@ -114,8 +114,41 @@ function parseAssets(rows) {
   return list;
 }
 
+// 人物表 → 对象
+// rows - 二维数组，第 0 行表头
+function parsePlayer(rows) {
+  var empty = { name: '', img: '', speed: 0.0006, path: [] };
+  if (!rows || rows.length < 2) return empty;
+
+  var header = rows[0] || [];
+  var r = rows[1];
+
+  var iName = col(header, '名字');
+  var iImg = col(header, '图');
+  var iSpeed = col(header, '速度');
+  var iPath = col(header, '路径');
+
+  // 路径：用中划线隔开的格子编号
+  var path = [];
+  if (iPath >= 0) {
+    var parts = String(r[iPath] || '').split('-');
+    for (var i = 0; i < parts.length; i++) {
+      var n = Number(parts[i]);
+      if (n > 0) path.push(n);
+    }
+  }
+
+  return {
+    name: iName >= 0 ? r[iName] : '',
+    img: iImg >= 0 ? r[iImg] : '',
+    speed: iSpeed >= 0 ? Number(r[iSpeed]) : 0.0006,
+    path: path,
+  };
+}
+
 var BOARD_ROWS = readRows('config/boards.txt', '../../../../config/boards.js', '棋盘');
 var ASSET_ROWS = readRows('config/assets.txt', '../../../../config/assets.js', '素材清单');
+var PLAYER_ROWS = readRows('config/player.txt', '../../../../config/player.js', '人物');
 
 // 图集：不是表格，走原来的路
 var ATLAS_DATA = null;
@@ -127,12 +160,14 @@ try {
 
 var BOARD = parseBoard(BOARD_ROWS);
 var ASSET_LIST = parseAssets(ASSET_ROWS);
+var PLAYER = parsePlayer(PLAYER_ROWS);
 var FRAMES = ATLAS_DATA ? splitAtlas.parse(ATLAS_DATA) : {};
 
 runtime.set('data', {
   grid: BOARD.grid,
   area: BOARD.area,
   assets: ASSET_LIST,
+  player: PLAYER,
   frames: FRAMES,
 });
 
@@ -142,4 +177,5 @@ console.log('[data] 棋盘 ' + BOARD.area.name +
   ' 区域 ' + BOARD.area.x + ',' + BOARD.area.y +
   ' w' + BOARD.area.w + ' gap' + BOARD.area.gap +
   '，清单 ' + ASSET_LIST.length + ' 条' +
+  '，人物 ' + PLAYER.name + ' 路径 ' + PLAYER.path.join('-') +
   '，图集 ' + Object.keys(FRAMES).length + ' 帧');

@@ -38,18 +38,20 @@ var LOG_LINE_H = 14;   // 行高，单位逻辑像素
 var LOG_PAD = 6;       // 底条内边距
 var LOG_MAX = 8;       // 最多显示几行，超了丢最早的
 
-// 人物参数
-var PLAYER_W = 0.14;       // 人物在屏幕上的宽度，占屏宽的比例
-var PLAYER_Y = 0.9;        // 人物脚底所在的纵向位置，比例
-var PLAYER_MIN = 0.05;     // 走到最左边这个比例就掉头
-var PLAYER_MAX = 0.81;     // 走到最右边这个比例就掉头
-var PLAYER_SPEED = 0.0002; // 每毫秒移动多少比例
+// 人物宽度，占屏宽的比例。其余参数都来自数据
+var PLAYER_W = 0.14;
 
-// 人物状态：只有一个横坐标和方向
+// 人物状态：站在哪、要去路径上的第几个点、多快
 var player = {
-  x: 0.2,    // 横向位置，0~1
-  dir: 1,    // 1 向右，-1 向左
+  x: 0.5,        // 当前横坐标，比例
+  y: 0.9,        // 当前纵坐标（脚底），比例
+  at: 0,         // 路径上的第几个目标
+  speed: 0.0006, // 每毫秒走多少比例
+  path: [],      // 格子编号序列
 };
+
+// 格子列表的引用，update 里要用
+var allBlocks = [];
 
 // 算棋盘区域：位置和宽度都来自数据，高度按“格子是正方形”反算
 // grid - { w, h } 网格尺寸
@@ -157,8 +159,8 @@ function drawPlayer(ctx) {
   var h = w * (girl.img.height || 1) / (girl.img.width || 1);
 
   drawFrame(ctx, girl, 'default', {
-    x: screen.px(player.x, 'x'),
-    y: screen.px(PLAYER_Y, 'y') - h,
+    x: screen.px(player.x, 'x') - w / 2,   // 以格心为中心
+    y: screen.px(player.y, 'y') - h,       // 以脚底对齐格心
     w: w,
     h: h,
   });
@@ -191,18 +193,63 @@ function drawLog(ctx) {
   ctx.restore();
 }
 
-// 推进人物：往当前方向走，撞到边界就掉头
+// 取某个格子的中心点
+// blocks - 格子列表，编号从 1 开始（= 数组下标 + 1）
+// n      - 格子编号
+// 返回 { x, y } 比例坐标；编号越界返回 null
+function cellCenter(blocks, n) {
+  var b = blocks[n - 1];
+  if (!b) return null;
+  return {
+    x: b.rect.x + b.rect.w / 2,
+    y: b.rect.y + b.rect.h / 2,
+  };
+}
+
+// 按数据摆好人物：路径 + 速度 + 起始位置
+// blocks - 格子列表
+// cfg    - 数据里的 player 对象 { speed, path }
+function initPlayer(blocks, cfg) {
+  cfg = cfg || {};
+
+  player.path = cfg.path || [];
+  player.speed = (cfg.speed > 0) ? cfg.speed : 0.0006;
+  player.at = 0;
+
+  // 起点：路径的第一个格子；没有路径就停在中间
+  var first = cellCenter(blocks, player.path[0]);
+  if (first) {
+    player.x = first.x;
+    player.y = first.y;
+  }
+}
+
+// 推进人物：朝当前目标格子的中心走，走到了就换下一个
 // dt - 距上一帧的毫秒数
 function updatePlayer(dt) {
-  player.x += player.dir * PLAYER_SPEED * dt;
+  if (!player.path.length) return;
 
-  if (player.x > PLAYER_MAX) {
-    player.x = PLAYER_MAX;
-    player.dir = -1;
-  } else if (player.x < PLAYER_MIN) {
-    player.x = PLAYER_MIN;
-    player.dir = 1;
+  var t = cellCenter(allBlocks, player.path[player.at % player.path.length]);
+  if (!t) {
+    player.at = (player.at + 1) % player.path.length;
+    return;
   }
+
+  var dx = t.x - player.x;
+  var dy = t.y - player.y;
+  var d = Math.sqrt(dx * dx + dy * dy);
+  var step = player.speed * dt;
+
+  // 这一步就能走到：落到格心，换下一个目标
+  if (d <= step) {
+    player.x = t.x;
+    player.y = t.y;
+    player.at = (player.at + 1) % player.path.length;
+    return;
+  }
+
+  player.x += dx / d * step;
+  player.y += dy / d * step;
 }
 
 // 造场景
@@ -210,6 +257,11 @@ function create() {
   var blocks = buildBlocks();
   var assets = runtime.get('assets') || {};
   var cells = cellAsset();
+  var data = runtime.get('data') || {};
+
+  // 人物：按数据摆位（路径、速度、起点）
+  allBlocks = blocks;
+  initPlayer(blocks, data.player);
 
   // 报名：底图层，铺满整个屏幕
   if (assets.bg) {
