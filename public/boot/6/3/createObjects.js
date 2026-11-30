@@ -14,6 +14,7 @@ var textToGrid = require('../../../support/textToGrid.js');
 var screen = require('../../2/setCoordinateBase.js');
 var screenLog = require('../../1/enableScreenLog.js');
 var drawFrame = require('../../../support/drawFrame.js').drawFrame;
+var hooks = require('../../../support/hooks.js');
 
 /* ==================== 约定 ====================
  * 输入：runtime 的 'data'（网格 / 清单 / 图集帧表）、'assets'（素材对象）
@@ -255,9 +256,14 @@ function updatePlayer(dt) {
 
   // 这一步就能走到：落到格心，换下一个目标
   if (d <= step) {
+    var arrived = player.path[player.at % player.path.length];
+
     player.x = t.x;
     player.y = t.y;
     player.at = (player.at + 1) % player.path.length;
+
+    // 只说"到了哪一格"，谁要响应不归这里管
+    hooks.emit('到达格子', arrived);
     return;
   }
 
