@@ -27,4 +27,9 @@ loadAssets.load(list, function (err, assets) {
 
   runtime.set('assets', assets || {});
   watch.mark('assets');
+
+  // 打点：加载了几个、名字是什么
+  var names = [];
+  for (var k in (assets || {})) names.push(k);
+  console.log('[assets] 载入 ' + names.length + ' 个：' + names.join(','));
 });

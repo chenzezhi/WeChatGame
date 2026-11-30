@@ -165,3 +165,9 @@ function create() {
 
 // 造好就登记，第 7 步从 'scene' 取
 runtime.set('scene', create());
+
+// 打点：队列里排了几项，顺序是什么（从下到上）
+var ITEMS = queue.list();
+var LAYERS = [];
+for (var i = 0; i < ITEMS.length; i++) LAYERS.push(ITEMS[i].层);
+console.log('[scene] 队列 ' + ITEMS.length + ' 项，层号 ' + LAYERS.join(','));
