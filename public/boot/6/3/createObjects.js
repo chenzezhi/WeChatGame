@@ -1,25 +1,27 @@
 'use strict';
 
 /* ==================== 功能 ====================
- * 第 6 步 3 建对象 —— 按数据造出场景对象，登记到 scene。
+ * 第 6 步 3 建对象 —— 按数据造出场景对象，并且把要画的东西登记进渲染队列。
  *
- * 场景对外只有两个方法：update(dt) 推进逻辑、paint(ctx) 画出来。
- * 第 7 步只认这两个，不知道里面是棋盘还是别的。
+ * 场景对外只有一个方法：update(dt)。
+ * 画不在这里：这里只负责"造"和"报名"。
  * ==============================================*/
 
 var runtime = require('../../../support/runtime.js');
+var queue = require('../../../support/renderQueue.js');
 var layout = require('../../../support/layout.js');
 var textToGrid = require('../../../support/textToGrid.js');
 var screen = require('../../2/setCoordinateBase.js');
 var screenLog = require('../../1/enableScreenLog.js');
+var drawFrame = require('../../../support/drawFrame.js');
 
 /* ==================== 约定 ====================
  * 输入：runtime 的 'data'（网格）
- * 产出：runtime 的 'scene'（场景对象）
- * 场景形状固定：{ update(dt), paint(ctx) }，别的方法不加
- * 字符怎么解释属于本步：换项目只改 COLORS，其它不动
- * 层次顺序属于本步：paint 里从上往下按顺序画，后画盖先画
- * 矩形用 0~1 比例，换像素只在本文件最后一处做
+ * 产出：runtime 的 'scene'（场景对象），以及若干条渲染队列项
+ * 场景形状固定：{ update(dt) }，别的方法不加
+ * 场景只管造和报名，一行绘制代码都不往外传
+ * 字符怎么解释属于本步：换项目只改 COLORS
+ * 矩形用 0~1 比例，换像素只在本文件一处做
  * ==============================================*/
 
 // 棋盘占屏幕哪一块，比例坐标
@@ -80,7 +82,7 @@ function toPixel(rect) {
   };
 }
 
-// 第 1 层 棋盘：每格涂一个颜色
+// 画棋盘：每格涂一个颜色
 // ctx    - 2D 上下文
 // blocks - 格子列表
 function drawBlocks(ctx, blocks) {
@@ -91,7 +93,7 @@ function drawBlocks(ctx, blocks) {
   }
 }
 
-// 第 2 层 屏幕日志：最上面一层，盖住下面所有东西
+// 画屏幕日志：贴在最上面一层
 // 数据来自第 1 步的缓冲，这里只负责排版和画
 // ctx - 2D 上下文
 function drawLog(ctx) {
@@ -125,20 +127,39 @@ function drawLog(ctx) {
 // 造场景
 function create() {
   var blocks = buildBlocks();
+  var assets = runtime.get('assets') || {};
+
+  // 报名：底图层，铺满整个屏幕
+  if (assets.bg) {
+    queue.add({
+      层: queue.LAYER.bg,
+      draw: function (ctx) {
+        drawFrame(ctx, assets.bg, 'default', {
+          x: 0, y: 0, w: screen.screenW, h: screen.screenH,
+        });
+      },
+    });
+  }
+
+  // 报名：棋盘层
+  queue.add({
+    层: queue.LAYER.board,
+    draw: function (ctx) {
+      drawBlocks(ctx, blocks);
+    },
+  });
+
+  // 报名：日志层，永远最上
+  queue.add({
+    层: queue.LAYER.log,
+    draw: drawLog,
+  });
 
   return {
     blocks: blocks,   // 棋盘的全部格子，调试时可以直接看
 
     // 推进逻辑：现在没有会动的东西
     update: noop,
-
-    // 画出来：后画的盖先画的，顺序就是层次
-    paint: function (ctx) {
-      if (!ctx) return;
-
-      drawBlocks(ctx, blocks); // 第 1 层 棋盘
-      drawLog(ctx);            // 第 2 层 日志
-    },
   };
 }
 

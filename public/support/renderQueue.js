@@ -1,0 +1,74 @@
+'use strict';
+
+/* ==================== 功能 ====================
+ * 渲染队列 —— 存"要画的东西"，始终保持按层号有序。
+ *
+ * 只存和排：不画、不认识 ctx、不认识内容。
+ * ==============================================*/
+
+/* ==================== 用法 ====================
+ * var queue = require('./renderQueue.js');
+ *
+ * 报名（层号取 LAYER，不写裸数字）
+ *     queue.add({ 层: queue.LAYER.board, draw: function (ctx) { ... } });
+ *
+ * 取排好的列表（渲染器用）
+ *     queue.list()   → 从下到上的数组
+ * ==============================================*/
+
+/* ==================== 约定 ====================
+ * 项的形状固定：{ 层, draw(ctx) }
+ * 层号一律用 LAYER 常量，中间留空档方便以后插层
+ * 同层按加入先后，后加入的盖在上面
+ * add 时插到正确位置，list 不排序（每帧零排序成本）
+ * ==============================================*/
+
+// 层号表：数字越大越靠上。空档是留给以后插层的，不要改成 0,1,2,3
+var LAYER = {
+  bg: 0,      // 底图
+  shadow: 10, // 阴影
+  board: 20,  // 棋盘
+  decor: 30,  // 装饰
+  player: 40, // 人物
+  fx: 50,     // 特效
+  ui: 60,     // 界面
+  log: 100,   // 屏幕日志，永远最上
+};
+
+// 排好序的项，从下到上
+var items = [];
+
+// 加入一项，插到它该在的位置
+// item - { 层: 数字, draw: function (ctx) {} }
+function add(item) {
+  if (!item || typeof item.draw !== 'function') return;
+
+  // 找到第一个比它靠上的，插在它前面；找不到就放最后
+  var at = items.length;
+  for (var i = 0; i < items.length; i++) {
+    if (item.层 < items[i].层) {
+      at = i;
+      break;
+    }
+  }
+
+  items.splice(at, 0, item);
+}
+
+// 取排好的列表
+// 返回 数组，从下到上。这是内部数组，别在外面改它
+function list() {
+  return items;
+}
+
+// 清空队列，重建场景时用
+function clear() {
+  items.length = 0;
+}
+
+module.exports = {
+  LAYER: LAYER,
+  add: add,
+  list: list,
+  clear: clear,
+};

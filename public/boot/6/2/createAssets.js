@@ -1,20 +1,30 @@
 'use strict';
 
 /* ==================== 功能 ====================
- * 第 6 步 2 造素材 —— 建图集/图片/音频的持有者，发起加载。
+ * 第 6 步 2 造素材 —— 按清单把文件变成对象，登记到 assets。
  *
- * 现在还没有素材要加载，所以直接报就绪。
- * 以后真正加载时，把 mark('assets') 挪进加载完成的回调里，
- * 其余各步不用改。
+ * 分叉只在本文件的下一行：图片走图片线，别的类型以后再加。
+ * 全部加载完才 mark('assets')，后面几步才继续。
  * ==============================================*/
 
+var runtime = require('../../../support/runtime.js');
 var watch = require('../../readyWatch.js');
+var loadAssets = require('../../../support/loadAssets.js');
 
 /* ==================== 约定 ====================
- * 唯一的职责是"什么时候算加载完"，用 mark('assets') 通知
- * 不产出对象，素材怎么存以后再说
- * 这里必须一定会 mark，否则第 3 小步永远不执行
+ * 输入：runtime 的 'data'（含素材清单 list）
+ * 产出：runtime 的 'assets'（名字 → 素材）
+ * 不管画、不管布局：这里只把文件变成对象
+ * 无论成功失败都要 mark('assets')，否则第 3 小步永远等不到
  * ==============================================*/
 
-// 暂时没有素材：立即就绪
-watch.mark('assets');
+var data = runtime.get('data');
+var list = (data && data.assets) || [];
+
+// 全部加载结束后一次性登记，再报就绪
+loadAssets.load(list, function (err, assets) {
+  if (err) console.error('[assets] ' + err.message);
+
+  runtime.set('assets', assets || {});
+  watch.mark('assets');
+});
