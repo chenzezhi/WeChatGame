@@ -21,7 +21,7 @@ var splitAtlas = require('../../../support/splitAtlas.js');
  * 产出登记在 runtime 的 'data' 下：
  *     {
  *       grid:   { w, h, rows },                  棋盘布局
- *       area:   { x, y, w },                     棋盘区域（x/y 是中心点）
+ *       area:   { x, y, w, gap },                棋盘区域（x/y 是中心点）
  *       assets: [ { name, type, path }, … ]      素材清单
  *       frames: { 帧名: {x,y,w,h} }              图集帧表
  *     }
@@ -39,14 +39,15 @@ function readModule(path, label, fallback) {
 }
 
 // 棋盘区域文本 → 数字对象
-// text - 键值对文本，形如 'x = 0.5\ny = 0.5\nw = 0.8'
-// 返回 { x, y, w }，都是数字；缺项为 NaN，由用的人判断
+// text - 键值对文本，形如 'x = 0.5\ny = 0.5\nw = 0.8\ngap = 0.12'
+// 返回 { x, y, w, gap }，都是数字；缺项为 NaN，由用的人判断
 function parseArea(text) {
   var o = textToObject.parse(text || '');
   return {
     x: Number(o.x),
     y: Number(o.y),
     w: Number(o.w),
+    gap: Number(o.gap),
   };
 }
 
@@ -103,6 +104,6 @@ runtime.set('data', {
 
 // 打点：一眼看出数据读成什么样
 console.log('[data] 网格 ' + GRID.w + 'x' + GRID.h +
-  '，区域 ' + AREA.x + ',' + AREA.y + ' w' + AREA.w +
+  '，区域 ' + AREA.x + ',' + AREA.y + ' w' + AREA.w + ' gap' + AREA.gap +
   '，清单 ' + ASSET_LIST.length + ' 条' +
   '，图集 ' + Object.keys(FRAMES).length + ' 帧');

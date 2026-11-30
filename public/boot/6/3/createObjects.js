@@ -83,7 +83,7 @@ function buildBlocks() {
   // 没有数据就返回空，别让后面的步骤崩
   if (!grid || !grid.w || !grid.h) return blocks;
 
-  var rects = layout.grid(boardArea(grid, data.area), grid.h, grid.w);
+  var rects = layout.grid(boardArea(grid, data.area), grid.h, grid.w, data.area && data.area.gap);
 
   // 行优先配对：第 i 块 = 第 y 行第 x 列
   for (var y = 0; y < grid.h; y++) {
