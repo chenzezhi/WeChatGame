@@ -139,8 +139,8 @@ while : ; do
   # 当前时间戳，单位秒
   NOW=$(date +%s)
   # 调试输出：API 原始返回和挑出的 run id
-  echo "RUN_JSON：$RUNS_JSON"
-  echo "RUN_ID：$RUN_ID"
+  # echo "RUN_JSON：$RUNS_JSON"
+  # echo "RUN_ID：$RUN_ID"
   # 超过截止时间就跳出循环，交给后面的错误提示处理
   if [ "$NOW" -ge "$DEADLINE" ]; then
     break

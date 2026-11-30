@@ -40,15 +40,19 @@ function readModule(path, label, fallback) {
 
 // 棋盘区域文本 → 数字对象
 // text - 键值对文本，形如 'x = 0.5\ny = 0.5\nw = 0.8\ngap = 0.12'
-// 返回 { x, y, w, gap }，都是数字；缺项为 NaN，由用的人判断
+// 返回 把每个值能转成数字的就转，转不了保留原文字
+//      不在代码里列字段：数据里加新参数，这里不用动
 function parseArea(text) {
   var o = textToObject.parse(text || '');
-  return {
-    x: Number(o.x),
-    y: Number(o.y),
-    w: Number(o.w),
-    gap: Number(o.gap),
-  };
+  var out = {};
+
+  for (var k in o) {
+    if (!Object.prototype.hasOwnProperty.call(o, k)) continue;
+    var v = Number(o[k]);
+    out[k] = isNaN(v) ? o[k] : v;
+  }
+
+  return out;
 }
 
 // 素材清单文本 → 对象数组
