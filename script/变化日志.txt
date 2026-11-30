@@ -19,3 +19,6 @@
 [2026-12-01 01:54:43] 1 个文件变化
     /storage/emulated/0/AppProjects/MyGame2/public/boot/6/1/readData.js
 
+[2026-12-01 02:04:26] 1 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/config/atlas/gameMap.js
+
