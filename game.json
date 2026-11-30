@@ -7,7 +7,7 @@
   "subpackages": [
     {
       "name": "assets",
-      "root": "src/assets/"
+      "root": "public/assets/"
     }
   ]
 }
