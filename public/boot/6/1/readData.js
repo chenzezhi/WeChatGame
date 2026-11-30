@@ -41,10 +41,23 @@ var MAP_TEXT = [
   'ggg.',
 ].join('\n');
 
-// 探针：.tsv 这种后缀的表格文件在不在包里
-// 现在清单已经改用 .js，这一行只为搞清楚"表格数据能不能用"
+// 探针：搞清楚“包内文本文件”到底能不能读
+// 第一步先读 game.json —— 它一定在包里，用来区分两种情况：
+//   读得到 game.json，读不到 .tsv  →  .tsv 被打包器丢了
+//   两个都读不到                →  readFileSync 根本读不了包内文件
 // 结论出来之后删掉
 function probeTableFile() {
+  // 先测“包内文件能不能读”
+  try {
+    var s = textToRows.load('game.json');
+    console.log('[data] 探针：包内文件可读（game.json 读到了 ' + s.length + ' 行）');
+  } catch (e) {
+    console.error('[data] 探针：包内文件读不了 game.json：' +
+      ((e && (e.errMsg || e.message)) || e));
+    return;   // 连 game.json 都读不到，后面的就没必要试了
+  }
+
+  // 再测 .tsv 到底在不在包里
   var paths = [
     'public/assets/assets.tsv',
     '/public/assets/assets.tsv',
@@ -54,11 +67,11 @@ function probeTableFile() {
   for (var i = 0; i < paths.length; i++) {
     try {
       var rows = textToRows.load(paths[i]);
-      console.log('[data] 表格读到了：' + paths[i] + '，' + rows.length + ' 行');
+      console.log('[data] 探针：tsv 读到了 ' + paths[i] + '，' + rows.length + ' 行');
       return;
-    } catch (e) {
-      console.error('[data] 表格读不到 ' + paths[i] + '：' +
-        ((e && (e.errMsg || e.message)) || e));
+    } catch (e2) {
+      console.error('[data] 探针：tsv 读不到 ' + paths[i] + '：' +
+        ((e2 && (e2.errMsg || e2.message)) || e2));
     }
   }
 }
