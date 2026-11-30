@@ -3,8 +3,7 @@
 /* ==================== 功能 ====================
  * 第 6 步 1 读数据 —— 把棋盘和素材读成结构，登记到 data。
  *
- * 数据都是"文本 + 固定格式"，只是容器在 config/*.js 里。
- * 换容器（.js / .txt / .tsv）只影响怎么拿到那段文本，下面一行都不用动。
+ * 数据是纯文本（表格字符串），放在 config/*.txt 里。
  * ==============================================*/
 
 var runtime = require('../../../support/runtime.js');
@@ -13,63 +12,60 @@ var textToRows = require('../../../support/textToRows.js');
 var splitAtlas = require('../../../support/splitAtlas.js');
 
 /* ==================== 约定 ====================
- * 第一层  文本（表格字符串 / 图集数组）—— 容器换来换去只动这一层
- * 第二层  二维数组 / 帧表               —— textToRows / splitAtlas
- * 第三层  业务结构                       —— 按表头列名取值
- * 只管把数据读成结构，不认识字符是什么意思、不认识图片
- * 产出登记在 runtime 的 'data' 下：
- *     {
- *       grid:   { w, h, rows },                  棋盘布局
- *       area:   { x, y, w, gap },                棋盘区域（x/y 是中心点）
- *       assets: [ { name, type, path }, … ]      素材清单
- *       frames: { 帧名: {x,y,w,h} }              图集帧表
- *     }
- * 任何一个数据读不到就降级成空，不让启动崩
+ * 第一层  纯文本表格（.txt）—— 换容器只动这一层
+ * 第二层  二维数组             —— textToRows.load / parse
+ * 第三层  业务结构             —— 按表头列名取值
+ * 读不到 txt 时，暂时退回同名的 .js（内容是同一张表）
+ * 这个兜底只是验证期用的，确认 txt 能读之后删掉
  * ==============================================*/
 
-// 拿模块：容器是 .js，读不到就给默认值
-function readModule(path, label, fallback) {
-  try {
-    return require(path);
-  } catch (e) {
-    console.error('[data] ' + label + '读不到：' + ((e && e.message) || e));
-    return fallback;
-  }
-}
-
-// 按表头取列号，找不到就返回 -1
-// header - 表头数组
-// name   - 列名
+// 按表头取列号，找不到返回 -1
 function col(header, name) {
   return header ? header.indexOf(name) : -1;
 }
 
-// 棋盘表格文本 → { grid, area }
-// text - 表格字符串，第 0 行表头，第 1 行是第一块棋盘
-// 返回 { grid: {w,h,rows}, area: {x,y,w,gap} }；读不出来就给空
-function parseBoard(text) {
-  var empty = { grid: textToGrid.parse(''), area: { x: 0.5, y: 0.5, w: 0.8, gap: 0 } };
-  if (!text) return empty;
+// 读一张表，返回二维数组
+// txtPath - 包内相对路径，例如 'config/boards.txt'
+// jsPath  - 兜底模块路径
+// label   - 报错时显示的名字
+// 返回 二维数组，第 0 行是表头；都读不到就返回空数组
+function readRows(txtPath, jsPath, label) {
+  // 首选：真的去读文本文件
+  try {
+    return textToRows.load(txtPath);
+  } catch (e) {
+    console.error('[data] ' + label + ' 文本读不到：' +
+      ((e && (e.errMsg || e.message)) || e));
+  }
 
-  var rows = textToRows.parse(text);
+  // 兜底：读同名的 .js（内容是同一张表）
+  try {
+    return textToRows.parse(require(jsPath));
+  } catch (e2) {
+    console.error('[data] ' + label + ' 兜底也读不到：' + ((e2 && e2.message) || e2));
+  }
+
+  return [];
+}
+
+// 棋盘表 → { grid, area }
+// rows - 二维数组，第 0 行表头，第 1 行是第一块棋盘
+function parseBoard(rows) {
+  var empty = { grid: textToGrid.parse(''), area: { x: 0.5, y: 0.5, w: 0.8, gap: 0, name: '' } };
+  if (!rows || rows.length < 2) return empty;
+
   var header = rows[0] || [];
+  var r = rows[1];
 
-  var iName = col(header, '名字');
   var iX = col(header, 'x');
   var iY = col(header, 'y');
   var iW = col(header, 'w');
   var iGap = col(header, 'gap');
   var iLayout = col(header, '布局');
+  var iName = col(header, '名字');
 
-  // 关键列缺一个就没法用
   if (iLayout < 0) {
     console.error('[data] 棋盘表缺列：布局');
-    return empty;
-  }
-
-  var r = rows[1];
-  if (!r) {
-    console.error('[data] 棋盘表没有数据行');
     return empty;
   }
 
@@ -88,13 +84,12 @@ function parseBoard(text) {
   };
 }
 
-// 素材清单文本 → 对象数组
-// text - 表格字符串，第 0 行是表头
-// 返回 [{ name, type, path }, …]；列名对不上时返回空数组
-function parseAssets(text) {
-  if (!text) return [];
+// 素材表 → 对象数组
+// rows - 二维数组，第 0 行表头
+function parseAssets(rows) {
+  var list = [];
+  if (!rows || rows.length < 2) return list;
 
-  var rows = textToRows.parse(text);
   var header = rows[0] || [];
   var iName = col(header, '名字');
   var iType = col(header, '类型');
@@ -102,10 +97,8 @@ function parseAssets(text) {
 
   if (iName < 0 || iType < 0 || iPath < 0) {
     console.error('[data] 素材清单缺列，需要：名字 / 类型 / 路径');
-    return [];
+    return list;
   }
-
-  var list = [];
 
   for (var i = 1; i < rows.length; i++) {
     var r = rows[i];
@@ -121,12 +114,19 @@ function parseAssets(text) {
   return list;
 }
 
-var BOARD_TEXT = readModule('../../../../config/boards.js', '棋盘', '');
-var ASSETS_TEXT = readModule('../../../../config/assets.js', '素材清单', '');
-var ATLAS_DATA = readModule('../../../../config/atlas/gameMap.js', '图集', null);
+var BOARD_ROWS = readRows('config/boards.txt', '../../../../config/boards.js', '棋盘');
+var ASSET_ROWS = readRows('config/assets.txt', '../../../../config/assets.js', '素材清单');
 
-var BOARD = parseBoard(BOARD_TEXT);
-var ASSET_LIST = parseAssets(ASSETS_TEXT);
+// 图集：不是表格，走原来的路
+var ATLAS_DATA = null;
+try {
+  ATLAS_DATA = require('../../../../config/atlas/gameMap.js');
+} catch (e) {
+  console.error('[data] 图集读不到：' + ((e && e.message) || e));
+}
+
+var BOARD = parseBoard(BOARD_ROWS);
+var ASSET_LIST = parseAssets(ASSET_ROWS);
 var FRAMES = ATLAS_DATA ? splitAtlas.parse(ATLAS_DATA) : {};
 
 runtime.set('data', {
