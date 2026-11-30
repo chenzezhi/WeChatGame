@@ -73,7 +73,6 @@ function parse(text) {
 
   // 短行补空，保证每行宽度和表头一致
   pad(out, header.length);
-  console.log(out);
   return out;
 }
 

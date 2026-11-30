@@ -123,6 +123,9 @@ async function preview() {
     robot: 1,
     qrcodeFormat: 'image',
     qrcodeOutputDest: QR_PATH,
+    // 不过滤"无依赖文件"：图片和数据文件是运行时按字符串路径读的，
+    // 静态分析看不见依赖，开着会被错别出包
+    allowIgnoreUnusedFiles: false,
     setting: {
       es6: false,
       es7: false,
