@@ -46,7 +46,8 @@ var player = {
   x: 0.5,        // 当前横坐标，比例
   y: 0.9,        // 当前纵坐标（脚底），比例
   at: 0,         // 路径上的第几个目标
-  speed: 0.0006, // 每毫秒走多少比例
+  speed: 2,      // 每秒走几格
+  cellPx: 100,   // 一格多少像素，摆位时算出来
   path: [],      // 格子编号序列
 };
 
@@ -213,7 +214,10 @@ function initPlayer(blocks, cfg) {
   cfg = cfg || {};
 
   player.path = cfg.path || [];
-  player.speed = (cfg.speed > 0) ? cfg.speed : 0.0006;
+  player.speed = (cfg.speed > 0) ? cfg.speed : 2;
+
+  // 一格多少像素：速度写"每秒几格"，乘这个才是像素
+  player.cellPx = blocks.length ? screen.px(blocks[0].rect.w, 'x') : 100;
   player.at = 0;
 
   // 起点：路径的第一个格子；没有路径就停在中间
@@ -235,10 +239,19 @@ function updatePlayer(dt) {
     return;
   }
 
-  var dx = t.x - player.x;
-  var dy = t.y - player.y;
-  var d = Math.sqrt(dx * dx + dy * dy);
-  var step = player.speed * dt;
+  // 走路在像素里算：比例坐标横竖换成像素不一样（短边/长边）
+  // 在比例里算速度，竖着会比横着快 1.78 倍
+  var tx = screen.px(t.x, 'x');
+  var ty = screen.px(t.y, 'y');
+  var px = screen.px(player.x, 'x');
+  var py = screen.px(player.y, 'y');
+
+  var dx = tx - px;
+  var dy = ty - py;
+  var d = Math.sqrt(dx * dx + dy * dy);   // 还差多少像素
+
+  // 速度单位是"每秒几格" → 每毫秒走 格数 × 一格像素 / 1000
+  var step = player.speed * player.cellPx * dt / 1000;
 
   // 这一步就能走到：落到格心，换下一个目标
   if (d <= step) {
@@ -248,8 +261,11 @@ function updatePlayer(dt) {
     return;
   }
 
-  player.x += dx / d * step;
-  player.y += dy / d * step;
+  // 按方向走一步，再换回比例坐标
+  px += dx / d * step;
+  py += dy / d * step;
+  player.x = px / screen.screenW;
+  player.y = py / screen.screenH;
 }
 
 // 造场景
