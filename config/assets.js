@@ -11,7 +11,7 @@
 /* ==================== 约定 ====================
  * 第 0 行是表头：名字 类型 路径
  * 名字  代码里用的名字，不用管文件名
- * 类型  现在只有 image；以后加 atlas / audio
+ * 类型  现在只有 image；atlas 的帧表另放在 config/atlas/ 下
  * 路径  包内路径，从项目根算起
  * 用 textToRows.parse 解析，不用 .load（那个读文件）
  * ==============================================*/
@@ -20,4 +20,5 @@ module.exports = [
   '# 名字 类型 路径',
   'bg image public/assets/mapBg/mb1.jpg',
   'girl image public/assets/小女孩.png',
+  'map image public/assets/合图/gameMap.png',
 ].join('\n');

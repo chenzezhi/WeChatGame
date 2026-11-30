@@ -22,3 +22,6 @@
 [2026-12-01 02:04:26] 1 个文件变化
     /storage/emulated/0/AppProjects/MyGame2/config/atlas/gameMap.js
 
+[2026-12-01 02:11:13] 1 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/script/autorun/watch.sh
+

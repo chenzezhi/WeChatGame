@@ -10,6 +10,7 @@
 var runtime = require('../../../support/runtime.js');
 var textToGrid = require('../../../support/textToGrid.js');
 var textToRows = require('../../../support/textToRows.js');
+var splitAtlas = require('../../../support/splitAtlas.js');
 
 /* ==================== 约定 ====================
  * 第一层  文本（表格字符串 / 字符图）—— 容器换来换去只动这一层
@@ -69,14 +70,25 @@ function parseAssets(text) {
 var MAP_TEXT = readText('../../../../config/boards.js', '地图');
 var ASSETS_TEXT = readText('../../../../config/assets.js', '素材清单');
 
+// 图集帧表：数据是 Cocos 的压缩数组，交给 splitAtlas 挖出 name + rect
+var ATLAS_DATA = null;
+try {
+  ATLAS_DATA = require('../../../../config/atlas/gameMap.js');
+} catch (e) {
+  console.error('[data] 图集数据读不到：' + ((e && e.message) || e));
+}
+
 var GRID = textToGrid.parse(MAP_TEXT);
 var ASSET_LIST = parseAssets(ASSETS_TEXT);
+var FRAMES = ATLAS_DATA ? splitAtlas.parse(ATLAS_DATA) : {};
 
 runtime.set('data', {
   grid: GRID,
   assets: ASSET_LIST,
+  frames: FRAMES,
 });
 
-// 打点：网格多大、清单几条
+// 打点：网格多大、清单几条、图集多少帧
 console.log('[data] 网格 ' + GRID.w + 'x' + GRID.h +
-  '，清单 ' + ASSET_LIST.length + ' 条');
+  '，清单 ' + ASSET_LIST.length + ' 条' +
+  '，图集 ' + Object.keys(FRAMES).length + ' 帧');

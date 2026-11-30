@@ -16,20 +16,28 @@ var screenLog = require('../../1/enableScreenLog.js');
 var drawFrame = require('../../../support/drawFrame.js').drawFrame;
 
 /* ==================== 约定 ====================
- * 输入：runtime 的 'data'（网格 + 清单）、'assets'（素材对象）
+ * 输入：runtime 的 'data'（网格 / 清单 / 图集帧表）、'assets'（素材对象）
  * 产出：runtime 的 'scene'（场景对象），以及若干条渲染队列项
  * 场景形状固定：{ update(dt) }，别的方法不加
- * 场景只管造和报名，绘制代码写在各自的 draw 里
  * 位置一律用 0~1 比例，换像素只在 toPixel 和 screen.px 里做
+ * 字符 → 帧名的对应关系是本项目的事，全集中在这里
  * ==============================================*/
 
-// 棋盘占屏幕哪一块，比例坐标
-var BOARD_AREA = { x: 0.1, y: 0.15, w: 0.8, h: 0.5 };
+// 棋盘在屏幕上的位置（宽高按格子是正方形来算）
+var BOARD_X = 0.1;     // 左边缘，比例
+var BOARD_Y = 0.15;    // 上边缘，比例
+var BOARD_W = 0.8;     // 宽度，比例
 
-// 字符 → 颜色。临时方案：以后换成贴图，只改 drawBlocks 里那一行
+// 字符 → 图集帧名。没有图集时退回颜色
+var CELL_FRAME = {
+  g: 'gridBg1',   // 草地
+  '.': 'gridBg2', // 空地
+};
+
+// 字符 → 颜色（没有图集时的兜底）
 var COLORS = {
-  g: '#7ac46b',   // 草地
-  '.': '#e6e1d5', // 空地
+  g: '#7ac46b',
+  '.': '#e6e1d5',
 };
 
 // 日志层的排版参数
@@ -38,17 +46,29 @@ var LOG_PAD = 6;       // 底条内边距
 var LOG_MAX = 8;       // 最多显示几行，超了丢最早的
 
 // 人物参数
-var PLAYER_W = 0.14;     // 人物在屏幕上的宽度，占屏宽的比例
-var PLAYER_Y = 0.72;     // 人物脚底所在的纵向位置，比例
-var PLAYER_MIN = 0.05;   // 走到最左边这个比例就掉头
-var PLAYER_MAX = 0.81;   // 走到最右边这个比例就掉头
+var PLAYER_W = 0.14;       // 人物在屏幕上的宽度，占屏宽的比例
+var PLAYER_Y = 0.72;       // 人物脚底所在的纵向位置，比例
+var PLAYER_MIN = 0.05;     // 走到最左边这个比例就掉头
+var PLAYER_MAX = 0.81;     // 走到最右边这个比例就掉头
 var PLAYER_SPEED = 0.0002; // 每毫秒移动多少比例
 
-// 人物状态：只有一个横坐标和方向，会动的东西都长这样
+// 人物状态：只有一个横坐标和方向
 var player = {
   x: 0.2,    // 横向位置，0~1
   dir: 1,    // 1 向右，-1 向左
 };
+
+// 算棋盘区域：让每个格子都是正方形
+// grid - { w, h } 网格尺寸
+// 返回 { x, y, w, h }，比例坐标
+function boardArea(grid) {
+  if (!grid || !grid.w || !grid.h) return { x: BOARD_X, y: BOARD_Y, w: BOARD_W, h: BOARD_W };
+
+  var cellPx = screen.px(BOARD_W, 'x') / grid.w;   // 每格多少像素宽
+  var hPx = cellPx * grid.h;                       // 整个棋盘多少像素高
+
+  return { x: BOARD_X, y: BOARD_Y, w: BOARD_W, h: hPx / screen.screenH };
+}
 
 // 按数据造出格子列表
 // 返回 [{ ch: 字符, rect: 比例矩形 }, …]，行优先
@@ -60,8 +80,7 @@ function buildBlocks() {
   // 没有数据就返回空，别让后面的步骤崩
   if (!grid || !grid.w || !grid.h) return blocks;
 
-  // 每格一个矩形，块数由网格的行列决定
-  var rects = layout.grid(BOARD_AREA, grid.h, grid.w);
+  var rects = layout.grid(boardArea(grid), grid.h, grid.w);
 
   // 行优先配对：第 i 块 = 第 y 行第 x 列
   for (var y = 0; y < grid.h; y++) {
@@ -81,7 +100,7 @@ function buildBlocks() {
 
 // 比例矩形 → 逻辑像素
 // rect - { x, y, w, h }，0~1 比例
-// 返回 { x, y, w, h }，逻辑像素（ctx 已经按 dpr 变换过，不用再乘）
+// 返回 { x, y, w, h }，逻辑像素
 function toPixel(rect) {
   return {
     x: screen.px(rect.x, 'x'),
@@ -91,14 +110,31 @@ function toPixel(rect) {
   };
 }
 
-// 画棋盘：每格涂一个颜色
-// ctx    - 2D 上下文
-// blocks - 格子列表
-function drawBlocks(ctx, blocks) {
+// 取格子要用的素材：图（来自 assets）+ 帧表（来自 data）
+// 两样都有才算数，缺一样就返回 null，由调用方退回颜色
+function cellAsset() {
+  var assets = runtime.get('assets') || {};
+  var data = runtime.get('data') || {};
+  var img = assets.map;
+  if (!img || !img.img || !data.frames) return null;
+  return { img: img.img, frames: data.frames };
+}
+
+// 画棋盘：有图集就贴图，没有就涂颜色
+// ctx      - 2D 上下文
+// blocks   - 格子列表
+// asset    - { img, frames } 或 null
+function drawBlocks(ctx, blocks, asset) {
   for (var i = 0; i < blocks.length; i++) {
     var p = toPixel(blocks[i].rect);
-    ctx.fillStyle = COLORS[blocks[i].ch] || '#000000';
-    ctx.fillRect(p.x, p.y, p.w, p.h);
+    var ch = blocks[i].ch;
+
+    if (asset) {
+      drawFrame(ctx, asset, CELL_FRAME[ch] || 'gridBg1', p);
+    } else {
+      ctx.fillStyle = COLORS[ch] || '#000000';
+      ctx.fillRect(p.x, p.y, p.w, p.h);
+    }
   }
 }
 
@@ -116,7 +152,7 @@ function drawPlayer(ctx) {
 
   drawFrame(ctx, girl, 'default', {
     x: screen.px(player.x, 'x'),
-    y: screen.px(PLAYER_Y, 'y') - h,   // 以脚底对齐
+    y: screen.px(PLAYER_Y, 'y') - h,
     w: w,
     h: h,
   });
@@ -128,14 +164,12 @@ function drawLog(ctx) {
   var lines = screenLog.lines;
   if (!lines.length) return;
 
-  // 只画最后几行
   var start = Math.max(0, lines.length - LOG_MAX);
   var count = lines.length - start;
   var w = screen.screenW;
 
   ctx.save();
 
-  // 半透明黑底，盖住内容但还能看到轮廓
   ctx.fillStyle = 'rgba(0,0,0,0.72)';
   ctx.fillRect(0, 0, w, count * LOG_LINE_H + LOG_PAD * 2);
 
@@ -143,7 +177,6 @@ function drawLog(ctx) {
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
 
-  // 正常行绿色，错误行红色
   for (var i = start; i < lines.length; i++) {
     ctx.fillStyle = lines[i].isError ? '#ff8080' : '#7bd88f';
     ctx.fillText(lines[i].text.slice(0, 60), LOG_PAD, LOG_PAD + (i - start) * LOG_LINE_H);
@@ -170,6 +203,7 @@ function updatePlayer(dt) {
 function create() {
   var blocks = buildBlocks();
   var assets = runtime.get('assets') || {};
+  var cells = cellAsset();
 
   // 报名：底图层，铺满整个屏幕
   if (assets.bg) {
@@ -187,7 +221,7 @@ function create() {
   queue.add({
     层: queue.LAYER.board,
     draw: function (ctx) {
-      drawBlocks(ctx, blocks);
+      drawBlocks(ctx, blocks, cells);
     },
   });
 
@@ -206,7 +240,7 @@ function create() {
   });
 
   return {
-    blocks: blocks,   // 棋盘的全部格子，调试时可以直接看
+    blocks: blocks,
 
     // 推进逻辑：目前只有人物会动
     update: function (dt) {
