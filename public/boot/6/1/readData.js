@@ -117,7 +117,7 @@ function parseAssets(rows) {
 // 人物表 → 对象
 // rows - 二维数组，第 0 行表头
 function parsePlayer(rows) {
-  var empty = { name: '', img: '', speed: 0.0006, path: [] };
+  var empty = { name: '', img: '', speed: 2, path: [] };
   if (!rows || rows.length < 2) return empty;
 
   var header = rows[0] || [];
@@ -141,7 +141,7 @@ function parsePlayer(rows) {
   return {
     name: iName >= 0 ? r[iName] : '',
     img: iImg >= 0 ? r[iImg] : '',
-    speed: iSpeed >= 0 ? Number(r[iSpeed]) : 0.0006,
+    speed: iSpeed >= 0 ? Number(r[iSpeed]) : 2,   // 单位：每秒走几格
     path: path,
   };
 }
