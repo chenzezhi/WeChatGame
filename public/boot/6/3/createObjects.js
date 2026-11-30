@@ -4,7 +4,7 @@
  * 第 6 步 3 建对象 —— 按数据造出场景对象，并且把要画的东西登记进渲染队列。
  *
  * 场景对外只有一个方法：update(dt)。
- * 画不在这里：这里只负责"造"和"报名"。
+ * 画不在这里：这里只负责"造"和"报名"，以及每帧改一改状态。
  * ==============================================*/
 
 var runtime = require('../../../support/runtime.js');
@@ -16,18 +16,17 @@ var screenLog = require('../../1/enableScreenLog.js');
 var drawFrame = require('../../../support/drawFrame.js').drawFrame;
 
 /* ==================== 约定 ====================
- * 输入：runtime 的 'data'（网格）
+ * 输入：runtime 的 'data'（网格 + 清单）、'assets'（素材对象）
  * 产出：runtime 的 'scene'（场景对象），以及若干条渲染队列项
  * 场景形状固定：{ update(dt) }，别的方法不加
- * 场景只管造和报名，一行绘制代码都不往外传
- * 字符怎么解释属于本步：换项目只改 COLORS
- * 矩形用 0~1 比例，换像素只在本文件一处做
+ * 场景只管造和报名，绘制代码写在各自的 draw 里
+ * 位置一律用 0~1 比例，换像素只在 toPixel 和 screen.px 里做
  * ==============================================*/
 
 // 棋盘占屏幕哪一块，比例坐标
 var BOARD_AREA = { x: 0.1, y: 0.15, w: 0.8, h: 0.5 };
 
-// 字符 → 颜色。临时方案：以后换成贴图，只改 paint 里那一行
+// 字符 → 颜色。临时方案：以后换成贴图，只改 drawBlocks 里那一行
 var COLORS = {
   g: '#7ac46b',   // 草地
   '.': '#e6e1d5', // 空地
@@ -38,8 +37,18 @@ var LOG_LINE_H = 14;   // 行高，单位逻辑像素
 var LOG_PAD = 6;       // 底条内边距
 var LOG_MAX = 8;       // 最多显示几行，超了丢最早的
 
-// 什么都不做，给默认场景用
-function noop() {}
+// 人物参数
+var PLAYER_W = 0.14;     // 人物在屏幕上的宽度，占屏宽的比例
+var PLAYER_Y = 0.72;     // 人物脚底所在的纵向位置，比例
+var PLAYER_MIN = 0.05;   // 走到最左边这个比例就掉头
+var PLAYER_MAX = 0.81;   // 走到最右边这个比例就掉头
+var PLAYER_SPEED = 0.0002; // 每毫秒移动多少比例
+
+// 人物状态：只有一个横坐标和方向，会动的东西都长这样
+var player = {
+  x: 0.2,    // 横向位置，0~1
+  dir: 1,    // 1 向右，-1 向左
+};
 
 // 按数据造出格子列表
 // 返回 [{ ch: 字符, rect: 比例矩形 }, …]，行优先
@@ -49,7 +58,7 @@ function buildBlocks() {
   var grid = data && data.grid;
 
   // 没有数据就返回空，别让后面的步骤崩
-  if (!grid) return blocks;
+  if (!grid || !grid.w || !grid.h) return blocks;
 
   // 每格一个矩形，块数由网格的行列决定
   var rects = layout.grid(BOARD_AREA, grid.h, grid.w);
@@ -93,8 +102,27 @@ function drawBlocks(ctx, blocks) {
   }
 }
 
+// 画人物：按当前横坐标贴图，宽度固定，高度按图片比例算
+// ctx - 2D 上下文
+function drawPlayer(ctx) {
+  var assets = runtime.get('assets') || {};
+  var girl = assets.girl;
+
+  // 没有素材就什么都不画，别崩
+  if (!girl || !girl.img) return;
+
+  var w = screen.px(PLAYER_W, 'x');
+  var h = w * (girl.img.height || 1) / (girl.img.width || 1);
+
+  drawFrame(ctx, girl, 'default', {
+    x: screen.px(player.x, 'x'),
+    y: screen.px(PLAYER_Y, 'y') - h,   // 以脚底对齐
+    w: w,
+    h: h,
+  });
+}
+
 // 画屏幕日志：贴在最上面一层
-// 数据来自第 1 步的缓冲，这里只负责排版和画
 // ctx - 2D 上下文
 function drawLog(ctx) {
   var lines = screenLog.lines;
@@ -124,6 +152,20 @@ function drawLog(ctx) {
   ctx.restore();
 }
 
+// 推进人物：往当前方向走，撞到边界就掉头
+// dt - 距上一帧的毫秒数
+function updatePlayer(dt) {
+  player.x += player.dir * PLAYER_SPEED * dt;
+
+  if (player.x > PLAYER_MAX) {
+    player.x = PLAYER_MAX;
+    player.dir = -1;
+  } else if (player.x < PLAYER_MIN) {
+    player.x = PLAYER_MIN;
+    player.dir = 1;
+  }
+}
+
 // 造场景
 function create() {
   var blocks = buildBlocks();
@@ -149,6 +191,14 @@ function create() {
     },
   });
 
+  // 报名：人物层
+  if (assets.girl) {
+    queue.add({
+      层: queue.LAYER.player,
+      draw: drawPlayer,
+    });
+  }
+
   // 报名：日志层，永远最上
   queue.add({
     层: queue.LAYER.log,
@@ -158,8 +208,10 @@ function create() {
   return {
     blocks: blocks,   // 棋盘的全部格子，调试时可以直接看
 
-    // 推进逻辑：现在没有会动的东西
-    update: noop,
+    // 推进逻辑：目前只有人物会动
+    update: function (dt) {
+      updatePlayer(dt);
+    },
   };
 }
 
