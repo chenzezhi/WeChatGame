@@ -11,12 +11,14 @@ var runtime = require('../../../support/runtime.js');
 var layout = require('../../../support/layout.js');
 var textToGrid = require('../../../support/textToGrid.js');
 var screen = require('../../2/setCoordinateBase.js');
+var screenLog = require('../../1/enableScreenLog.js');
 
 /* ==================== 约定 ====================
  * 输入：runtime 的 'data'（网格）
  * 产出：runtime 的 'scene'（场景对象）
  * 场景形状固定：{ update(dt), paint(ctx) }，别的方法不加
  * 字符怎么解释属于本步：换项目只改 COLORS，其它不动
+ * 层次顺序属于本步：paint 里从上往下按顺序画，后画盖先画
  * 矩形用 0~1 比例，换像素只在本文件最后一处做
  * ==============================================*/
 
@@ -28,6 +30,11 @@ var COLORS = {
   g: '#7ac46b',   // 草地
   '.': '#e6e1d5', // 空地
 };
+
+// 日志层的排版参数
+var LOG_LINE_H = 14;   // 行高，单位逻辑像素
+var LOG_PAD = 6;       // 底条内边距
+var LOG_MAX = 8;       // 最多显示几行，超了丢最早的
 
 // 什么都不做，给默认场景用
 function noop() {}
@@ -73,6 +80,48 @@ function toPixel(rect) {
   };
 }
 
+// 第 1 层 棋盘：每格涂一个颜色
+// ctx    - 2D 上下文
+// blocks - 格子列表
+function drawBlocks(ctx, blocks) {
+  for (var i = 0; i < blocks.length; i++) {
+    var p = toPixel(blocks[i].rect);
+    ctx.fillStyle = COLORS[blocks[i].ch] || '#000000';
+    ctx.fillRect(p.x, p.y, p.w, p.h);
+  }
+}
+
+// 第 2 层 屏幕日志：最上面一层，盖住下面所有东西
+// 数据来自第 1 步的缓冲，这里只负责排版和画
+// ctx - 2D 上下文
+function drawLog(ctx) {
+  var lines = screenLog.lines;
+  if (!lines.length) return;
+
+  // 只画最后几行
+  var start = Math.max(0, lines.length - LOG_MAX);
+  var count = lines.length - start;
+  var w = screen.screenW;
+
+  ctx.save();
+
+  // 半透明黑底，盖住内容但还能看到轮廓
+  ctx.fillStyle = 'rgba(0,0,0,0.72)';
+  ctx.fillRect(0, 0, w, count * LOG_LINE_H + LOG_PAD * 2);
+
+  ctx.font = '11px monospace';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+
+  // 正常行绿色，错误行红色
+  for (var i = start; i < lines.length; i++) {
+    ctx.fillStyle = lines[i].isError ? '#ff8080' : '#7bd88f';
+    ctx.fillText(lines[i].text.slice(0, 60), LOG_PAD, LOG_PAD + (i - start) * LOG_LINE_H);
+  }
+
+  ctx.restore();
+}
+
 // 造场景
 function create() {
   var blocks = buildBlocks();
@@ -83,15 +132,12 @@ function create() {
     // 推进逻辑：现在没有会动的东西
     update: noop,
 
-    // 画出来：每格涂一个颜色
+    // 画出来：后画的盖先画的，顺序就是层次
     paint: function (ctx) {
       if (!ctx) return;
 
-      for (var i = 0; i < blocks.length; i++) {
-        var p = toPixel(blocks[i].rect);
-        ctx.fillStyle = COLORS[blocks[i].ch] || '#000000';
-        ctx.fillRect(p.x, p.y, p.w, p.h);
-      }
+      drawBlocks(ctx, blocks); // 第 1 层 棋盘
+      drawLog(ctx);            // 第 2 层 日志
     },
   };
 }

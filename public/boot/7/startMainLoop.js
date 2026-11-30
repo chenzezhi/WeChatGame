@@ -8,20 +8,70 @@
 
 var runtime = require('../../support/runtime.js');
 
+/* ==================== 约定 ====================
+ * 只依赖 stage 和 scene，不许依赖别的
+ * 每帧顺序固定：算 dt → scene.update → stage.update → scene.paint
+ * dt 上限 100ms（切后台回来不许一次跳完）
+ * 切后台暂停：不推进、不排下一帧
+ * 回前台重置 last：回来第一帧 dt 约等于 0，不补算离开的时间
+ * 整帧包 try/catch，出错也要照常请求下一帧
+ * 文件里禁止出现游戏名词（monster / bullet / cell / shop）
+ * ==============================================*/
+
 var MAX_DT = 100;    // 单帧最长耗时，单位 ms；掉帧保护
 var last = 0;        // 上一帧时间戳，单位 ms
 var running = false; // 防止重复启动
+var paused = false;  // 是否在后台暂停中
+var queued = false;  // 是否已经排了下一帧，防止重复排
+
+// 排下一帧。已经在排队就不重复排
+function schedule() {
+  if (queued) return;
+  queued = true;
+
+  requestAnimationFrame(function () {
+    queued = false;
+    frame();
+  });
+}
+
+// 挂生命周期：切后台停帧，回前台从头计时
+// 只在第一次启动时挂一次
+function bindLife() {
+  if (typeof wx === 'undefined') return;
+
+  // 切后台：标记暂停，正在排的帧跑完就停
+  if (wx.onHide) {
+    wx.onHide(function () {
+      paused = true;
+    });
+  }
+
+  // 回前台：从现在重新计时，第一帧 dt 约等于 0
+  if (wx.onShow) {
+    wx.onShow(function () {
+      if (!running) return;
+      paused = false;
+      last = Date.now();
+      schedule();
+    });
+  }
+}
 
 // 启动循环，由主文件在场景就绪后调用
 function start() {
   if (running) return;
   running = true;
   last = Date.now();
-  requestAnimationFrame(frame);
+  bindLife();
+  schedule();
 }
 
 // 走一帧：算间隔 → 推进逻辑 → 提交静态层 → 画动态层 → 请求下一帧
 function frame() {
+  // 暂停期间什么都不做，也不排下一帧
+  if (paused) return;
+
   var now = Date.now();
   var dt = now - last;
   last = now;
@@ -45,7 +95,9 @@ function frame() {
     console.error('[loop] 一帧出错：' + (e && e.message));
   }
 
-  requestAnimationFrame(frame);
+  schedule();
 }
 
-module.exports = { start: start };
+module.exports = {
+  start: start,
+};
