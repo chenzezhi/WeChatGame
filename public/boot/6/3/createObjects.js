@@ -13,7 +13,7 @@ var layout = require('../../../support/layout.js');
 var textToGrid = require('../../../support/textToGrid.js');
 var screen = require('../../2/setCoordinateBase.js');
 var screenLog = require('../../1/enableScreenLog.js');
-var drawFrame = require('../../../support/drawFrame.js');
+var drawFrame = require('../../../support/drawFrame.js').drawFrame;
 
 /* ==================== 约定 ====================
  * 输入：runtime 的 'data'（网格）
