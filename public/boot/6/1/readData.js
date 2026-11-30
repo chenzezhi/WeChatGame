@@ -10,7 +10,18 @@
 var runtime = require('../../../support/runtime.js');
 var textToGrid = require('../../../support/textToGrid.js');
 var textToRows = require('../../../support/textToRows.js');
-var ASSET_LIST = require('../../../config/assets.js');
+// 清单模块：读不到就降级成空表，不能因为一个文件把启动搞崩
+// config/ 在项目根，跟 public/ 平级，所以向上四层
+var ASSET_LIST = [];
+try {
+  ASSET_LIST = require('../../../../config/assets.js');
+} catch (e) {
+  console.error('[data] 清单模块读不到：' + ((e && e.message) || e));
+}
+
+if (!ASSET_LIST || !ASSET_LIST.length) {
+  console.error('[data] 清单为空');
+}
 
 /* ==================== 约定 ====================
  * 只管把数据读成结构，不认识字符是什么意思、不认识图片

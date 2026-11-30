@@ -28,6 +28,9 @@ function show(error) {
   // 控制台也留一份，方便在开发者工具里复制
   console.error('[boot] 启动失败：' + msg);
 
+  // 立一个致命标志：之后所有绘制都停手，红屏不会被白屏/黑屏盖掉
+  runtime.set('fatal', msg);
+
   try {
     // 第 3 步跑过才有上屏画布；没跑过就只能在控制台看
     var canvas = runtime.get('canvas');

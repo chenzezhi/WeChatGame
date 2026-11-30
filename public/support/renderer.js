@@ -40,6 +40,9 @@ function clear(ctx, canvas) {
 function draw(ctx) {
   if (!ctx) return;
 
+  // 已经报过致命错：不去覆盖错误屏
+  if (runtime.get('fatal')) return;
+
   clear(ctx, runtime.get('canvas'));
 
   var items = queue.list();

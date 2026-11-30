@@ -39,6 +39,9 @@ function failText(errMsg) {
 // percent - 进度 0~100
 // errMsg  - 有值表示失败态，界面只显示 failText 的结果
 function draw(percent, errMsg) {
+  // 已经报过致命错：不去抢错误屏
+  if (runtime.get('fatal')) return;
+
   var canvas = runtime.get('canvas');
   var ctx = runtime.get('ctx');
   if (!canvas || !ctx) return;
