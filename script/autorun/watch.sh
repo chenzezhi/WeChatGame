@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# watch.sh —— 监听项目文件，一有稳定改动就喊一声
+# watch.sh —— 监听指定目录，一有稳定改动就喊一声
 #
 # 只负责"发现变化"，不管上传。
 #   标准输出  只吐一行 CHANGED（给控制器读）
@@ -14,16 +14,25 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(cd "$HERE/../.." && pwd)"
 SETTLE_SECONDS=10      # 连续这么多秒没新改动才算保存完
 
+# 只监听这些路径（相对项目根）
+# 白名单：名单以外的文件、以及工具自己产生的产物，天然不会被看见。
+# 加新目录前先问一句：这里是人写的，还是工具生成的？只加前者。
+WATCH_PATHS="public config"
+
 cd "$PROJECT_DIR" || exit 1
 
-echo "监听 $PROJECT_DIR" >&2
+echo "监听 $PROJECT_DIR/$WATCH_PATHS" >&2
 
-# 快照：修改时间|大小|绝对路径
+# 快照：修改时间|大小|绝对路径，只扫 WATCH_PATHS 里的路径。
+# 不扫全项目，就不用维护一堆排除名单（.git、qrcode.jpg、日志…）。
 snapshot() {
-  find "$PROJECT_DIR" -type f \
-    ! -path "*/.git/*" \
-    ! -path "*/node_modules/*" \
-    -exec stat -c '%Y|%s|%n' {} + 2>/dev/null | sort -t'|' -k3
+  local p
+
+  for p in $WATCH_PATHS; do
+    [ -e "$PROJECT_DIR/$p" ] || continue
+    find "$PROJECT_DIR/$p" -type f \
+      -exec stat -c '%Y|%s|%n' {} + 2>/dev/null
+  done | sort -t'|' -k3
 }
 
 # 两份快照一比，列出变化的绝对路径
@@ -34,8 +43,8 @@ changed_files() {
 
 # 打印变化清单（走 stderr，不污染给控制器的信号）
 report() {
-  local list="$1" snaps="$2" p line t rel
-  local count
+  local list="$1" snaps="$2" p line t rel count
+
   count="$(printf '%s\n' "$list" | grep -c . || true)"
 
   echo "┌── 本次改动 ${count} 个文件 ──────────" >&2
