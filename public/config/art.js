@@ -61,7 +61,7 @@ module.exports = {
    * true  = 屏幕上铺开特效大图 + 切图方框（红=旋转帧），不进游戏
    * false = 正常游戏
    */
-  fxDebug: true,
+  fxDebug: false,
 
   /* 地图边缘阴影
    * 战斗缩放后把整屏压暗一圈，让棋盘中心更亮、边缘更暗。
