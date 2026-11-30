@@ -1,3 +1,6 @@
 [2026-12-01 01:28:04] 1 个文件变化
     /storage/emulated/0/AppProjects/MyGame2/script/watch.sh
 
+[2026-12-01 01:29:47] 1 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/game.js
+
