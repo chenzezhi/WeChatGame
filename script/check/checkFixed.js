@@ -21,8 +21,8 @@ const FIXED = [
   'public/support/runtime.js',
   'public/support/renderQueue.js',
   'public/support/renderer.js',
-  'config/assets.js',
-  'config/boards.js',
+  //'config/assets.js',
+  //'config/boards.js',
 ];
 
 module.exports = function (ctx) {
