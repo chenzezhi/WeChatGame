@@ -29,7 +29,7 @@ jobs:
           cp private.key private.${{ secrets.WECHAT_APPID }}.key
 
       - name: Run Preview Script
-        run: node upload.js
+        run: node script/upload.js
         env:
           WX_APPID: ${{ secrets.WECHAT_APPID }}
 

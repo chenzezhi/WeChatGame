@@ -5,7 +5,6 @@
  */
 'use strict';
 
-const nodeFix = require('./node-android-fix');
 const path = require('path');
 const fs = require('fs');
 const { execSync } = require('child_process');
@@ -43,7 +42,16 @@ function loadCI() {
 }
 
 const ci = loadCI();
-const projectPath = process.env.WX_PROJECT_PATH || __dirname;
+
+// 脚本现在住在 script/ 里，项目根是它的上一级
+const SCRIPT_DIR = __dirname;
+const PROJECT_DIR = path.resolve(SCRIPT_DIR, '..');
+
+// 允许外部指定项目目录：
+//   upload.sh / upload-proot.sh 会把复制后的目录传进来
+const projectPath = process.env.WX_PROJECT_PATH
+  ? path.resolve(process.env.WX_PROJECT_PATH)
+  : PROJECT_DIR;
 
 function readConfigAppid(dir) {
   try {
@@ -56,7 +64,20 @@ function readConfigAppid(dir) {
 
 const CONFIG_APPID = readConfigAppid(projectPath);
 const APPID = process.env.WX_APPID || CONFIG_APPID || 'wx03f8c7b1fb104183';
-const privateKeyPath = process.env.WX_KEY_PATH || path.join(projectPath, 'private.' + APPID + '.key');
+// 私钥可能跟脚本放一起（script/），也可能在项目根（CI 就是写在根）
+function findKey() {
+  if (process.env.WX_KEY_PATH) return process.env.WX_KEY_PATH;
+  const cands = [
+    path.join(SCRIPT_DIR, 'private.' + APPID + '.key'),
+    path.join(projectPath, 'private.' + APPID + '.key'),
+  ];
+  for (let i = 0; i < cands.length; i++) {
+    if (fs.existsSync(cands[i])) return cands[i];
+  }
+  return cands[0];
+}
+
+const privateKeyPath = findKey();
 
 // 关键：版本号每次都不同，避免预览包被微信缓存复用
 const BUILD_VERSION = process.env.WX_VERSION && /^[0-9.]+$/.test(process.env.WX_VERSION)
@@ -74,22 +95,12 @@ const project = new ci.Project({
     '*.key',
     'backup/**/*',
     '.git/**/*',
-    'upload.js',
-    'upload.sh',
-    'upload-auto.sh',
-    'upload-proot.sh',
-    'get-qr.sh',
-    'deploy-and-get.sh',
+    // 脚本目录整包不上传（里面还躺着私钥）
+    'script/**/*',
+    '.github/**/*',
+    'qrcode.jpg',
     'README.md',
-    'README-Termux.md',
-    'forktest.js',
-    'forkchild.js',
-    'node-android-fix.js',
     // 没调用的素材不上传：文件仍在本地，只是不进包
-    'src/assets/特效/**/*',
-    'src/assets/图集/**/*',
-    'src/assets/音效/gameMap/**/*',
-    'src/assets/texture/**/*',
     'others/**/*',
     'docs/**/*',
   ],

@@ -2,8 +2,8 @@
 # get-qr.sh - 取微信小游戏 CI 预览二维码，并存入手机相册
 #
 # 用法：
-#   bash get-qr.sh                # 取当前仓库 HEAD 对应的成功构建
-#   bash get-qr.sh <commit-sha>   # 取指定 commit 对应的成功构建
+#   bash script/get-qr.sh                # 取当前仓库 HEAD 对应的成功构建
+#   bash script/get-qr.sh <commit-sha>   # 取指定 commit 对应的成功构建
 #
 # 环境变量：
 #   GITHUB_TOKEN   GitHub 个人访问令牌，不设置则用脚本内置的默认值
@@ -13,6 +13,11 @@
 #
 # 依赖：curl、node、unzip
 set -u
+
+# 脚本住在 script/ 里，切回项目根，让 git rev-parse HEAD 取到本仓库的提交
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+cd "$PROJECT_DIR" 2>/dev/null || true
 
 # 仓库全名，用于拼接 API 地址
 REPO="${WX_QR_REPO:-chenzezhi/WeChatGame}"

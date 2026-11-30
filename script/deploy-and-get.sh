@@ -4,6 +4,11 @@
 # ==============================================================================
 set -e
 
+# 脚本住在 script/ 里，先回到项目根：git 命令都按当前目录算
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+cd "$PROJECT_DIR" || { echo "[错误] 无法进入项目目录：$PROJECT_DIR" >&2; exit 1; }
+
 REPO="chenzezhi/WeChatGame"
 TOKEN="${GITHUB_TOKEN:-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}"
 
@@ -61,4 +66,4 @@ for i in {60..1}; do
   sleep 1
 done
 
-bash get-qr.sh
+bash "$SCRIPT_DIR/get-qr.sh"

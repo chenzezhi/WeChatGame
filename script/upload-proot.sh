@@ -15,16 +15,17 @@
 #   4) 容器里缺 miniprogram-ci → npm i -g miniprogram-ci
 #
 # 用法：
-#   bash upload-proot.sh
-#   bash upload-proot.sh -v 1.0.2 -d "修复登录" -r 2
-#   bash upload-proot.sh --setup            # 强制重装容器内依赖
-#   bash upload-proot.sh --no-bootstrap     # 只上传，不自动补前置
-#   WX_TIMEOUT_SEC=1800 bash upload-proot.sh
+#   bash script/upload-proot.sh
+#   bash script/upload-proot.sh -v 1.0.2 -d "修复登录" -r 2
+#   bash script/upload-proot.sh --setup            # 强制重装容器内依赖
+#   bash script/upload-proot.sh --no-bootstrap     # 只上传，不自动补前置
+#   WX_TIMEOUT_SEC=1800 bash script/upload-proot.sh
 #
 set -u
 
 DISTRO="${DISTRO:-ubuntu}"
-SRC="$(cd "$(dirname "$0")" && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+SRC="$(cd "$SCRIPT_DIR/.." && pwd)"
 HOME_DIR="${HOME:-/data/data/com.termux/files/home}"
 DEST="${WX_PROOT_PROJECT:-$HOME_DIR/wx-proot/WeChatGame}"
 TIMEOUT_SEC="${WX_TIMEOUT_SEC:-900}"
@@ -131,10 +132,11 @@ fi
 
 # ================================================================ 2. 项目校验
 step "4/6 检查项目文件"
-for f in game.js game.json project.config.json upload.js node-android-fix.js; do
+for f in game.js game.json project.config.json; do
   [ -f "$SRC/$f" ] || die "缺少必需文件：$f（目录：$SRC）"
 done
-info "game.js / game.json / project.config.json / upload.js / node-android-fix.js 齐备"
+[ -f "$SCRIPT_DIR/upload.js" ] || die "缺少必需文件：script/upload.js"
+info "game.js / game.json / project.config.json / script/upload.js 齐备"
 
 APPID="${WX_APPID:-}"
 if [ -z "$APPID" ]; then
@@ -145,19 +147,22 @@ fi
 
 KEY="${WX_KEY_PATH:-}"
 if [ -z "$KEY" ]; then
-  [ -f "$SRC/private.$APPID.key" ] && KEY="$SRC/private.$APPID.key"
-  if [ -z "$KEY" ]; then
-    for k in "$SRC"/private.*.key; do [ -f "$k" ] && { KEY="$k"; break; }; done
-  fi
+  for k in "$SCRIPT_DIR/private.$APPID.key" "$SRC/private.$APPID.key"; do
+    [ -f "$k" ] && { KEY="$k"; break; }
+  done
 fi
-[ -n "$KEY" ] && [ -f "$KEY" ] || die "找不到私钥。请放到项目根目录并命名为 private.$APPID.key"
+if [ -z "$KEY" ]; then
+  for k in "$SCRIPT_DIR"/private.*.key "$SRC"/private.*.key; do [ -f "$k" ] && { KEY="$k"; break; }; done
+fi
+[ -n "$KEY" ] && [ -f "$KEY" ] || die "找不到私钥。请放到 script/ 或项目根，命名为 private.$APPID.key"
 
 # ================================================================ 3. 复制进真实文件系统
 step "5/6 准备上传目录"
 # /storage/emulated/0 是 FUSE，Node 读写会挂死；
 # 而且 proot 只把 Termux 的 $HOME 映射为容器 /root，
 # 项目在 /storage 下的话容器里根本看不见，必须先复制。
-EXCLUDE="upload.js upload.sh upload-auto.sh upload-proot.sh backup.sh node-android-fix.js forktest.js forkchild.js diagnose.sh nettest.sh node_modules backup .git .wx-tmp"
+# 复制时排除：脚本目录（含私钥）和各种开发残留
+EXCLUDE="script node_modules backup .git .wx-tmp docs others"
 
 is_excluded() {
   local name="$1" e
@@ -186,11 +191,10 @@ else
   [ "$n" -gt 0 ] || die "源目录没有可复制的文件"
 fi
 
-cp -f "$SRC/upload.js"           "$DEST/upload.js"           || die "复制 upload.js 失败"
-cp -f "$SRC/node-android-fix.js" "$DEST/node-android-fix.js" || die "复制 node-android-fix.js 失败"
+cp -f "$SCRIPT_DIR/upload.js" "$DEST/upload.js" || die "复制 upload.js 失败"
 cp -f "$KEY" "$DEST/$(basename "$KEY")" || die "复制私钥失败"
 
-for f in game.js game.json project.config.json upload.js node-android-fix.js; do
+for f in game.js game.json project.config.json upload.js; do
   [ -f "$DEST/$f" ] || die "上传目录缺少：$f"
 done
 KEY_IN_NAME="$(basename "$KEY")"

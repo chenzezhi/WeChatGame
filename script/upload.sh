@@ -22,7 +22,8 @@
 #
 set -u
 
-PROJECT_DIR="$(cd "$(dirname "$0")" && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$PROJECT_DIR" || { echo "[错误] 无法进入目录：$PROJECT_DIR" >&2; exit 1; }
 
 die()  { echo "[错误] $*" >&2; exit 1; }
@@ -53,9 +54,10 @@ while [ $# -gt 0 ]; do
 done
 
 # ================================================================ 项目校验
-for f in game.js game.json project.config.json upload.js node-android-fix.js; do
+for f in game.js game.json project.config.json; do
   [ -f "$PROJECT_DIR/$f" ] || die "缺少必需文件：$f（目录：$PROJECT_DIR）"
 done
+[ -f "$SCRIPT_DIR/upload.js" ] || die "缺少必需文件：script/upload.js"
 
 # ================================================================ 环境
 command -v node >/dev/null 2>&1 || die "未安装 node。请执行： pkg install nodejs"
@@ -80,22 +82,24 @@ fi
 # ================================================================ 私钥
 KEY="${WX_KEY_PATH:-}"
 if [ -z "$KEY" ]; then
-  if [ -f "$PROJECT_DIR/private.$APPID.key" ]; then
-    KEY="$PROJECT_DIR/private.$APPID.key"
-  else
-    for k in "$PROJECT_DIR"/private.*.key; do
-      [ -f "$k" ] && { KEY="$k"; break; }
-    done
-  fi
+  for k in "$SCRIPT_DIR/private.$APPID.key" "$PROJECT_DIR/private.$APPID.key"; do
+    [ -f "$k" ] && { KEY="$k"; break; }
+  done
 fi
-[ -n "$KEY" ] && [ -f "$KEY" ] || die "找不到上传私钥。请放到项目根目录并命名为 private.$APPID.key"
+if [ -z "$KEY" ]; then
+  for k in "$SCRIPT_DIR"/private.*.key "$PROJECT_DIR"/private.*.key; do
+    [ -f "$k" ] && { KEY="$k"; break; }
+  done
+fi
+[ -n "$KEY" ] && [ -f "$KEY" ] || die "找不到上传私钥。请放到 script/ 或项目根，命名为 private.$APPID.key"
 
 # ================================================================ 版本号
 [ -n "$WX_VERSION" ] || WX_VERSION="1.0.$(date +%m%d%H%M)"
 ROBOT="${WX_ROBOT:-1}"
 
 # ================================================================ 复制到真实文件系统
-EXCLUDE="upload.js upload.sh upload-auto.sh upload-proot.sh backup.sh node-android-fix.js forktest.js forkchild.js diagnose.sh nettest.sh node_modules backup .git .wx-tmp"
+# 复制时排除：脚本目录（含私钥）和各种开发残留
+EXCLUDE="script node_modules backup .git .wx-tmp docs others"
 
 is_excluded() {
   local name="$1" e
@@ -180,8 +184,9 @@ kill_tree() {
 }
 
 # 只认 upload.js 真正打印的那一行，避免误判
+# upload.js 现在做的是预览，成功会打印「预览二维码生成成功！」
 has_success_marker() {
-  grep -qF '上传成功！' "$LOG" 2>/dev/null
+  grep -qE '上传成功！|预览二维码生成成功！' "$LOG" 2>/dev/null
 }
 
 # 按字节偏移流式输出：即使最后一行没有换行符也能立刻看到
@@ -204,7 +209,7 @@ stream_log() {
     WX_DESC="$WX_DESC" \
     WX_ROBOT="$ROBOT" \
     TMPDIR="$TMPDIR" \
-    node "$PROJECT_DIR/upload.js" ) >"$LOG" 2>&1 &
+    node "$SCRIPT_DIR/upload.js" ) >"$LOG" 2>&1 &
 PID=$!
 
 echo " node pid : $PID"
