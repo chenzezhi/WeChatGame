@@ -7,6 +7,20 @@
  * 这里只出现引入和兜底，不出现任何实现。
  * ==============================================*/
 
+/* ==================== 兜底 ====================
+ * 下面的 try/catch 只能接住"同步段"的错误。
+ * 分包回调、图片 onload 这些异步里抛的错接不住，
+ * 会变成未捕获异常 —— 表现就是黑屏且没有任何提示。
+ * wx.onError 专门收这一类，收到就画到屏幕上。
+ * ==============================================*/
+
+if (typeof wx !== 'undefined' && wx.onError) {
+  wx.onError(function (res) {
+    var msg = (res && (res.message || res.errMsg)) || String(res);
+    require('./drawError.js').show(new Error(msg));
+  });
+}
+
 try {
   // 第 1 步 开启屏幕日志：让日志显示在屏幕上
   require('./1/enableScreenLog.js');

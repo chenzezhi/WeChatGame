@@ -93,3 +93,7 @@ module.exports = {
   draw: draw,
   failText: failText,
 };
+
+// 模块一加载就先画一帧
+// 这样启动之后屏幕上一定有字：黑屏就说明死在第三步之前
+draw(0);

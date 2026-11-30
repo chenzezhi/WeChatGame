@@ -14,25 +14,34 @@ var watch = require('../readyWatch.js');
  *     1 等第 5 步 mark('files')   分包下载完
  *     2 等 6-2 mark('assets')     素材加载完
  * 最后 mark('scene')，主文件靠它启动循环
+ * 每一段都包 try/catch：回调是异步执行的，主文件的 try 接不住这里
  * ==============================================*/
 
 // 等分包下载完：文件可读之后再读清单、加载素材
 watch.onReady('files', function () {
-  // 子步骤 1 读数据：地图文本、素材清单 → 内存结构
-  require('./1/readData.js');
+  try {
+    // 子步骤 1 读数据：地图文本、素材清单 → 内存结构
+    require('./1/readData.js');
 
-  // 子步骤 2 创建素材对象：按清单加载，全部就绪才 mark('assets')
-  require('./2/createAssets.js');
+    // 子步骤 2 创建素材对象：按清单加载，全部就绪才 mark('assets')
+    require('./2/createAssets.js');
 
-  // 素材就绪后继续（整条装配链的第二个异步点）
-  watch.onReady('assets', function () {
-    // 子步骤 3 创建游戏对象：造场景 + 报名渲染队列
-    require('./3/createObjects.js');
+    // 素材就绪后继续（整条装配链的第二个异步点）
+    watch.onReady('assets', function () {
+      try {
+        // 子步骤 3 创建游戏对象：造场景 + 报名渲染队列
+        require('./3/createObjects.js');
 
-    // 子步骤 4 接上事件：事件 → 表现 / 声音
-    require('./4/bindWire.js');
+        // 子步骤 4 接上事件：事件 → 表现 / 声音
+        require('./4/bindWire.js');
 
-    // 通知外面：场景好了，可以启动循环
-    watch.mark('scene');
-  });
+        // 通知外面：场景好了，可以启动循环
+        watch.mark('scene');
+      } catch (e) {
+        require('../drawError.js').show(e);
+      }
+    });
+  } catch (e) {
+    require('../drawError.js').show(e);
+  }
 });
