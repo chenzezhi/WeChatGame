@@ -32,9 +32,16 @@ function show(error) {
   runtime.set('fatal', msg);
 
   try {
-    // 第 3 步跑过才有上屏画布；没跑过就只能在控制台看
+    // 第 3 步跑过才有上屏画布；没跑过就自己拿一块
+    // 否则第三步就挂的时候，错误屏也画不出来，只能黑屏
     var canvas = runtime.get('canvas');
+    if (!canvas && typeof wx !== 'undefined' && wx.createCanvas) {
+      canvas = wx.createCanvas();
+    }
+
     var ctx = runtime.get('ctx');
+    if (!ctx && canvas) ctx = canvas.getContext('2d');
+
     if (!canvas || !ctx) return;
 
     // 用物理像素画：先复位变换，再按 canvas 实际宽高铺满

@@ -95,8 +95,9 @@ function frame() {
     // 2 画一帧：清屏 + 按队列顺序逐项绘制
     renderer.draw(ctx);
   } catch (e) {
-    // 一帧出错不能让循环停摆
+    // 一帧出错不能让循环停摆，但也不能默默黑屏：直接画到屏幕上
     console.error('[loop] 一帧出错：' + (e && e.message));
+    require('../drawError.js').show(e);
   }
 
   schedule();
