@@ -10,11 +10,25 @@
 const createContext = require('./context.js').createContext;
 
 // 检查器清单：加一条规则就在这里加一行
+// 每行上面都要写清“它解决什么问题”，不然还得进去一个一个看
 const CHECKS = [
+  // 文件改了名、require 没跟上 —— 一跑就抛模块找不到，整条链断在这里
   { name: 'require 路径',   run: require('./checkRequire.js') },
+
+  // 导出的东西和调用的东西对不上：
+  // 模块对象被当函数调（drawFrame 那种）、用了根本没导出的成员
   { name: '导出 / 调用',    run: require('./checkExports.js') },
+
+  // 固定件齐备：七步、子步、兵底、队列、渲染器、config
+  // 少一个游戏就起不来，而且往往是黑屏零信息
   { name: '固定件',         run: require('./checkFixed.js') },
+
+  // 层号拼错（LAYER.xxx 不存在）
+  // 错一个就有一层永远画不出来，画面少了东西但不会报错
   { name: '层号',           run: require('./checkLayers.js') },
+
+  // runtime.get 的 key 没人 set
+  // 拿到 null 还不报错，表现为“某段逻辑静默不执行”
   { name: '登记表',         run: require('./checkRuntime.js') },
 ];
 

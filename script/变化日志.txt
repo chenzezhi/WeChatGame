@@ -4,3 +4,6 @@
 [2026-12-01 01:29:47] 1 个文件变化
     /storage/emulated/0/AppProjects/MyGame2/game.js
 
+[2026-12-01 01:34:15] 1 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/script/check/index.js
+
