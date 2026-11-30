@@ -75,6 +75,6 @@ function readAssetList() {
 
 // 读好就登记，后面几步从 'data' 取
 runtime.set('data', {
-  grid: textToGrid.parse(MAP_TEXT),
+  // grid: textToGrid.parse(MAP_TEXT),
   assets: readAssetList(),
 });
