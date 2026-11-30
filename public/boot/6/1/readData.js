@@ -3,7 +3,7 @@
 /* ==================== 功能 ====================
  * 第 6 步 1 读数据 —— 把地图文本和素材清单读成结构，登记到 data。
  *
- * 地图现在还是写死的；素材清单已经真的从包里读了。
+ * 地图现在还是写死的；素材清单要真的从包里读。
  * 以后地图也改成读文件时，下面各步一行都不用动。
  * ==============================================*/
 
@@ -29,21 +29,35 @@ var MAP_TEXT = [
   'ggg.',
 ].join('\n');
 
-// 素材清单，纯文本表格，空格分列
-var ASSETS_FILE = 'public/assets/assets.tsv';
+// 分包里的文件到底该怎么写路径，各版本不完全一致
+// 依次试，第一个读得通的就用；同时把真实错误打出来，好定位
+var CANDIDATES = [
+  'public/assets/assets.tsv',
+  '/public/assets/assets.tsv',
+  './public/assets/assets.tsv',
+  'assets.tsv',
+];
 
 // 把清单文本读成 [{ name, type, path }]
-// 返回 数组；读不到文件或列不对时返回空数组
+// 返回 数组；四种写法都读不到时返回空数组
 function readAssetList() {
-  var rows;
+  var rows = null;
 
-  // 文件不在分包里、路径写错，都在这里兜住
-  try {
-    rows = textToRows.load(ASSETS_FILE);
-  } catch (e) {
-    console.error('[data] 读不到素材清单：' + ASSETS_FILE);
-    return [];
+  for (var c = 0; c < CANDIDATES.length; c++) {
+    try {
+      rows = textToRows.load(CANDIDATES[c]);
+      console.log('[data] 清单读到了：' + CANDIDATES[c]);
+      break;
+    } catch (e) {
+      // 把平台给的原文打出来：file not found / permission 之类，一眼能分
+      console.error('[data] 读不到 ' + CANDIDATES[c] + '：' +
+        ((e && (e.errMsg || e.message)) || e));
+      rows = null;
+    }
   }
+
+  // 全部失败：清单没有也不影响启动，只是没有图片
+  if (!rows) return [];
 
   var header = rows[0] || [];
   var iName = header.indexOf('名字');
@@ -74,7 +88,14 @@ function readAssetList() {
 }
 
 // 读好就登记，后面几步从 'data' 取
+var GRID = textToGrid.parse(MAP_TEXT);
+var ASSET_LIST = readAssetList();
+
 runtime.set('data', {
-  // grid: textToGrid.parse(MAP_TEXT),
-  assets: readAssetList(),
+  grid: GRID,
+  assets: ASSET_LIST,
 });
+
+// 打点：一眼看出网格多大、清单读了几条
+console.log('[data] 网格 ' + GRID.w + 'x' + GRID.h +
+  '，清单 ' + ASSET_LIST.length + ' 条');
