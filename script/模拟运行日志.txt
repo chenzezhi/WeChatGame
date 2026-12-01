@@ -3,7 +3,7 @@
   [data] 对象 17 个（board 1，player 1，image 5，audio 1，shop 1，box 3，slot 5），图集 37 帧
   [boxes] 屏幕 412x915
   [boxes] shop → 0,641 412x275
-  [boxes] title → 21,646 371x60
+  [boxes] title → 21,641 371x60
   [boxes] 卡槽栏 → 21,712 371x82
   [boxes] 按键栏 → 21,816 371x77
   [boxes] 刷新 → 35,819 167x71
