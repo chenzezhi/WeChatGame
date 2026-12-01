@@ -58,6 +58,8 @@ function build(list, screenW, screenH) {
   if (!list || !list.length) return list;
 
   var root = { x: 0, y: 0, w: screenW, h: screenH };
+
+  console.log('[boxes] 屏幕 ' + Math.round(screenW) + 'x' + Math.round(screenH));
   var byName = {};
   var i;
 
@@ -67,6 +69,8 @@ function build(list, screenW, screenH) {
   for (i = 0; i < list.length; i++) {
     var o = list[i];
     if (!o.父 || o.父 === '-') o.rect = place(o, root);
+
+    // 打点：显示和计算各报一次，位置不对时一眼看出是哪边
   }
 
   // 第二趟：挂在盒子里的。父已经算好，子才能算
@@ -81,6 +85,15 @@ function build(list, screenW, screenH) {
     }
 
     c.rect = place(c, p.rect);
+  }
+
+  // 打点：每个盒子最终落在哪（像素），排查位置问题用
+  for (i = 0; i < list.length; i++) {
+    var r = list[i].rect;
+    if (!r) continue;
+    console.log('[boxes] ' + list[i].名称 + ' → ' +
+      Math.round(r.x) + ',' + Math.round(r.y) + ' ' +
+      Math.round(r.w) + 'x' + Math.round(r.h));
   }
 
   return list;
