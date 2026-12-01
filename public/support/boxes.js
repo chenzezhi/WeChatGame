@@ -16,8 +16,9 @@
 
 /* ==================== 约定 ====================
  * 父写空或 "-"：挂在屏幕上，坐标按整块屏幕算
- * x / y 是子盒子的**中心点**，相对父盒子
- * w / h 是相对父盒子的比例
+ * x / y 是子盒子的**左上角**，相对父盒子（跟网页的 left / top 一样）
+ * w / h 是相对父盒子的比例，往右下长
+ * x = 0, y = 0 就是贴在父盒子左上角
  * 父找不到：跳过这个对象并打日志，不猜位置
  * 先算根再算子（两趟），这样父子顺序无所谓
  * ==============================================*/
@@ -41,9 +42,10 @@ function place(obj, parentRect) {
   var w = parentRect.w * rw;
   var h = parentRect.h * rh;
 
+  // 左上角 + 宽高：数字给多大，盒子就往下往右长多少
   return {
-    x: parentRect.x + parentRect.w * rx - w / 2,
-    y: parentRect.y + parentRect.h * ry - h / 2,
+    x: parentRect.x + parentRect.w * rx,
+    y: parentRect.y + parentRect.h * ry,
     w: w,
     h: h,
   };
