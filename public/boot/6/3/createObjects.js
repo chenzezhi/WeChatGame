@@ -243,7 +243,10 @@ function initPlayer(blocks, cfg) {
 
   // 一格多少像素：速度写"每秒几格"，乘这个才是像素
   player.cellPx = blocks.length ? screen.px(blocks[0].rect.w, 'x') : 100;
-  player.at = 0;
+
+  // 人已经站在第一个格子上了，所以第一个目标应该是第 2 个
+  // 否则第一帧就判定"到达"，会白播一次音效
+  player.at = player.path.length > 1 ? 1 : 0;
 
   // 起点：路径的第一个格子；没有路径就停在中间
   var first = cellCenter(blocks, player.path[0]);
