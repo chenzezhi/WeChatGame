@@ -69,8 +69,6 @@ function build(list, screenW, screenH) {
   for (i = 0; i < list.length; i++) {
     var o = list[i];
     if (!o.父 || o.父 === '-') o.rect = place(o, root);
-
-    // 打点：显示和计算各报一次，位置不对时一眼看出是哪边
   }
 
   // 第二趟：挂在盒子里的。父已经算好，子才能算

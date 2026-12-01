@@ -21,6 +21,10 @@ module.exports = function (obj, ctx) {
     return;
   }
 
+  // 打点：算出来的矩形和真正画的矩形，两边各报一次
+  console.log('[shop] 画 ' + Math.round(obj.rect.x) + ',' + Math.round(obj.rect.y) +
+    ' ' + Math.round(obj.rect.w) + 'x' + Math.round(obj.rect.h));
+
   ctx.queue.add({
     层: ctx.queue.LAYER.ui,
     draw: function (c) {
