@@ -2,16 +2,16 @@
 [模拟] 开始跑启动链
   [data] 对象 17 个（board 1，player 1，image 5，audio 1，shop 1，box 3，slot 5），图集 37 帧
   [boxes] 屏幕 412x915，短边 412
-  [boxes] shop → 0,549 412x458
-  [boxes] title → 21,549 371x101
-  [boxes] 卡槽栏 → 21,622 371x114
-  [boxes] 按键栏 → 21,842 371x128
-  [boxes] 刷新 → 35,847 167x86
-  [boxes] 开始战斗 → 202,847 167x167
-  [boxes] slot1 → 32,624 104x104
-  [boxes] slot2 → 147,624 104x104
-  [boxes] slot3 → 262,624 104x104
-  [shop] 画 0,549 412x458
+  [boxes] shop → 0,549 412x412
+  [boxes] title → 21,549 371x91
+  [boxes] 卡槽栏 → 21,615 371x103
+  [boxes] 按键栏 → 21,813 371x115
+  [boxes] 刷新 → 35,817 167x86
+  [boxes] 开始战斗 → 202,817 167x167
+  [boxes] slot1 → 32,617 104x104
+  [boxes] slot2 → 147,617 104x104
+  [boxes] slot3 → 262,617 104x104
+  [shop] 画 0,549 412x412
   [scene] 队列 12 项，层号 0,20,40,60,60,60,60,60,60,60,60,100
   [scene] 可点 14 处
   [wire] 接线：到达格子 → 走路音效；点击格子 / 卡槽 / 按钮 → 日志
