@@ -67,7 +67,8 @@ function load(list, cb) {
     // 两条线共用的收尾：成功就登记，失败就计数
     function finish(err, asset) {
       if (err) {
-        console.error('[assets] ' + item.name + '：' + err.message);
+        // 失败要带路径：光有名字看不出是文件不在还是路径写错
+        console.error('[assets] ' + item.name + '（' + item.path + '）：' + err.message);
         failed++;
       } else {
         assets[item.name] = asset;

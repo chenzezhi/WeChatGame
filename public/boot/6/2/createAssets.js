@@ -35,6 +35,10 @@ for (var i = 0; i < rows.length; i++) {
   });
 }
 
+// 打点：先把清单报出来，卡住时一眼知道是哪一步
+console.log('[assets] 待载入 ' + list.length + ' 个：' +
+  list.map(function (x) { return x.name; }).join(','));
+
 // 全部加载结束后一次性登记，再报就绪
 loadAssets.load(list, function (err, assets) {
   if (err) console.error('[assets] ' + err.message);

@@ -524,10 +524,10 @@ function create() {
   }
 
   // 报名：日志层，永远最上
-  queue.add({
-    层: queue.LAYER.log,
-    draw: drawLog,
-  });
+  // queue.add({
+  //  层: queue.LAYER.log,
+  //  draw: drawLog,
+  //});
 
   // 名字 → 界面对象：接线要按名字找对象（改它身上的 帧 之类）
   var byName = {};

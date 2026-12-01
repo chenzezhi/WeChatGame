@@ -47,6 +47,7 @@ card	伤害	0
 *	帧速	8
 *	间隔	1000
 *	缩放	0.1
+monster	档	普通
 monster	帧	-
 monster	帧速	8
 monster	生命	10

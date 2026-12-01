@@ -26,10 +26,10 @@ var WIN = { x: 0.14, y: 0.20, w: 0.72, h: 0.52 };
 
 // 四行：前两行是按钮，后两行是滑条
 var ROWS = [
-  { 键: '返回游戏', 文字: '返回游戏', y: 0.10, h: 0.14 },
+  { 键: '返回游戏', 文字: '返回游戏', 图标: '返回', y: 0.10, h: 0.14 },
   { 键: '重新开始', 文字: '重新开始', y: 0.27, h: 0.14 },
-  { 键: '游戏音乐', 文字: '游戏音乐', y: 0.47, h: 0.12, 滑条: true },
-  { 键: '游戏音效', 文字: '游戏音效', y: 0.66, h: 0.12, 滑条: true },
+  { 键: '游戏音乐', 文字: '游戏音乐', 图标: '音乐图标', y: 0.47, h: 0.12, 滑条: true },
+  { 键: '游戏音效', 文字: '游戏音效', 图标: '音效图标', y: 0.66, h: 0.12, 滑条: true },
 ];
 
 var open = false;
@@ -216,11 +216,25 @@ function draw(c) {
     var row = ROWS[i];
     var r = rowRect(row);
 
-    c.font = 'bold ' + Math.round(r.h * 0.45) + 'px sans-serif';
+    // 注意：r 是**比例**，字号和坐标都要乘屏幕尺寸，否则字号是 0
+    var rh = r.h * h;                 // 行高（像素）
+    var ry = (r.y + r.h / 2) * h;     // 行中线（像素）
+    var rx = r.x * w;
+
+    // 行图标（音乐 / 音效 / 返回）
+    var icon = row['图标'] ? assets[row['图标']] : null;
+
+    if (icon && icon.img) {
+      var iw = rh * 0.8;
+      drawFrameMod.drawFrame(c, icon, 'default', { x: rx, y: ry - iw / 2, w: iw, h: iw });
+      rx += iw * 1.25;
+    }
+
+    c.font = 'bold ' + Math.round(rh * 0.5) + 'px sans-serif';
     c.fillStyle = '#ffe9c0';
     c.textAlign = 'left';
     c.textBaseline = 'middle';
-    c.fillText(row['文字'], r.x * w, (r.y + r.h / 2) * h);
+    c.fillText(row['文字'], rx, ry);
 
     if (!row['滑条']) continue;
 

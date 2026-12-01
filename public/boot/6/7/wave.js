@@ -72,32 +72,37 @@ function seqOf(prefix) {
   return out;
 }
 
-// 三档怪物的属性（来自 monsters 表）
-function monsterDef(name) {
+// 按档分组：档 → [属性行…]（同一档里随机抽一个）
+var TIERS = { 普通: [], 精英: [], boss: [] };
+
+(function () {
   var rows = data.rows || [];
 
   for (var i = 0; i < rows.length; i++) {
-    if (rows[i]['类型'] === 'monster' && rows[i]['名字'] === name) return rows[i];
-  }
+    var r = rows[i];
+    if (r['类型'] !== 'monster') continue;
 
-  return null;
-}
-
-var DEFS = {
-  普通: monsterDef('普通怪'),
-  精英: monsterDef('精英怪'),
-  boss: monsterDef('Boss'),
-};
-
-// 每档预先算好帧序列
-var SEQS = {};
-
-(function () {
-  for (var k in DEFS) {
-    if (!Object.prototype.hasOwnProperty.call(DEFS, k)) continue;
-    if (DEFS[k]) SEQS[k] = seqOf(String(DEFS[k]['帧'] || ''));
+    var tier = String(r['档'] === undefined ? '' : r['档']).trim() || '普通';
+    if (!TIERS[tier]) TIERS[tier] = [];
+    TIERS[tier].push(r);
   }
 })();
+
+// 帧序列缓存：帧前缀 → 帧名数组
+var SEQS = {};
+
+function seqFor(def) {
+  var prefix = String(def['帧'] === undefined ? '' : def['帧']);
+  if (!SEQS[prefix]) SEQS[prefix] = seqOf(prefix);
+  return SEQS[prefix];
+}
+
+// 这一档里随机挑一种
+function pickDef(tier) {
+  var list = TIERS[tier] || [];
+  if (!list.length) return null;
+  return list[Math.floor(Math.random() * list.length)];
+}
 
 // ── 小工具
 
@@ -121,8 +126,8 @@ function syncHp() {
 
 // ── 生成怪物
 
-function spawn(kind) {
-  var def = DEFS[kind];
+function spawn(tier) {
+  var def = pickDef(tier);
   if (!def) return;
 
   var fromLeft = Math.random() < 0.5;
@@ -130,8 +135,9 @@ function spawn(kind) {
   var y = 0.15 + Math.random() * 0.3;
 
   monsters.push({
-    档: kind,
-    帧序列: SEQS[kind] || [],
+    档: tier,
+    名字: def['名字'],
+    帧序列: seqFor(def),
     帧速: Number(def['帧速']) || 8,
     生命: Number(def['生命']) || 10,
     生命上限: Number(def['生命']) || 10,
@@ -166,9 +172,9 @@ function beginWave() {
     title = { 开始: now() };
   }
 
-  // 画面整体放大一点，看得清棋盘
+  // 画面整体缩到 70%：战斗时留出边上的空间
   runtime.set('缩放', {
-    倍数: 1.15,
+    倍数: 0.7,
     x: screen.screenW / 2,
     y: screen.screenH * fireCenter.y,
   });
