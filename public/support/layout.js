@@ -97,8 +97,8 @@ function pack(items, opts) {
 
   var out = [];
   var crossMax = 0;
-  var pos = pad;
-  var prev = pad;   // 起点把内边距当成"前一个间距"
+  var pos = 0;
+  var prev = pad;   // 起点把内边距当成"前一个间距"，所以 pos 从 0 起
   var i;
 
   for (i = 0; i < (items || []).length; i++) {
