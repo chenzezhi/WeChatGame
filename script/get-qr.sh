@@ -145,7 +145,7 @@ while : ; do
   if [ "$NOW" -ge "$DEADLINE" ]; then
     break
   fi
-  sleep 3
+  sleep 1
 done
 
 # 循环结束时仍没有 run id，说明超时或这次构建没成功

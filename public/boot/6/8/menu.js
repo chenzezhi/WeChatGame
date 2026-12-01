@@ -51,10 +51,10 @@ function rowRect(row) {
   };
 }
 
-// 滑条那块（一行的右半边）
+// 滑条那块：在文字的**下面**，不压字
 function barRect(row) {
   var r = rowRect(row);
-  return { x: r.x + r.w * 0.38, y: r.y + r.h * 0.25, w: r.w * 0.58, h: r.h * 0.5 };
+  return { x: r.x, y: r.y + r.h * 0.55, w: r.w, h: r.h * 0.34 };
 }
 
 // 音量值
@@ -218,7 +218,8 @@ function draw(c) {
 
     // 注意：r 是**比例**，字号和坐标都要乘屏幕尺寸，否则字号是 0
     var rh = r.h * h;                 // 行高（像素）
-    var ry = (r.y + r.h / 2) * h;     // 行中线（像素）
+    // 滑条行的文字往上，滑条占下半行；普通行居中
+    var ry = (r.y + r.h * (row['滑条'] ? 0.26 : 0.5)) * h;
     var rx = r.x * w;
 
     // 行图标（音乐 / 音效 / 返回）

@@ -85,9 +85,6 @@ function load(list, cb) {
         assets[item.name] = asset;
       }
 
-      // 打点：每个素材完成都报一行，卡住时最后一行就是卡住的点
-      console.log('[assets] 完成 ' + item.name);
-
       done();
     }
   });

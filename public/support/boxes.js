@@ -97,6 +97,18 @@ function declOf(env, i) {
     ph = pd.lenH;
     autoPW = pd.autoW;
     autoPH = pd.autoH;
+
+    // 父这一轴是弹性的，但父**不是排列容器**：它的长度由素材比例定死了（已知），
+    // 子项就该按「相对父」的比例算，不该退回短边（否则高 0.44 会变成屏幕的 44%）
+    // 只有排列容器（尺寸由内容算）才必须用绝对量，避免循环依赖
+    if ((autoPW || autoPH) && !flowDir(env.list[pi])) {
+      var ps = sizeOf(env, pi);
+
+      if (ps) {
+        if (autoPW) { pw = ps.w; autoPW = false; }
+        if (autoPH) { ph = ps.h; autoPH = false; }
+      }
+    }
   }
 
   var rw = ratio(o['宽']);

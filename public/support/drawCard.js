@@ -28,7 +28,7 @@ var ICON_W = 0.62;      // 图标占卡宽的比例
 var ICON_TOP = 0.12;    // 图标顶边，占卡高的比例
 var ICON_H = 0.50;      // 图标最多占多高
 var BADGE_W = 0.26;     // 角标宽（占卡宽）
-var PRICE_H = 0.15;     // 价格行高度（占卡高）
+var PRICE_H = 0.14;     // 价格行高度（占卡高）
 var PRICE_X = 0.18;     // 价格行左边距（占卡宽）
 
 // 取一个数据字段，空和 "-" 都算没写
@@ -110,7 +110,7 @@ function drawCard(c, ctx, card, rect) {
 
   // 画在卡牌**外边**的下面：从卡底再往下让一点，不占卡自己的格子
   var ph = rect.h * PRICE_H;
-  var rowY = rect.y + rect.h + rect.h * 0.06;
+  var rowY = rect.y + rect.h + rect.h * 0.02;
   var iconX = rect.x + rect.w * PRICE_X;
 
   paint(c, ctx, card['价格图'] || '银币', '-', {

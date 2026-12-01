@@ -163,11 +163,12 @@ function paint() {
     var dragging = drag && drag.来源 === '商店' && drag.序号 === n;
 
     if (!dragging) {
+      // 卡牌占满卡位，底部留一条给价格（价格画在卡外下方，见 drawCard）
       card.rect = {
         x: slot.rect.x,
         y: slot.rect.y,
         w: slot.rect.w,
-        h: slot.rect.h,
+        h: slot.rect.h * 0.84,
       };
     }
 

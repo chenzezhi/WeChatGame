@@ -375,6 +375,28 @@ function drawTitle(c) {
   if (passed >= TITLE_SHAKE) c.restore();
 }
 
+// 缩放之后，屏幕边缘会露黑：把背景按"反缩放"再铺一次，正好补满
+// 这块画在背景层下面（LAYER.bg - 1），不挡任何东西
+function drawPad(c) {
+  var z = runtime.get('缩放');
+  var k = (z && z.倍数 > 0) ? z.倍数 : 1;
+
+  if (k === 1) return;
+
+  var bg = assets['bg'];
+  if (!bg || !bg.img) return;
+
+  var cx = z.x;
+  var cy = z.y;
+
+  drawFrameMod.drawFrame(c, bg, 'default', {
+    x: cx + (0 - cx) / k,
+    y: cy + (0 - cy) / k,
+    w: screen.screenW / k,
+    h: screen.screenH / k,
+  });
+}
+
 // ── 接线
 
 hooks.on('点击开始战斗', function () {
@@ -398,6 +420,7 @@ hooks.on('重新开始', function () {
 
 tick.on(step);
 
+queue.add({ 层: queue.LAYER.bg - 1, draw: drawPad });
 queue.add({ 层: queue.LAYER.fx, draw: drawMonsters });
 queue.add({ 层: queue.LAYER.ui + 1, draw: drawBullets });
 queue.add({ 层: queue.LAYER.log - 1, draw: drawTitle });

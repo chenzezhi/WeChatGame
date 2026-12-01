@@ -17,6 +17,7 @@ var drawFrame = require('../../../support/drawFrame.js').drawFrame;
 var drawCard = require('../../../support/drawCard.js').drawCard;
 var hooks = require('../../../support/hooks.js');
 var tick = require('../../../support/tick.js');
+var anim = require('../../../support/anim.js');
 var boxes = require('../../../support/boxes.js');
 var dispatch = require('../../../support/dispatch.js');
 require('./kinds/index.js');   // 登记各类型，副作用
@@ -494,6 +495,7 @@ function create() {
     queue: queue,
     drawFrame: drawFrame,
     drawCard: drawCard,
+    anim: anim,
   };
 
   // 只写宽度或只写高度时，用素材本身的宽高比补齐另一边
