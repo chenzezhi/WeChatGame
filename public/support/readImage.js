@@ -31,8 +31,13 @@
 function load(path, cb) {
   var img = wx.createImage();
 
+  // 打点：请求 / 到位 / 失败 三行，卡住时一眼看出是没请求、还是请求了没回
+  console.log('[image] 请求 ' + path);
+
   // 解码完才算载入完成，这时候才有宽高可用
   img.onload = function () {
+    console.log('[image] 到位 ' + path);
+
     cb(null, {
       img: img,
       frames: {
@@ -43,10 +48,14 @@ function load(path, cb) {
 
   // 路径写错、文件不在分包里，都会走这里
   img.onerror = function () {
+    console.error('[image] 失败 ' + path);
     cb(new Error('图片加载失败：' + path));
   };
 
   img.src = path;
+
+  // 打完这张：src 设完还没回调，说明卡在平台那一层
+  console.log('[image] 已交给平台 ' + path);
 }
 
 module.exports = {

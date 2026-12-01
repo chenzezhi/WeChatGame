@@ -2,6 +2,110 @@
 [模拟] 开始跑启动链
   [data] 对象 64 个（board 1，player 1，image 19，audio 1，shop 1，slot 12，box 7，card 15，monster 7），图集 239 帧
   [assets] 待载入 20 个：map,道具,怪物,场景,篝火,bg,girl,shopBg,战斗,银币,金币,生命值,齿轮,返回,叉1,叉2,菜单背景,音乐图标,音效图标,step
+  [image] 请求 public/assets/合图/gameMap.png
+  [image] 已交给平台 public/assets/合图/gameMap.png
+  [image] 请求 public/assets/合图/武器和格子底座.png
+  [image] 已交给平台 public/assets/合图/武器和格子底座.png
+  [image] 请求 public/assets/合图/怪物精灵图.png
+  [image] 已交给平台 public/assets/合图/怪物精灵图.png
+  [image] 请求 public/assets/合图/游戏地图素材包1.png
+  [image] 已交给平台 public/assets/合图/游戏地图素材包1.png
+  [image] 请求 public/assets/篝火精灵图.png
+  [image] 已交给平台 public/assets/篝火精灵图.png
+  [image] 请求 public/assets/mapBg/mb1.jpg
+  [image] 已交给平台 public/assets/mapBg/mb1.jpg
+  [image] 请求 public/assets/小女孩.png
+  [image] 已交给平台 public/assets/小女孩.png
+  [image] 请求 public/assets/shopBg.png
+  [image] 已交给平台 public/assets/shopBg.png
+  [image] 请求 public/assets/战斗.png
+  [image] 已交给平台 public/assets/战斗.png
+  [image] 请求 public/assets/银币.png
+  [image] 已交给平台 public/assets/银币.png
+  [image] 请求 public/assets/金币.png
+  [image] 已交给平台 public/assets/金币.png
+  [image] 请求 public/assets/生命值.png
+  [image] 已交给平台 public/assets/生命值.png
+  [image] 请求 public/assets/齿轮.png
+  [image] 已交给平台 public/assets/齿轮.png
+  [image] 请求 public/assets/返回.png
+  [image] 已交给平台 public/assets/返回.png
+  [image] 请求 public/assets/叉1.png
+  [image] 已交给平台 public/assets/叉1.png
+  [image] 请求 public/assets/叉2.png
+  [image] 已交给平台 public/assets/叉2.png
+  [image] 请求 public/assets/菜单背景图.png
+  [image] 已交给平台 public/assets/菜单背景图.png
+  [image] 请求 public/assets/游戏音乐.png
+  [image] 已交给平台 public/assets/游戏音乐.png
+  [image] 请求 public/assets/游戏音效.png
+  [image] 已交给平台 public/assets/游戏音效.png
   [assets] 完成 step
-[模拟] 跑了 0 帧，绘制 0 次
-[模拟] ❌ 一帧都没跑起来：场景没就绪
+  [image] 到位 public/assets/合图/gameMap.png
+  [assets] 完成 map
+  [image] 到位 public/assets/合图/武器和格子底座.png
+  [assets] 完成 道具
+  [image] 到位 public/assets/合图/怪物精灵图.png
+  [assets] 完成 怪物
+  [image] 到位 public/assets/合图/游戏地图素材包1.png
+  [assets] 完成 场景
+  [image] 到位 public/assets/篝火精灵图.png
+  [assets] 完成 篝火
+  [image] 到位 public/assets/mapBg/mb1.jpg
+  [assets] 完成 bg
+  [image] 到位 public/assets/小女孩.png
+  [assets] 完成 girl
+  [image] 到位 public/assets/shopBg.png
+  [assets] 完成 shopBg
+  [image] 到位 public/assets/战斗.png
+  [assets] 完成 战斗
+  [image] 到位 public/assets/银币.png
+  [assets] 完成 银币
+  [image] 到位 public/assets/金币.png
+  [assets] 完成 金币
+  [image] 到位 public/assets/生命值.png
+  [assets] 完成 生命值
+  [image] 到位 public/assets/齿轮.png
+  [assets] 完成 齿轮
+  [image] 到位 public/assets/返回.png
+  [assets] 完成 返回
+  [image] 到位 public/assets/叉1.png
+  [assets] 完成 叉1
+  [image] 到位 public/assets/叉2.png
+  [assets] 完成 叉2
+  [image] 到位 public/assets/菜单背景图.png
+  [assets] 完成 菜单背景
+  [image] 到位 public/assets/游戏音乐.png
+  [assets] 完成 音乐图标
+  [image] 到位 public/assets/游戏音效.png
+  [assets] 完成 音效图标
+  [boxes] 屏幕 412x915，短边 412
+  [boxes] shop → 0,641 412x412
+  [boxes] title → 21,599 371x91
+  [boxes] 卡槽栏 → 33,723 371x103
+  [boxes] slot1 → 44,725 104x104
+  [boxes] slot2 → 159,725 104x104
+  [boxes] slot3 → 274,725 104x104
+  [boxes] 按键栏 → 0,867 371x115
+  [boxes] 刷新 → 15,872 167x74
+  [boxes] 刷新文字 → 23,892 73x181
+  [boxes] 刷新价格图标 → 112,894 27x27
+  [boxes] 刷新价格 → 142,892 33x181
+  [boxes] 开始战斗 → 256,872 74x74
+  [boxes] 菜单按钮 → 12,14 33x33
+  [boxes] 银币图标 → 12,69 37x37
+  [boxes] 余额 → 58,69 124x46
+  [boxes] 篝火 → 152,256 107x109
+  [boxes] 生命值图标 → 220,403 23x23
+  [boxes] 生命值数字 → 244,403 33x27
+  [boxes] 垃圾桶底 → 350,14 49x49
+  [boxes] 垃圾桶图标 → 363,32 25x25
+  [shop] 画 0,641 412x412
+  [scene] 队列 21 项，层号 0,20,40,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60
+  [scene] 可点 15 处
+  [wire] 接线：到达格子 → 走路音效；按下/抬起 → 按压换帧；点击 → 日志
+  [touch] 可点 15 处
+  [shop] 卡池 15 张，银币 100，刷新价 15
+  [assets] 载入 20 个：step,map,道具,怪物,场景,篝火,bg,girl,shopBg,战斗,银币,金币,生命值,齿轮,返回,叉1,叉2,菜单背景,音乐图标,音效图标
+[模拟] 跑了 60 帧，绘制 2040 次
+[模拟] ✅ 跑通
