@@ -26,7 +26,7 @@
  * w / h 是相对父盒子的比例，往右下长
  * 只写一个尺寸：另一个按原图比例算出来（需要 aspectOf）
  * 父写了"排列"（横 / 竖）时，子对象不用写 x / y，位置由排列算
- * 排列用到的字段：父写 排列 / 内边距 / 外边距重叠，子写 w 和 外边距
+ * 排列用到的字段：父写 排列 / 内边距 / 边距模式，子写 w 和 外边距
  * ==============================================*/
 
 var layout = require('./layout.js');
@@ -104,7 +104,7 @@ function place(obj, parentRect, aspectOf) {
 // 把某个容器的子对象按排列算出来
 // children - 子对象数组，按表里的顺序
 // rect     - 已经算好的容器矩形，像素
-// opts     - { 方向, 内边距, 重叠 }
+// opts     - { 方向, 内边距, 边距模式 }
 function placeByFlow(children, rect, opts) {
   if (!children.length) return;
 
@@ -204,7 +204,7 @@ function build(list, screenW, screenH, aspectOf) {
     placeByFlow(kids, box.rect, {
       方向: dir,
       内边距: ratio(box.内边距) || 0,
-      重叠: String(box.外边距重叠 || '').trim() || '最大',
+      边距模式: String(box.边距模式 || '').trim() || '0',
     });
   }
 
