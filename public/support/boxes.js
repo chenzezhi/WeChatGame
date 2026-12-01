@@ -3,7 +3,10 @@
 /* ==================== 功能 ====================
  * 盒子 —— 父盒子和子盒子的位置换算。
  *
- * 子盒子的坐标是"相对父盒子"的：父盒子挪，子盒子自动跟着走。
+ * 子盒子的坐标两种来源：
+ *   ① 自己写 x / y：相对父盒子的左上角
+ *   ② 父盒子写了"排列"：自己只写尺寸，位置由排列算出来
+ *
  * 只算矩形，不画、不认识盒子装的是什么。
  * ==============================================*/
 
@@ -22,22 +25,32 @@
  * x / y 是子盒子的**左上角**，相对父盒子（跟网页 left / top 一样）
  * w / h 是相对父盒子的比例，往右下长
  * 只写一个尺寸：另一个按原图比例算出来（需要 aspectOf）
- * 两个尺寸都没写：报错跳过，不猜
- * 位置必须写：x / y 缺一个就跳过
- * 父找不到：跳过并打日志，不猜位置
+ * 父写了"排列"（横 / 竖）时，子对象不用写 x / y，位置由排列算
+ * 排列用到的字段：排列 / 内边距 / 合并（父），尺寸 / 边距（子）
  * ==============================================*/
 
-// 取一个比例值；空字符串、"--" 之类当成"没写"
+var layout = require('./layout.js');
+
+// 取一个比例值；空字符串当成"没写"
 // v - 表里读出来的原始值
 // 返回 数字，或 NaN 表示没写
 function ratio(v) {
   var s = String(v === undefined || v === null ? '' : v).trim();
-  if (!s) return NaN;
+  if (!s || s === '-') return NaN;
   return Number(s);
 }
 
+// 这个容器是不是用排列排布子对象
+// obj - 对象
+// 返回 '横' / '竖' / null
+function flowDir(obj) {
+  var d = String(obj.排列 === undefined ? '' : obj.排列).trim();
+  if (d === '横' || d === '竖') return d;
+  return null;
+}
+
 // 算一个盒子的绝对矩形
-// obj        - 对象，含 x / y / w / h（0~1，w 或 h 可以缺一个）
+// obj        - 对象，含 x / y / w / h（0~1）
 // parentRect - 父盒子的绝对矩形，像素
 // aspectOf   - function (obj) → { w, h } 原图尺寸；可省略
 // 返回 { x, y, w, h }，像素；算不出来返回 null
@@ -71,7 +84,6 @@ function place(obj, parentRect, aspectOf) {
     }
 
     if (hasW) {
-      // 像素宽定了 → 像素高按比例 → 换回相对父高
       var wPx = parentRect.w * rw;
       rh = (wPx * a.h / a.w) / parentRect.h;
     } else {
@@ -89,10 +101,50 @@ function place(obj, parentRect, aspectOf) {
   };
 }
 
+// 把某个容器的子对象按排列算出来
+// children - 子对象数组，按表里的顺序
+// rect     - 已经算好的容器矩形，像素
+// opts     - { 方向, 内边距, 合并 }
+function placeByFlow(children, rect, opts) {
+  if (!children.length) return;
+
+  var items = [];
+  var i;
+
+  for (i = 0; i < children.length; i++) {
+    var c = children[i];
+    var size = ratio(c.w);
+    var other = ratio(c.h);
+
+    // 排列方向上必须给尺寸；没给就跳过这一个
+    if (isNaN(size)) {
+      console.error('[boxes] ' + c.名称 + ' 在排列里但没写 w，跳过');
+      continue;
+    }
+
+    items.push({ 尺寸: size, 边距: ratio(c.边距) || 0, obj: c, 交叉: other });
+  }
+
+  if (!items.length) return;
+
+  var rects = layout.flow(rect, items, opts);
+
+  for (i = 0; i < items.length && i < rects.length; i++) {
+    var r = rects[i];
+
+    // 横排时 h 决定高度占容器内高的比例；不写就撑满
+    if (opts.方向 !== '竖' && !isNaN(items[i].交叉)) {
+      r.h = r.h * items[i].交叉;
+    }
+
+    items[i].obj.rect = r;
+  }
+}
+
 // 给每个对象算出绝对矩形
-// list    - 对象数组，对象要有 名称 / 父 / x / y / w / h
-// screenW - 屏幕逻辑宽，像素
-// screenH - 屏幕逻辑高，像素
+// list     - 对象数组，对象要有 名称 / 父 / x / y / w / h
+// screenW  - 屏幕逻辑宽，像素
+// screenH  - 屏幕逻辑高，像素
 // aspectOf - 可选，function (obj) → { w, h } 原图尺寸
 // 返回 同一个数组，对象上多了 rect
 function build(list, screenW, screenH, aspectOf) {
@@ -100,30 +152,60 @@ function build(list, screenW, screenH, aspectOf) {
 
   var root = { x: 0, y: 0, w: screenW, h: screenH };
   var byName = {};
+  var children = {};
   var i;
 
   console.log('[boxes] 屏幕 ' + Math.round(screenW) + 'x' + Math.round(screenH));
 
-  for (i = 0; i < list.length; i++) byName[list[i].名称] = list[i];
+  for (i = 0; i < list.length; i++) {
+    var o = list[i];
+    byName[o.名称] = o;
+
+    var p = o.父 || '-';
+    if (!children[p]) children[p] = [];
+    children[p].push(o);
+  }
 
   // 第一趟：挂在屏幕上的
   for (i = 0; i < list.length; i++) {
-    var o = list[i];
-    if (!o.父 || o.父 === '-') o.rect = place(o, root, aspectOf);
+    var r0 = list[i];
+    if (!r0.父 || r0.父 === '-') r0.rect = place(r0, root, aspectOf);
   }
 
-  // 第二趟：挂在盒子里的。父已经算好，子才能算
+  // 第二趟：挂在盒子里的
+  // 父用排列的，交给排列；父没用排列的，照 x/y 放
   for (i = 0; i < list.length; i++) {
     var c = list[i];
     if (!c.父 || c.父 === '-' || c.rect) continue;
 
-    var p = byName[c.父];
-    if (!p || !p.rect) {
+    var parent = byName[c.父];
+    if (!parent || !parent.rect) {
       console.error('[boxes] ' + c.名称 + ' 的父「' + c.父 + '」找不到或没算出来，跳过');
       continue;
     }
 
-    c.rect = place(c, p.rect, aspectOf);
+    // 父有排列：这一趟先不算，等下面统一排
+    if (flowDir(parent)) continue;
+
+    c.rect = place(c, parent.rect, aspectOf);
+  }
+
+  // 第三趟：用排列的容器，一次性把子对象排好
+  for (i = 0; i < list.length; i++) {
+    var box = list[i];
+    if (!box.rect) continue;
+
+    var dir = flowDir(box);
+    if (!dir) continue;
+
+    var kids = (children[box.名称] || []).slice();
+    if (!kids.length) continue;
+
+    placeByFlow(kids, box.rect, {
+      方向: dir,
+      内边距: ratio(box.内边距) || 0,
+      合并: String(box.合并 || '').trim() || '最大',
+    });
   }
 
   // 打点：每个盒子最终落在哪（像素），排查位置问题用
