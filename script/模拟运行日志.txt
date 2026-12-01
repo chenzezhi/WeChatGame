@@ -1,6 +1,6 @@
 [模拟] 屏幕 412x915 dpr2
 [模拟] 开始跑启动链
-  [data] 对象 111 个（board 1，player 1，image 20，audio 1，shop 1，slot 13，box 7，card 60，monster 7），图集 239 帧
+  [data] 对象 87 个（board 1，player 1，image 20，audio 1，shop 1，slot 13，box 7，weapon 35，wave 4，monster 4），图集 239 帧
   [boxes] 屏幕 412x915，短边 412
   [boxes] shop → 0,641 412x265
   [boxes] title → 21,614 371x58
@@ -28,7 +28,7 @@
   [scene] 可点 15 处
   [wire] 接线：到达格子 → 走路音效；按下/抬起 → 按压换帧；点击 → 日志
   [touch] 可点 15 处
-  [shop] 卡池 60 张，银币 100，刷新价 15
+  [shop] 武器 7 类，银币 10000，刷新价 15
   [scenery] 撒了 10 棵树
   [assets] 载入 21 个：step,map,道具,怪物,场景,篝火,bg,girl,shopBg,战斗,银币,金币,生命值,齿轮,返回,叉1,叉2,菜单背景,阴影,音乐图标,音效图标
 [模拟] 跑了 60 帧，绘制 2700 次

@@ -1,0 +1,16 @@
+# 旧项目拷贝：只在本地参考，不进版本库（几 MB 素材，推上去必超时）
+test/
+
+# 依赖与构建产物
+node_modules/
+dist/
+miniprogram_npm/
+
+# 日志（脚本自己写）
+script/检查日志.txt
+script/模拟运行日志.txt
+*.log
+
+# 系统垃圾
+.DS_Store
+Thumbs.db

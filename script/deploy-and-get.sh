@@ -45,8 +45,8 @@ echo ""
 echo "================================================================"
 echo "[2/5] 同步远程仓库 (使用 rebase 变基合并)..."
 echo "================================================================"
-git pull --rebase origin main || {
-  echo "[错误] 自动 rebase 遇到冲突，请手动解决后再次运行。"
+git fetch origin main && git reset --soft origin/main && git add -A && { git diff-index --quiet HEAD -- || git commit -m "${commit_msg:-auto: 自动提交更新}"; } || {
+  echo "[错误] 同步远端失败：检查网络 / token，然后重跑。"
   exit 1
 }
 

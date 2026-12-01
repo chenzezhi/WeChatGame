@@ -352,7 +352,9 @@ function updatePlayer(dt) {
   var d = Math.sqrt(dx * dx + dy * dy);   // 还差多少像素
 
   // 速度单位是"每秒几格" → 每毫秒走 格数 × 一格像素 / 1000
-  var step = player.speed * player.cellPx * dt / 1000;
+  // 加速卡（6-7 每帧写的倍率）在这里生效：不改数据，只乘一下
+  var boost = Number(runtime.get('玩家速度倍')) || 1;
+  var step = player.speed * boost * player.cellPx * dt / 1000;
 
   // 这一步就能走到：落到格心，换下一个目标
   if (d <= step) {
