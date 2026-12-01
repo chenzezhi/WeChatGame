@@ -85,6 +85,63 @@ function grid(area, rows, cols, gap) {
   return out;
 }
 
+// 把区域按一个方向排成一串，带内边距和元素之间的边距
+// area  - 区域 { x, y, w, h }，比例坐标
+// items - [{ 尺寸, 边距 }]，尺寸/边距都是比例
+//          尺寸：沿排列方向的长度占区域的比例
+//          边距：占区域**主方向**长度的比例，缺省 0
+// opts  - { 方向: '横' | '竖', 内边距: 比例, 合并: '最大' | '叠加' }
+// 返回 { x, y, w, h } 的数组，顺序和 items 一致
+//
+// 合并（两个相邻边距怎么算）：
+//   '最大'  取两者大的那个（跟网页 margin 重叠一样，默认）
+//   '叠加'  两个相加
+function flow(area, items, opts) {
+  var out = [];
+  if (!area || !(area.w > 0) || !(area.h > 0) || !items || !items.length) return out;
+
+  opts = opts || {};
+
+  var row = opts.方向 !== '竖';                 // 默认横排
+  var pad = (opts.内边距 > 0) ? opts.内边距 : 0;
+  var sum = opts.合并 === '叠加';
+
+  // 内边距：四周都缩进去，比例按各自的轴算
+  var padX = area.w * pad;
+  var padY = area.h * pad;
+  var inner = {
+    x: area.x + padX,
+    y: area.y + padY,
+    w: area.w - padX * 2,
+    h: area.h - padY * 2,
+  };
+
+  var mainLen = row ? inner.w : inner.h;   // 排列方向上的总长度
+  var cursor = row ? inner.x : inner.y;    // 当前排到哪了
+  var prevMargin = 0;                      // 上一个元素的边距
+
+  for (var i = 0; i < items.length; i++) {
+    var size = mainLen * (items[i].尺寸 || 0);
+    var margin = mainLen * (items[i].边距 || 0);
+
+    // 两个相邻边距怎么合并
+    var gap = sum ? (prevMargin + margin) : Math.max(prevMargin, margin);
+    cursor += gap;
+
+    if (row) {
+      out.push({ x: cursor, y: inner.y, w: size, h: inner.h });
+    } else {
+      out.push({ x: inner.x, y: cursor, w: inner.w, h: size });
+    }
+
+    cursor += size;
+    prevMargin = margin;
+  }
+
+  return out;
+}
+
 module.exports = {
   grid: grid,
+  flow: flow,
 };
