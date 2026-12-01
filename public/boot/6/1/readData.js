@@ -12,6 +12,8 @@ var textToGrid = require('../../../support/textToGrid.js');
 var textToRows = require('../../../support/textToRows.js');
 var tableToObjects = require('../../../support/tableToObjects.js');
 var expandRows = require('../../../support/expandRows.js');
+var expandAlias = require('../../../support/expandAlias.js');
+var textToObject = require('../../../support/textToObject.js');
 var splitAtlas = require('../../../support/splitAtlas.js');
 
 /* ==================== 约定 ====================
@@ -33,7 +35,17 @@ var BOARD_FILE = 'config/boards.txt';
 var ASSETS_FILE = 'config/assets.txt';
 var PLAYER_FILE = 'config/player.txt';
 var OBJECT_FILE = 'config/objects.txt';
+var ALIAS_FILE = 'config/alias.txt';
 var ATLAS_FILE = '../../../../config/atlas/gameMap.js';
+
+// 别名表：管道最前面的一层。读不到就是空表，等于没别名
+var ALIAS = {};
+
+try {
+  ALIAS = textToObject.parse(textToObject.load(ALIAS_FILE) && require('../../../support/readText.js').load(ALIAS_FILE));
+} catch (e) {
+  ALIAS = {};
+}
 
 // 数字兜底：转不出来就用默认值
 // v - 任意值
