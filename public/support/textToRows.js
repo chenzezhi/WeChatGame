@@ -1,5 +1,7 @@
 'use strict';
 
+var readFile = require('./readText.js');
+
 /* ==================== 功能 ====================
  * 文本 → 二维数组
  *
@@ -39,7 +41,7 @@
 // path - 文件路径，字符串，例如 'data/weapon/weapons.tsv'
 // 返回 二维数组，第 0 行是表头
 function load(path) {
-  return parse(readText(path));
+  return parse(readFile.load(path));
 }
 
 // 把表格文本切成二维数组（不读文件时用这个）
@@ -96,14 +98,6 @@ function pad(rows, width) {
     var row = rows[i];
     while (row.length < width) row.push('');
   }
-}
-
-// 读文件内容
-// path - 文件路径，字符串
-// 返回 文件全文，字符串
-function readText(path) {
-  var fs = wx.getFileSystemManager();
-  return fs.readFileSync(path, 'utf8');
 }
 
 module.exports = {

@@ -1,5 +1,7 @@
 'use strict';
 
+var readFile = require('./readText.js');
+
 /* ==================== 功能 ====================
  * 键值对文本 → 对象
  *
@@ -38,7 +40,7 @@
 // path - 文件路径，字符串，例如 'data/alias.tsv'
 // 返回 对象，例如 { t1: 'mapTree1' }
 function load(path) {
-  return parse(readText(path));
+  return parse(readFile.load(path));
 }
 
 // 把键值对文本转成对象（不读文件时用这个）
@@ -72,14 +74,6 @@ function parse(text) {
   }
 
   return out;
-}
-
-// 读文件内容
-// path - 文件路径，字符串
-// 返回 文件全文，字符串
-function readText(path) {
-  var fs = wx.getFileSystemManager();
-  return fs.readFileSync(path, 'utf8');
 }
 
 module.exports = {
