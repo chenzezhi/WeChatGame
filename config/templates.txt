@@ -1,0 +1,30 @@
+# 类型 字段 默认值
+# 每种类型的字段和默认值都在这。表里没写的字段就用这里的默认。
+board 名字 九宫格
+board x 0
+board y 0.25
+board w 0.8
+board gap 0.12
+board 布局 ggg/g.g/ggg
+player 名字 小女孩
+player 图 girl
+player 速度 2
+player 路径 1-2
+image 图 -
+image 帧 -
+audio 图 -
+audio 帧 -
+界面 父 -
+界面 x -
+界面 y -
+界面 w -
+界面 h -
+界面 图 -
+界面 帧 -
+界面 文字 -
+界面 点击 -
+界面 拖动 -
+界面 排列 -
+界面 内边距 0
+界面 外边距 0
+界面 边距模式 0

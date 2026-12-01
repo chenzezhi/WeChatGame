@@ -21,8 +21,18 @@ const FIXED = [
   'public/support/runtime.js',
   'public/support/renderQueue.js',
   'public/support/renderer.js',
-  //'config/assets.js',
-  //'config/boards.js',
+  'public/support/dispatch.js',
+  'public/support/boxes.js',
+  'public/support/layout.js',
+  'public/support/hooks.js',
+
+  // 数据层：后缀统一 .txt，不许一张 .tsv 一张 .txt
+  'config/alias.txt',
+  'config/assets.txt',
+  'config/boards.txt',
+  'config/player.txt',
+  'config/objects/list.txt',
+  'config/atlas/gameMap.js',
 ];
 
 module.exports = function (ctx) {

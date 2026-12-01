@@ -1,3 +1,6 @@
 # 表名
+board
+player
+asset
 shop
 slots
