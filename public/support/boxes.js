@@ -1,0 +1,80 @@
+'use strict';
+
+/* ==================== 功能 ====================
+ * 盒子 —— 父盒子和子盒子的位置换算。
+ *
+ * 子盒子的坐标是"相对父盒子"的：父盒子挪，子盒子自动跟着走。
+ * 只算矩形，不画、不认识盒子装的是什么。
+ * ==============================================*/
+
+/* ==================== 用法 ====================
+ * var boxes = require('./boxes.js');
+ *
+ * boxes.build(对象数组, screenW, screenH);
+ *     → 每个对象多出一个 rect（绝对矩形，像素）
+ * ==============================================*/
+
+/* ==================== 约定 ====================
+ * 父写空或 "-"：挂在屏幕上，坐标按整块屏幕算
+ * x / y 是子盒子的**中心点**，相对父盒子
+ * w / h 是相对父盒子的比例
+ * 父找不到：跳过这个对象并打日志，不猜位置
+ * 只做两层也支持任意层：父算完子才算（两趟）
+ * ==============================================*/
+
+// 算一个盒子的绝对矩形
+// obj        - 对象，含 x / y / w / h（0~1）
+// parentRect - 父盒子的绝对矩形，像素
+// 返回 { x, y, w, h }，像素
+function place(obj, parentRect) {
+  var w = parentRect.w * obj.w;
+  var h = parentRect.h * obj.h;
+
+  return {
+    x: parentRect.x + parentRect.w * obj.x - w / 2,
+    y: parentRect.y + parentRect.h * obj.y - h / 2,
+    w: w,
+    h: h,
+  };
+}
+
+// 给每个对象算出绝对矩形
+// list - 对象数组，对象要有 名称 / 父 / x / y / w / h
+// screenW - 屏幕逻辑宽，像素
+// screenH - 屏幕逻辑高，像素
+// 返回 同一个数组，对象上多了 rect
+function build(list, screenW, screenH) {
+  if (!list || !list.length) return list;
+
+  var root = { x: 0, y: 0, w: screenW, h: screenH };
+  var byName = {};
+  var i;
+
+  for (i = 0; i < list.length; i++) byName[list[i].名称] = list[i];
+
+  // 第一趟：挂在屏幕上的
+  for (i = 0; i < list.length; i++) {
+    var o = list[i];
+    if (!o.父 || o.父 === '-') o.rect = place(o, root);
+  }
+
+  // 第二趟：挂在盒子里的。父已经算好，子才能算
+  for (i = 0; i < list.length; i++) {
+    var c = list[i];
+    if (!c.父 || c.父 === '-' || c.rect) continue;
+
+    var p = byName[c.父];
+    if (!p || !p.rect) {
+      console.error('[boxes] ' + c.名称 + ' 的父「' + c.父 + '」找不到或没算出来，跳过');
+      continue;
+    }
+
+    c.rect = place(c, p.rect);
+  }
+
+  return list;
+}
+
+module.exports = {
+  build: build,
+};
