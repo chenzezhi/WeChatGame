@@ -18,6 +18,7 @@ var drawFrameMod = require('../../../support/drawFrame.js');
 var screen = require('../../2/setCoordinateBase.js');
 var play = require('../6/play.js');
 var ART = require('../../../../config/art.js');
+var world = require('../../../support/world.js');
 var COMBAT = require('../../../../config/combat.js');
 
 var scene = runtime.get('scene') || {};
@@ -667,6 +668,8 @@ function drawMonsters(c) {
 
   if (!atlas || !atlas.img) return;
 
+  var opened = world.begin(c);   // 怪物在战场里，跟棋盘一起缩放
+
   for (i = 0; i < monsters.length; i++) {
     var m = monsters[i];
     var name = anim.at(m.帧序列, m.帧速, time + m.相位);
@@ -691,6 +694,8 @@ function drawMonsters(c) {
 
     if (m.闪白 > 0) c.restore();
   }
+
+  world.end(c, opened);
 }
 
 function drawBullets(c) {
@@ -698,6 +703,8 @@ function drawBullets(c) {
   var i;
 
   if (!atlas || !atlas.img) return;
+
+  var opened = world.begin(c);   // 子弹跟战场一起缩放
 
   for (i = 0; i < bullets.length; i++) {
     var b = bullets[i];
@@ -724,6 +731,8 @@ function drawBullets(c) {
 
     c.restore();
   }
+
+  world.end(c, opened);
 }
 
 // Boss 来袭：art.js / monster 配置里的横幅
@@ -767,16 +776,16 @@ function drawVignette(c) {
   if (!a || !a.img) return;
 
   var cfg = ART.vignette || {};
-  var k = z.倍数;
 
+  // 现在只有战场缩放、界面不缩，所以整屏铺一张就行（不用反缩放）
   c.save();
   c.globalAlpha = (cfg.alpha > 0) ? cfg.alpha : 0.75;
   c.globalCompositeOperation = 'multiply';
   drawFrameMod.drawFrame(c, a, 'default', {
-    x: z.x + (0 - z.x) / k,
-    y: z.y + (0 - z.y) / k,
-    w: screen.screenW / k,
-    h: screen.screenH / k,
+    x: 0,
+    y: 0,
+    w: screen.screenW,
+    h: screen.screenH,
   });
   c.restore();
 }
@@ -802,7 +811,6 @@ hooks.on('重新开始', function () {
 
 tick.on(step);
 
-queue.add({ 层: queue.LAYER.bg - 1, draw: drawPad });
 queue.add({ 层: queue.LAYER.fx, draw: drawMonsters });
 queue.add({ 层: queue.LAYER.ui + 1, draw: drawBullets });
 queue.add({ 层: queue.LAYER.log - 2, draw: drawVignette });

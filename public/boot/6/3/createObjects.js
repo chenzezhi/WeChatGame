@@ -18,6 +18,7 @@ var drawCard = require('../../../support/drawCard.js').drawCard;
 var hooks = require('../../../support/hooks.js');
 var tick = require('../../../support/tick.js');
 var anim = require('../../../support/anim.js');
+var world = require('../../../support/world.js');
 var boxes = require('../../../support/boxes.js');
 var dispatch = require('../../../support/dispatch.js');
 require('./kinds/index.js');   // 登记各类型，副作用
@@ -480,8 +481,10 @@ function create() {
   // 报名：棋盘层
   queue.add({
     层: queue.LAYER.board,
-    draw: function (ctx) {
-      drawBlocks(ctx, blocks, cells);
+    draw: function (c) {
+      var opened = world.begin(c);   // 棋盘跟战场一起缩放
+      drawBlocks(c, blocks, cells);
+      world.end(c, opened);
     },
   });
 
@@ -489,7 +492,11 @@ function create() {
   if (assets.girl) {
     queue.add({
       层: queue.LAYER.player,
-      draw: drawPlayer,
+      draw: function (c) {
+        var opened = world.begin(c);
+        drawPlayer(c);
+        world.end(c, opened);
+      },
     });
   }
 
@@ -515,6 +522,7 @@ function create() {
   var ctx = {
     screen: screen,
     可见: visible,
+    world: world,
     assets: assets,
     frames: data.frames || {},
     queue: queue,

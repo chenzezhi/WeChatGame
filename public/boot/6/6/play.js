@@ -22,6 +22,7 @@ var drawFrameMod = require('../../../support/drawFrame.js');
 var drawCardMod = require('../../../support/drawCard.js');
 var screen = require('../../2/setCoordinateBase.js');
 var ART = require('../../../../config/art.js');
+var world = require('../../../support/world.js');
 var COMBAT = require('../../../../config/combat.js');
 
 var scene = runtime.get('scene') || {};
@@ -276,6 +277,8 @@ function paintGridOnce() {
   queue.add({
     层: queue.LAYER.decor,
     draw: function (c) {
+      var opened = world.begin(c);   // 格子上的武器跟棋盘一起缩放
+
       for (var k = 1; k < gridWeapons.length; k++) {
         var g = gridWeapons[k];
         var b = blocks[k - 1];
@@ -291,6 +294,8 @@ function paintGridOnce() {
           h: screen.px(b.rect.h, 'y'),
         });
       }
+
+      world.end(c, opened);
     },
   });
 }

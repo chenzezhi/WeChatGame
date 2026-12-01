@@ -28,6 +28,10 @@ module.exports = function (obj, ctx) {
     draw: function (c) {
       if (ctx.可见 && !ctx.可见(obj)) return;
 
+      // 战场里的东西跟着棋盘一起缩放；界面不缩
+      var inWorld = obj['组'] === '战场';
+      var opened = inWorld && ctx.world ? ctx.world.begin(c) : false;
+
       var frame = String(obj['帧'] === undefined || obj['帧'] === null ? '' : obj['帧']).trim();
 
       // 写了 帧序列 就按时间轮播（篝火这种序列帧）
@@ -48,6 +52,7 @@ module.exports = function (obj, ctx) {
           has ? frame : 'default',
           obj.rect
         );
+        if (inWorld && ctx.world) ctx.world.end(c, opened);
         return;
       }
 
@@ -62,6 +67,8 @@ module.exports = function (obj, ctx) {
         { x: -obj.rect.w / 2, y: -obj.rect.h / 2, w: obj.rect.w, h: obj.rect.h }
       );
       c.restore();
+
+      if (inWorld && ctx.world) ctx.world.end(c, opened);
     },
   });
 };
