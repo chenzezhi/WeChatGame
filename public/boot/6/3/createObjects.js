@@ -141,6 +141,27 @@ function toPixel(rect) {
   };
 }
 
+// 逻辑像素矩形 → 比例
+// rect - { x, y, w, h }，像素
+// 返回 { x, y, w, h }，0~1 比例
+// 命中判定只认比例：触摸进来就是比例，两边得是同一把尺子
+function toRatio(rect) {
+  return {
+    x: rect.x / screen.screenW,
+    y: rect.y / screen.screenH,
+    w: rect.w / screen.screenW,
+    h: rect.h / screen.screenH,
+  };
+}
+
+// 取一个数据字段，空字符串和 "-" 都算没写
+// v - 表里读出来的原始值
+// 返回 去完空白的字符串，没写就是 ''
+function textOf(v) {
+  var s = String(v === undefined || v === null ? '' : v).trim();
+  return s === '-' ? '' : s;
+}
+
 // 取格子要用的素材：图（来自 assets）+ 帧表（来自 data）
 // 两样都有才算数，缺一样就返回 null，由调用方退回颜色
 function cellAsset() {
@@ -316,6 +337,49 @@ function parsePath(text) {
   return out;
 }
 
+// 收集能点的东西：命中判定按这个顺序登记，后登记的盖在上面
+// 所以先格子（棋盘层）再界面对象（界面层），和队列里的先后一致
+// blocks - 格子列表，rect 已经是比例
+// board  - 棋盘那一行，它的 点击 列就是格子的事件名
+// objs   - 界面对象数组，rect 是像素
+// 返回 [{ rect(比例), 名字, 点击, 拖动 }, …]
+function listClickable(blocks, board, objs) {
+  var out = [];
+  var i;
+
+  // 格子：整个棋盘共用一个事件名，点哪格就把格子编号放进名字里
+  var cell = textOf(board && board['点击']);
+  if (cell) {
+    for (i = 0; i < blocks.length; i++) {
+      out.push({
+        rect: blocks[i].rect,
+        名字: '格子' + (i + 1),
+        点击: cell,
+        拖动: '',
+      });
+    }
+  }
+
+  // 界面对象：事件名写在自己的 点击 / 拖动 里，两个都没写就点不到
+  for (i = 0; i < objs.length; i++) {
+    var o = objs[i];
+    if (!o.rect) continue;
+
+    var tap = textOf(o['点击']);
+    var drag = textOf(o['拖动']);
+    if (!tap && !drag) continue;
+
+    out.push({
+      rect: toRatio(o.rect),
+      名字: o['名字'],
+      点击: tap,
+      拖动: drag,
+    });
+  }
+
+  return out;
+}
+
 // 造场景
 function create() {
   var blocks = buildBlocks();
@@ -413,6 +477,9 @@ function create() {
   return {
     blocks: blocks,
 
+    // 能点的东西：第 6 步 5 拿去登记命中区
+    clickable: listClickable(blocks, pick(rows, 'board'), objs),
+
     // 推进逻辑：目前只有人物会动
     update: function (dt) {
       updatePlayer(dt);
@@ -421,10 +488,12 @@ function create() {
 }
 
 // 造好就登记，第 7 步从 'scene' 取
-runtime.set('scene', create());
+var SCENE = create();
+runtime.set('scene', SCENE);
 
 // 打点：队列里排了几项，顺序是什么（从下到上）
 var ITEMS = queue.list();
 var LAYERS = [];
 for (var i = 0; i < ITEMS.length; i++) LAYERS.push(ITEMS[i].层);
 console.log('[scene] 队列 ' + ITEMS.length + ' 项，层号 ' + LAYERS.join(','));
+console.log('[scene] 可点 ' + SCENE.clickable.length + ' 处');
