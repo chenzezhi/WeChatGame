@@ -14,6 +14,7 @@ var textToGrid = require('../../../support/textToGrid.js');
 var screen = require('../../2/setCoordinateBase.js');
 var screenLog = require('../../1/enableScreenLog.js');
 var drawFrame = require('../../../support/drawFrame.js').drawFrame;
+var drawCard = require('../../../support/drawCard.js').drawCard;
 var hooks = require('../../../support/hooks.js');
 var boxes = require('../../../support/boxes.js');
 var dispatch = require('../../../support/dispatch.js');
@@ -491,6 +492,7 @@ function create() {
     frames: data.frames || {},
     queue: queue,
     drawFrame: drawFrame,
+    drawCard: drawCard,
   };
 
   // 只写宽度或只写高度时，用素材本身的宽高比补齐另一边
