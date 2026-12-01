@@ -27,7 +27,7 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const RUN_FRAMES = 60;      // 跑多少帧
-const WAIT_MS = 80;         // 等异步加载的时间
+const WAIT_MS = 1500;       // 等异步加载的时间（20 张图在 proot 上可能超过 80ms）
 
 // 先把原生的 print 抓住，后面接管 console 也不能影响它
 const print = console.log.bind(console);
@@ -230,5 +230,7 @@ setTimeout(function () {
   }
 
   print('[模拟] ✅ 跑通');
+  const scene = require(path.join(ROOT, 'public/support/runtime.js')).get('scene');
+  if (!scene) print('[模拟] 注意：场景对象没登记');
   process.exit(0);
 }, WAIT_MS);
