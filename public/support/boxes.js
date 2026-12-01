@@ -27,12 +27,23 @@
 // parentRect - 父盒子的绝对矩形，像素
 // 返回 { x, y, w, h }，像素
 function place(obj, parentRect) {
-  var w = parentRect.w * obj.w;
-  var h = parentRect.h * obj.h;
+  // 表里读出来的值是字符串，这里统一转数字，乘法不靠隐式转换
+  var rx = Number(obj.x);
+  var ry = Number(obj.y);
+  var rw = Number(obj.w);
+  var rh = Number(obj.h);
+
+  if (isNaN(rx) || isNaN(ry) || isNaN(rw) || isNaN(rh)) {
+    console.error('[boxes] ' + obj.名称 + ' 的 x/y/w/h 有不是数字的，跳过');
+    return null;
+  }
+
+  var w = parentRect.w * rw;
+  var h = parentRect.h * rh;
 
   return {
-    x: parentRect.x + parentRect.w * obj.x - w / 2,
-    y: parentRect.y + parentRect.h * obj.y - h / 2,
+    x: parentRect.x + parentRect.w * rx - w / 2,
+    y: parentRect.y + parentRect.h * ry - h / 2,
     w: w,
     h: h,
   };
