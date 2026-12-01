@@ -60,17 +60,23 @@ touch.bind({ w: screen.screenW, h: screen.screenH }, function (t) {
     return;
   }
 
-  // 取消：手指跑出屏幕之类，什么都不算
+  // 取消：手指跑出屏幕之类，不算点击，但按住的东西得恢复
   if (t.阶段 === '取消') {
+    var lost = pressed;
     pressed = null;
+    if (lost) hooks.emit('取消', info(lost, t));
     return;
   }
 
-  // 抬起：按下和抬起得是同一个东西，中途拖动过也不算点击
+  // 抬起：先报通用手势（按压态靠它恢复），再判断算不算点击
   var up = pressed;
   pressed = null;
 
-  if (!up || t.拖动过) return;
+  if (!up) return;
+
+  hooks.emit('抬起', info(up, t));
+
+  if (t.拖动过) return;
   if (hitTest.at(t.x, t.y) !== up) return;
 
   fire(up.点击, up, t);
