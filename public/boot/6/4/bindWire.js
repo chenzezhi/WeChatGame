@@ -36,7 +36,6 @@ hooks.on('到达格子', function (n) {
 
   // 先停再播：连着走格子时也能每次都听到，不会因为"正在播"被忽略
   try {
-    step.seek(0);
     step.play();
   } catch (e) {
     console.error('[wire] 走路音效播放失败：' + ((e && e.message) || e));
