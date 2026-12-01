@@ -81,7 +81,7 @@ module.exports = function (ctx) {
       out.push({
         file: rel,
         msg: '第 ' + r + ' 行有 ' + n + ' 个值，表头是 ' + header.length +
-          ' 列（分隔符必须是制表符，不是空格）',
+          ' 列（分隔符是空白：多半是某个值里带了空格）',
       });
     }
 
