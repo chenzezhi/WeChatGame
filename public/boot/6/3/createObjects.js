@@ -346,6 +346,13 @@ function create() {
     dispatch.run(objs[oi].类型, objs[oi], ctx);
   }
 
+  // 第二趟：文字层。谁写了文字谁上，不写字的不画
+  // 放在第一趟之后，保证文字永远盖在盒子上面
+  for (var ti = 0; ti < objs.length; ti++) {
+    if (!objs[ti].rect) continue;
+    dispatch.run('text', objs[ti], ctx);
+  }
+
   // 报名：日志层，永远最上
   queue.add({
     层: queue.LAYER.log,

@@ -11,3 +11,5 @@ var dispatch = require('../../../../support/dispatch.js');
 
 dispatch.register('shop', require('./shop.js'));
 dispatch.register('slot', require('./slot.js'));
+dispatch.register('box', require('./box.js'));
+dispatch.register('text', require('./text.js'));
