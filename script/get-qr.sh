@@ -145,8 +145,7 @@ while : ; do
   if [ "$NOW" -ge "$DEADLINE" ]; then
     break
   fi
-  echo "      ... 还没跑完，10 秒后重试（剩余 $((DEADLINE - NOW))s）"
-  sleep 10
+  sleep 3
 done
 
 # 循环结束时仍没有 run id，说明超时或这次构建没成功
