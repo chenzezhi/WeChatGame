@@ -51,6 +51,17 @@ function load(list, cb) {
     else cb(null, assets);
   }
 
+  // 兜底：3 秒还没齐就先往下走（某个素材永不回调时，不至于黑屏卡死）
+  if (typeof setTimeout === 'function') {
+    setTimeout(function () {
+      if (left <= 0) return;
+
+      console.error('[assets] 有 ' + left + ' 个素材没回调，先继续');
+      left = 0;
+      cb(failed ? new Error(failed + ' 个素材加载失败') : null, assets);
+    }, 3000);
+  }
+
   list.forEach(function (item) {
     // 类型分派：图片走图片线，音频走音频线，别的暂时不认
     if (item.type === 'image') {
@@ -73,6 +84,10 @@ function load(list, cb) {
       } else {
         assets[item.name] = asset;
       }
+
+      // 打点：每个素材完成都报一行，卡住时最后一行就是卡住的点
+      console.log('[assets] 完成 ' + item.name);
+
       done();
     }
   });
