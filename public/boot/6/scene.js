@@ -49,6 +49,9 @@ watch.onReady('files', function () {
         // 子步骤 8 装上菜单：暂停、音量、重新开始
         require('./8/menu.js');
 
+        // 子步骤 9 地图装饰：沿边缘随机撒树
+        require('./9/scenery.js');
+
         // 通知外面：场景好了，可以启动循环
         watch.mark('scene');
       } catch (e) {
