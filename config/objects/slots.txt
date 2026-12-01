@@ -1,0 +1,2 @@
+# 名称 类型 父 x y w h 图 帧 点击 排列 内边距 边距模式 文字 外边距
+slot1,slot2,slot3 slot shop - - 0.28 - map gridBg1 卡牌 - - - - 0.03
