@@ -87,13 +87,13 @@ function grid(area, rows, cols, gap) {
 
 // 把区域按一个方向排成一串，带内边距和元素之间的边距
 // area  - 区域 { x, y, w, h }，比例坐标
-// items - [{ 尺寸, 边距 }]，尺寸/边距都是比例
+// items - [{ 尺寸, 外边距 }]，尺寸/外边距都是比例
 //          尺寸：沿排列方向的长度占区域的比例
-//          边距：占区域**主方向**长度的比例，缺省 0
-// opts  - { 方向: '横' | '竖', 内边距: 比例, 合并: '最大' | '叠加' }
+//          外边距：占区域**主方向**长度的比例，缺省 0
+// opts  - { 方向: '横' | '竖', 内边距: 比例, 重叠: '最大' | '叠加' }
 // 返回 { x, y, w, h } 的数组，顺序和 items 一致
 //
-// 合并（两个相邻边距怎么算）：
+// 重叠（两个相邻外边距怎么算）：
 //   '最大'  取两者大的那个（跟网页 margin 重叠一样，默认）
 //   '叠加'  两个相加
 function flow(area, items, opts) {
@@ -104,7 +104,7 @@ function flow(area, items, opts) {
 
   var row = opts.方向 !== '竖';                 // 默认横排
   var pad = (opts.内边距 > 0) ? opts.内边距 : 0;
-  var sum = opts.合并 === '叠加';
+  var sum = opts.重叠 === '叠加';
 
   // 内边距：四周都缩进去，比例按各自的轴算
   var padX = area.w * pad;
@@ -122,9 +122,9 @@ function flow(area, items, opts) {
 
   for (var i = 0; i < items.length; i++) {
     var size = mainLen * (items[i].尺寸 || 0);
-    var margin = mainLen * (items[i].边距 || 0);
+    var margin = mainLen * (items[i].外边距 || 0);
 
-    // 两个相邻边距怎么合并
+    // 两个相邻外边距怎么重叠
     var gap = sum ? (prevMargin + margin) : Math.max(prevMargin, margin);
     cursor += gap;
 
