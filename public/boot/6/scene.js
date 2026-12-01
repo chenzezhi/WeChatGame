@@ -14,6 +14,8 @@ var watch = require('../readyWatch.js');
  *     1 等第 5 步 mark('files')   分包下载完
  *     2 等 6-2 mark('assets')     素材加载完
  * 最后 mark('scene')，主文件靠它启动循环
+ * 子步骤顺序：读数据 → 造素材 → 建对象 → 接线 → 触摸
+ *     接线先于触摸：先把“听到之后做什么”挂好，再让手指能产生事件
  * 每一段都包 try/catch：回调是异步执行的，主文件的 try 接不住这里
  * ==============================================*/
 
@@ -34,6 +36,9 @@ watch.onReady('files', function () {
 
         // 子步骤 4 接上事件：事件 → 表现 / 声音
         require('./4/bindWire.js');
+
+        // 子步骤 5 接上触摸：手指 → 命中的是谁 → 事件
+        require('./5/bindTouch.js');
 
         // 通知外面：场景好了，可以启动循环
         watch.mark('scene');
