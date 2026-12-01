@@ -1,0 +1,3 @@
+# 表名
+shop
+slots
