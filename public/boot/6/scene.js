@@ -40,6 +40,9 @@ watch.onReady('files', function () {
         // 子步骤 5 接上触摸：手指 → 命中的是谁 → 事件
         require('./5/bindTouch.js');
 
+        // 子步骤 6 装上商店玩法：银币、刷新、卡牌
+        require('./6/play.js');
+
         // 通知外面：场景好了，可以启动循环
         watch.mark('scene');
       } catch (e) {
