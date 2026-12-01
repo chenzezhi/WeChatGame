@@ -12,7 +12,7 @@ var watch = require('../../readyWatch.js');
 var loadAssets = require('../../../support/loadAssets.js');
 
 /* ==================== 约定 ====================
- * 输入：runtime 的 'data'（含素材清单 list）
+ * 输入：runtime 的 'data'（rows 里类型是 image / audio 的行）
  * 产出：runtime 的 'assets'（名字 → 素材）
  * 不管画、不管布局：这里只把文件变成对象
  * 无论成功失败都要 mark('assets')，否则第 3 小步永远等不到

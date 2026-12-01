@@ -20,7 +20,7 @@ var watch = require('../readyWatch.js');
 // 等分包下载完：文件可读之后再读清单、加载素材
 watch.onReady('files', function () {
   try {
-    // 子步骤 1 读数据：地图文本、素材清单 → 内存结构
+    // 子步骤 1 读数据：所有表 → rows，图集 → frames
     require('./1/readData.js');
 
     // 子步骤 2 创建素材对象：按清单加载，全部就绪才 mark('assets')
