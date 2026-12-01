@@ -85,7 +85,7 @@ function parse(text) {
 function cut(line) {
   var body = String(line).trim();
   if (!body) return [];
-  return body.split(/\t+/);
+  return body.split(/\s+/);
 }
 
 // 给所有行补空，让宽度都等于表头宽度
