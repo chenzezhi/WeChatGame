@@ -117,5 +117,46 @@ module.exports = function (ctx) {
     }
   }
 
+  // ── 对象表（.js）：直接是对象数组，没有"列"的概念，只查键名和类型
+  let objTables = null;
+  try {
+    objTables = require(path.join(ctx.root, 'config/objects/index.js'));
+  } catch (e) {
+    objTables = null;
+  }
+
+  if (objTables) {
+    const rel = 'config/objects/index.js';
+
+    for (const name of Object.keys(objTables)) {
+      const list = objTables[name] || [];
+
+      list.forEach((o, i) => {
+        if (!o || typeof o !== 'object') {
+          out.push({ file: rel, msg: name + ' 第 ' + (i + 1) + ' 项不是对象' });
+          return;
+        }
+
+        for (const k of Object.keys(o)) {
+          if (BUILTIN.indexOf(k) >= 0) continue;
+          if (fields[k]) continue;
+
+          out.push({
+            file: rel,
+            msg: name + ' 第 ' + (i + 1) + ' 项的键「' + k + '」没在 ' + TEMPLATE + ' 里登记',
+          });
+        }
+
+        const t = String(o['类型'] || '').trim();
+        if (t && !types[t]) {
+          out.push({
+            file: rel,
+            msg: name + ' 第 ' + (i + 1) + ' 项的 类型「' + t + '」没在 ' + TEMPLATE + ' 里登记',
+          });
+        }
+      });
+    }
+  }
+
   return out;
 };

@@ -18,6 +18,7 @@ var expandAlias = require('../../../support/expandAlias.js');
 var splitAtlas = require('../../../support/splitAtlas.js');
 
 /* ==================== 约定 ====================
+ * 两种表：文本表（.txt）走管道四步；对象表（.js）只做最后一步
  * 管道固定四步：读表 → 别名替换 → 行展开 → 按模板合并
  * 表里没写的字段用模板默认值；空字符串也算没写
  * 只管把数据读成对象，不认识任何一个字段的含义
@@ -26,6 +27,7 @@ var splitAtlas = require('../../../support/splitAtlas.js');
  * ==============================================*/
 
 var OBJECT_DIR = 'config/objects';
+var OBJECT_INDEX = '../../../../config/objects/index.js';
 var OBJECT_LIST = 'config/objects/list.txt';
 var TEMPLATE_FILE = 'config/templates.txt';
 var ALIAS_FILE = 'config/alias.txt';
@@ -135,6 +137,45 @@ function readAllTables(tpl) {
   return out;
 }
 
+// 读对象表：文件本身就是对象数组，不走解析管道
+// 只做一件事：套上模板默认值（数据里没写的字段）
+// tpl - 模板表
+// 返回 对象数组；没有 index.js 就是空数组（老项目只有文本表）
+function readObjectTables(tpl) {
+  var tables;
+
+  try {
+    tables = require(OBJECT_INDEX);
+  } catch (e) {
+    return [];
+  }
+
+  var out = [];
+  var name;
+  var i;
+
+  for (name in tables) {
+    if (!Object.prototype.hasOwnProperty.call(tables, name)) continue;
+
+    var list = tables[name];
+    if (!list || !list.length) continue;
+
+    for (i = 0; i < list.length; i++) {
+      var o = list[i];
+
+      // 没有类型就选不到模板，等于这行不存在
+      if (!o || !o['类型']) {
+        console.error('[data] 对象表 ' + name + ' 第 ' + (i + 1) + ' 项缺 类型，跳过');
+        continue;
+      }
+
+      out.push(mergeRow(o, tpl));
+    }
+  }
+
+  return out;
+}
+
 // 别名表：管道最前面的一层。读不到就是空表，等于没别名
 var ALIAS = {};
 
@@ -145,7 +186,8 @@ try {
 }
 
 var TEMPLATES = readTemplates();
-var ROWS = readAllTables(TEMPLATES);
+// 文本表走管道，对象表直接套模板；两边的行合成同一个数组
+var ROWS = readAllTables(TEMPLATES).concat(readObjectTables(TEMPLATES));
 
 // 图集：不是表格，走原来的路
 var FRAMES = {};

@@ -102,6 +102,21 @@ module.exports = function (ctx) {
   // 表读不到就不用查了
   if (!objects) return out;
 
+  // 对象表（.js）也一起查：它们本来就是对象数组，直接并进来
+  let objTables = null;
+  try {
+    objTables = require(path.join(ctx.root, 'config/objects/index.js'));
+  } catch (e) {
+    objTables = null;
+  }
+
+  if (objTables) {
+    for (const name of Object.keys(objTables)) {
+      const list = objTables[name] || [];
+      for (const o of list) if (o) objects.push(o);
+    }
+  }
+
   // 素材名：类型是 image / audio 的那些对象的 名字
   const assetNames = {};
   for (const a of objects) {
