@@ -29,6 +29,6 @@ module.exports = {
   // 地图装饰、篝火底座、小 boss 之类
   scene: 'public/assets/合图/游戏地图素材包1.json',
 
-  // 篝火（spine 导出成一张大图，只有 fire 一帧）
-  fire: 'public/assets/篝火精灵图.json',
+  // 篝火序列帧：手工按 4x3 网格切（仓库里的 json 只有一个整图帧，不够用）
+  fire: require('./fire.js'),
 };

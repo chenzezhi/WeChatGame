@@ -1,6 +1,6 @@
 [模拟] 屏幕 412x915 dpr2
 [模拟] 开始跑启动链
-  [data] 对象 59 个（board 1，player 1，image 19，audio 1，shop 1，slot 12，box 6，card 15，monster 3），图集 228 帧
+  [data] 对象 59 个（board 1，player 1，image 19，audio 1，shop 1，slot 12，box 6，card 15，monster 3），图集 239 帧
   [boxes] 屏幕 412x915，短边 412
   [boxes] shop → 0,641 412x412
   [boxes] 刷新价格图标 → 25,847 33x33
@@ -16,9 +16,9 @@
   [boxes] 菜单按钮 → 12,14 33x33
   [boxes] 银币图标 → 12,69 37x37
   [boxes] 余额 → 58,69 124x46
-  [boxes] 篝火 → 152,256 107x76
-  [boxes] 生命值图标 → 247,403 25x25
-  [boxes] 生命值数字 → 276,403 49x32
+  [boxes] 篝火 → 152,256 107x109
+  [boxes] 生命值图标 → 220,403 23x23
+  [boxes] 生命值数字 → 244,403 33x27
   [boxes] 垃圾桶底 → 350,14 49x49
   [boxes] 垃圾桶图标 → 363,32 25x25
   [shop] 画 0,641 412x412
