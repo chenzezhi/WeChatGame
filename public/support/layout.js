@@ -90,52 +90,54 @@ function grid(area, rows, cols, gap) {
 // items - [{ 尺寸, 外边距 }]，尺寸/外边距都是比例
 //          尺寸：沿排列方向的长度占区域的比例
 //          外边距：占区域**主方向**长度的比例，缺省 0
-// opts  - { 方向: '横' | '竖', 内边距: 比例, 重叠: '最大' | '叠加' }
+// opts  - { 方向: '横' | '竖', 内边距: 比例, 边距模式: 0 | 1 }
 // 返回 { x, y, w, h } 的数组，顺序和 items 一致
 //
-// 重叠（两个相邻外边距怎么算）：
-//   '最大'  取两者大的那个（跟网页 margin 重叠一样，默认）
-//   '叠加'  两个相加
+// 边距模式（相邻两个间距怎么算）：
+//   0  取两者大的那个（默认，跟网页 margin 重叠一样）
+//   1  两个相加
+// 这个模式对内边距和外边距一视同仁：边缘处也算"内边距 vs 外边距"
 function flow(area, items, opts) {
   var out = [];
   if (!area || !(area.w > 0) || !(area.h > 0) || !items || !items.length) return out;
 
   opts = opts || {};
 
-  var row = opts.方向 !== '竖';                 // 默认横排
+  var row = opts.方向 !== '竖';                              // 默认横排
   var pad = (opts.内边距 > 0) ? opts.内边距 : 0;
-  var sum = opts.重叠 === '叠加';
+  var sum = String(opts.边距模式) === '1';                    // 0 取最大，1 叠加
 
-  // 内边距：四周都缩进去，比例按各自的轴算
-  var padX = area.w * pad;
-  var padY = area.h * pad;
-  var inner = {
-    x: area.x + padX,
-    y: area.y + padY,
-    w: area.w - padX * 2,
-    h: area.h - padY * 2,
-  };
+  // 主方向：横排是宽，竖排是高
+  var mainStart = row ? area.x : area.y;
+  var mainLen = row ? area.w : area.h;
 
-  var mainLen = row ? inner.w : inner.h;   // 排列方向上的总长度
-  var cursor = row ? inner.x : inner.y;    // 当前排到哪了
-  var prevMargin = 0;                      // 上一个元素的边距
+  // 交叉方向：内边距直接缩进去，两种模式一样
+  var crossLen0 = row ? area.h : area.w;
+  var crossStart = (row ? area.y : area.x) + crossLen0 * pad;
+  var crossLen = crossLen0 * (1 - pad * 2);
 
-  for (var i = 0; i < items.length; i++) {
+  var padMain = mainLen * pad;   // 内边距在主方向上占的长度
+
+  var pos = mainStart;
+  var prev = padMain;            // 起点把内边距当成"前一个间距"
+  var i;
+
+  for (i = 0; i < items.length; i++) {
     var size = mainLen * (items[i].尺寸 || 0);
     var margin = mainLen * (items[i].外边距 || 0);
 
-    // 两个相邻外边距怎么重叠
-    var gap = sum ? (prevMargin + margin) : Math.max(prevMargin, margin);
-    cursor += gap;
+    // 相邻两个间距怎么算：模式对内边距和外边距一视同仁
+    var gap = sum ? (prev + margin) : Math.max(prev, margin);
+    pos += gap;
 
     if (row) {
-      out.push({ x: cursor, y: inner.y, w: size, h: inner.h });
+      out.push({ x: pos, y: crossStart, w: size, h: crossLen });
     } else {
-      out.push({ x: inner.x, y: cursor, w: inner.w, h: size });
+      out.push({ x: crossStart, y: pos, w: crossLen, h: size });
     }
 
-    cursor += size;
-    prevMargin = margin;
+    pos += size;
+    prev = margin;
   }
 
   return out;
