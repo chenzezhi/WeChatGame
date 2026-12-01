@@ -21,17 +21,21 @@ module.exports = function (obj, ctx) {
     return;
   }
 
-  var frame = String(obj['帧'] === undefined || obj['帧'] === null ? '' : obj['帧']).trim();
-
-  // 给了帧：图 + 图集的帧表；没给：直接画整张图（素材自带 default 帧）
-  var target = (frame && frame !== '-')
-    ? { img: asset.img, frames: ctx.frames || {} }
-    : asset;
-
   ctx.queue.add({
     层: ctx.queue.LAYER.ui,
+
+    // 帧在**画的时候**才读：按压换帧那种事由接线去改 obj.帧，这里不判断
     draw: function (c) {
-      ctx.drawFrame(c, target, frame && frame !== '-' ? frame : 'default', obj.rect);
+      var frame = String(obj['帧'] === undefined || obj['帧'] === null ? '' : obj['帧']).trim();
+      var has = frame && frame !== '-';
+
+      // 给了帧：图 + 图集的帧表；没给：直接画整张图（素材自带 default 帧）
+      ctx.drawFrame(
+        c,
+        has ? { img: asset.img, frames: ctx.frames || {} } : asset,
+        has ? frame : 'default',
+        obj.rect
+      );
     },
   });
 };
