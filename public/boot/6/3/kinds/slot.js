@@ -1,14 +1,14 @@
 'use strict';
 
 /* ==================== 功能 ====================
- * 类型 slot —— 卡槽：从图集里取一帧，铺满自己算出来的矩形。
+ * 类型 slot —— 铺一张图：整张图，或者图集里的某一帧。
  *
- * 和 shop 的区别只有一个：素材来自"图 + 帧"，不是整张图。
+ * 卡槽、按钮、图标都能用它：形状由盒子算，画什么由数据决定。
  * ==============================================*/
 
 /* ==================== 约定 ====================
- * obj.图  图集素材名（assets 里的名字）
- * obj.帧  帧名；留空就用 default
+ * obj.图  素材名（assets 里的名字），整张图或图集都行
+ * obj.帧  给了就从图集里切这一帧；没给 / 写 "-" 就画整张图
  * obj.rect 已经算好的绝对矩形，像素
  * 画在界面层
  * ==============================================*/
@@ -21,14 +21,17 @@ module.exports = function (obj, ctx) {
     return;
   }
 
-  // 图集素材：同一个 img，帧表来自 data.frames
-  var framed = { img: asset.img, frames: ctx.frames || {} };
-  var frame = obj.帧 || 'default';
+  var frame = String(obj['帧'] === undefined || obj['帧'] === null ? '' : obj['帧']).trim();
+
+  // 给了帧：图 + 图集的帧表；没给：直接画整张图（素材自带 default 帧）
+  var target = (frame && frame !== '-')
+    ? { img: asset.img, frames: ctx.frames || {} }
+    : asset;
 
   ctx.queue.add({
     层: ctx.queue.LAYER.ui,
     draw: function (c) {
-      ctx.drawFrame(c, framed, frame, obj.rect);
+      ctx.drawFrame(c, target, frame && frame !== '-' ? frame : 'default', obj.rect);
     },
   });
 };

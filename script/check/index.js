@@ -34,6 +34,10 @@ const CHECKS = [
   // 数据表之间引用的名字不存在
   // 比如对象表写 图=shopBg，素材表里没这行 —— 运行时才报“缺素材”
   { name: '数据引用',       run: require('./checkDataRefs.js') },
+
+  // 表里的字段名 / 类型没在 config/templates.txt 登记
+  // 拼错一个字母就静默失效：字段被忽略、对象直接消失
+  { name: '模板登记',       run: require('./checkTemplates.js') },
 ];
 
 // 跑全部检查

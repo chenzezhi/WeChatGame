@@ -55,14 +55,16 @@ function flowDir(obj) {
 // aspectOf   - function (obj) → { w, h } 原图尺寸；可省略
 // 返回 { x, y, w, h }，像素；算不出来返回 null
 function place(obj, parentRect, aspectOf) {
-  var rx = ratio(obj.x);
-  var ry = ratio(obj.y);
-  var rw = ratio(obj.w);
-  var rh = ratio(obj.h);
+  // 读数据字段（中文），后面的计算全用英文变量
+  var rx = ratio(obj['横坐标']);
+  var ry = ratio(obj['纵坐标']);
+  var rw = ratio(obj['宽']);
+  var rh = ratio(obj['高']);
+  var who = obj['名字'] || '?';
 
   // 位置必须有，缺了就不知道该放哪
   if (isNaN(rx) || isNaN(ry)) {
-    console.error('[boxes] ' + obj.名称 + ' 的 x/y 缺了或不是数字，跳过');
+    console.error('[boxes] ' + who + ' 的 横坐标/纵坐标 缺了或不是数字，跳过');
     return null;
   }
 
@@ -70,7 +72,7 @@ function place(obj, parentRect, aspectOf) {
   var hasH = !isNaN(rh);
 
   if (!hasW && !hasH) {
-    console.error('[boxes] ' + obj.名称 + ' 的 w/h 都缺了，没法猜尺寸，跳过');
+    console.error('[boxes] ' + who + ' 的 宽/高 都缺了，没法猜尺寸，跳过');
     return null;
   }
 
@@ -79,7 +81,7 @@ function place(obj, parentRect, aspectOf) {
     var a = (typeof aspectOf === 'function') ? aspectOf(obj) : null;
 
     if (!a || !(a.w > 0) || !(a.h > 0)) {
-      console.error('[boxes] ' + obj.名称 + ' 只写了一个尺寸，但拿不到原图比例，跳过');
+      console.error('[boxes] ' + who + ' 只写了一个尺寸，但拿不到原图比例，跳过');
       return null;
     }
 
@@ -113,12 +115,12 @@ function placeByFlow(children, rect, opts) {
 
   for (i = 0; i < children.length; i++) {
     var c = children[i];
-    var size = ratio(c.w);
-    var other = ratio(c.h);
+    var size = ratio(c['宽']);
+    var other = ratio(c['高']);
 
     // 排列方向上必须给尺寸；没给就跳过这一个
     if (isNaN(size)) {
-      console.error('[boxes] ' + c.名称 + ' 在排列里但没写 w，跳过');
+      console.error('[boxes] ' + (c['名字'] || '?') + ' 在排列里但没写 宽，跳过');
       continue;
     }
 
@@ -159,7 +161,7 @@ function build(list, screenW, screenH, aspectOf) {
 
   for (i = 0; i < list.length; i++) {
     var o = list[i];
-    byName[o.名称] = o;
+    byName[o['名字']] = o;
 
     var p = o.父 || '-';
     if (!children[p]) children[p] = [];
@@ -180,7 +182,7 @@ function build(list, screenW, screenH, aspectOf) {
 
     var parent = byName[c.父];
     if (!parent || !parent.rect) {
-      console.error('[boxes] ' + c.名称 + ' 的父「' + c.父 + '」找不到或没算出来，跳过');
+      console.error('[boxes] ' + (c['名字'] || '?') + ' 的父「' + c.父 + '」找不到或没算出来，跳过');
       continue;
     }
 
@@ -198,7 +200,7 @@ function build(list, screenW, screenH, aspectOf) {
     var dir = flowDir(box);
     if (!dir) continue;
 
-    var kids = (children[box.名称] || []).slice();
+    var kids = (children[box['名字']] || []).slice();
     if (!kids.length) continue;
 
     placeByFlow(kids, box.rect, {
@@ -212,7 +214,7 @@ function build(list, screenW, screenH, aspectOf) {
   for (i = 0; i < list.length; i++) {
     var r = list[i].rect;
     if (!r) continue;
-    console.log('[boxes] ' + list[i].名称 + ' → ' +
+    console.log('[boxes] ' + list[i]['名字'] + ' → ' +
       Math.round(r.x) + ',' + Math.round(r.y) + ' ' +
       Math.round(r.w) + 'x' + Math.round(r.h));
   }

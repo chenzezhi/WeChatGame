@@ -65,9 +65,9 @@ var allBlocks = [];
 function boardArea(grid, area) {
   area = area || {};
 
-  var w = Number(area['w']) > 0 ? Number(area['w']) : 0.8;  // 宽度，比例
-  var left = isFinite(Number(area['x'])) ? Number(area['x']) : 0;   // 左边缘
-  var top = isFinite(Number(area['y'])) ? Number(area['y']) : 0;    // 上边缘
+  var w = Number(area['宽']) > 0 ? Number(area['宽']) : 0.8;        // 宽度，比例
+  var left = isFinite(Number(area['横坐标'])) ? Number(area['横坐标']) : 0;  // 左边缘
+  var top = isFinite(Number(area['纵坐标'])) ? Number(area['纵坐标']) : 0;   // 上边缘
 
   if (!grid || !grid.w || !grid.h) {
     return { x: left, y: top, w: w, h: w };
@@ -111,7 +111,7 @@ function buildBlocks() {
   if (!grid || !grid.w || !grid.h) return blocks;
 
   var area = board || {};
-  var rects = layout.grid(boardArea(grid, area), grid.h, grid.w, Number(area['gap']) || 0);
+  var rects = layout.grid(boardArea(grid, area), grid.h, grid.w, Number(area['间距']) || 0);
 
   // 行优先配对：第 i 块 = 第 y 行第 x 列
   for (var y = 0; y < grid.h; y++) {
