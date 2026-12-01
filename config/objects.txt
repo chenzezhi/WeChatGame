@@ -1,3 +1,0 @@
-# 名称             类型  父   x              y    w    h    图     帧       点击
-shop              shop  -    0.5            0.62 0.8  0.3  shopBg -        -
-slot1,slot2,slot3 slot  shop 0.25,0.5,0.75  0.5  0.28 0.6  map    gridBg1  卡牌
