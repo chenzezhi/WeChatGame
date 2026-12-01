@@ -65,9 +65,9 @@ var allBlocks = [];
 function boardArea(grid, area) {
   area = area || {};
 
-  var w = isFinite(area.w) && area.w > 0 ? area.w : 0.8;    // 宽度，比例
-  var left = isFinite(area.x) ? area.x : 0;                 // 左边缘
-  var top = isFinite(area.y) ? area.y : 0;                  // 上边缘
+  var w = Number(area['w']) > 0 ? Number(area['w']) : 0.8;  // 宽度，比例
+  var left = isFinite(Number(area['x'])) ? Number(area['x']) : 0;   // 左边缘
+  var top = isFinite(Number(area['y'])) ? Number(area['y']) : 0;    // 上边缘
 
   if (!grid || !grid.w || !grid.h) {
     return { x: left, y: top, w: w, h: w };
@@ -79,17 +79,39 @@ function boardArea(grid, area) {
   return { x: left, y: top, w: w, h: h };
 }
 
+// 从统一的对象数组里挑出某一类型的第一个
+// rows - 对象数组
+// type - 类型名
+// 返回 对象，找不到返回 null
+function pick(rows, type) {
+  for (var i = 0; i < rows.length; i++) {
+    if (rows[i]['类型'] === type) return rows[i];
+  }
+  return null;
+}
+
+// 棋盘数据 → 网格
+// board - 类型为 board 的那一行
+// 布局用 / 分行
+function gridOf(board) {
+  if (!board || !board['布局']) return textToGrid.parse('');
+  return textToGrid.parse(String(board['布局']).split('/').join('\n'));
+}
+
 // 按数据造出格子列表
 // 返回 [{ ch: 字符, rect: 比例矩形 }, …]，行优先
 function buildBlocks() {
   var blocks = [];
-  var data = runtime.get('data');
-  var grid = data && data.grid;
+  var data = runtime.get('data') || {};
+  var rows = data.rows || [];
+  var board = pick(rows, 'board');
+  var grid = gridOf(board);
 
-  // 没有数据就返回空，别让后面的步骤崩
+  // 没有棋盘就返回空，别让后面的步骤崩
   if (!grid || !grid.w || !grid.h) return blocks;
 
-  var rects = layout.grid(boardArea(grid, data.area), grid.h, grid.w, data.area && data.area.gap);
+  var area = board || {};
+  var rects = layout.grid(boardArea(grid, area), grid.h, grid.w, Number(area['gap']) || 0);
 
   // 行优先配对：第 i 块 = 第 y 行第 x 列
   for (var y = 0; y < grid.h; y++) {
@@ -276,16 +298,37 @@ function updatePlayer(dt) {
   player.y = py / screen.screenH;
 }
 
+// 路径文本 → 格子编号数组
+// text - 形如 '1-2-3'
+// 返回 数字数组
+function parsePath(text) {
+  var parts = String(text || '').split('-');
+  var out = [];
+
+  for (var i = 0; i < parts.length; i++) {
+    var n = Number(parts[i]);
+    if (n > 0) out.push(n);
+  }
+
+  return out;
+}
+
 // 造场景
 function create() {
   var blocks = buildBlocks();
   var assets = runtime.get('assets') || {};
   var cells = cellAsset();
   var data = runtime.get('data') || {};
+  var rows = data.rows || [];
 
   // 人物：按数据摆位（路径、速度、起点）
+  var playerCfg = pick(rows, 'player') || {};
+
   allBlocks = blocks;
-  initPlayer(blocks, data.player);
+  initPlayer(blocks, {
+    path: parsePath(playerCfg['路径']),
+    speed: Number(playerCfg['速度']) || 2,
+  });
 
   // 报名：底图层，铺满整个屏幕
   if (assets.bg) {
@@ -317,7 +360,12 @@ function create() {
 
   // 界面对象：算盒子 → 按类型分发（处理函数自己往队列里加）
   // 处理函数要用的东西全部从这里注入，它们自己不 import
-  var objs = data.objects || [];
+  // 界面对象 = 所有登记过处理函数的类型（board / player / image 之类不归界面管）
+  var objs = [];
+
+  for (var ri = 0; ri < rows.length; ri++) {
+    if (dispatch.has(rows[ri]['类型'])) objs.push(rows[ri]);
+  }
   var ctx = {
     screen: screen,
     assets: assets,

@@ -21,8 +21,10 @@ const path = require('path');
 
 const OBJECT_DIR = 'config/objects';
 const OBJECT_LIST = 'config/objects/list.txt';
-const ASSETS = 'config/assets.txt';
 const ALIAS = 'config/alias.txt';
+
+// 哪些类型算"素材"：它们的 名字 可以被 图 引用
+const ASSET_TYPES = ['image', 'audio'];
 
 // 读一张表 → 对象数组；读不到返回 null
 // root  - 项目根
@@ -96,27 +98,30 @@ module.exports = function (ctx) {
 
   const alias = readAlias(ctx.root);
   const objects = readObjectTables(ctx.root, alias);
-  const assets = readTable(ctx.root, ASSETS, alias);
 
-  // 表都没有就不用查了
-  if (!objects || !assets) return out;
+  // 表读不到就不用查了
+  if (!objects) return out;
 
-  // 两张表的"名字"集合
+  // 素材名：类型是 image / audio 的那些对象的 名字
   const assetNames = {};
-  for (const a of assets) assetNames[field(a, '名字')] = true;
+  for (const a of objects) {
+    if (ASSET_TYPES.indexOf(field(a, '类型')) < 0) continue;
+    assetNames[field(a, '名字')] = true;
+  }
 
+  // 所有对象的名字，供 父 引用
   const objectNames = {};
-  for (const o of objects) objectNames[field(o, '名称')] = true;
+  for (const o of objects) objectNames[field(o, '名字')] = true;
 
   for (const o of objects) {
-    const name = field(o, '名称');
+    const name = field(o, '名字');
 
     // 图：必须指向素材表里的一个名字
     const img = field(o, '图');
     if (img && img !== '-' && !assetNames[img]) {
       out.push({
-        file: OBJECTS,
-        msg: name + ' 的 图「' + img + '」在 ' + ASSETS + ' 里没有',
+        file: OBJECT_DIR,
+        msg: name + ' 的 图「' + img + '」没有对应的素材（类型 image / audio 的行）',
       });
     }
 

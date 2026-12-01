@@ -18,8 +18,22 @@ var loadAssets = require('../../../support/loadAssets.js');
  * 无论成功失败都要 mark('assets')，否则第 3 小步永远等不到
  * ==============================================*/
 
+// 从统一的对象数组里挑出素材行：类型是 image 或 audio 的
 var data = runtime.get('data');
-var list = (data && data.assets) || [];
+var rows = (data && data.rows) || [];
+
+var list = [];
+
+for (var i = 0; i < rows.length; i++) {
+  var t = rows[i]['类型'];
+  if (t !== 'image' && t !== 'audio') continue;
+
+  list.push({
+    name: rows[i]['名字'],
+    type: t,
+    path: rows[i]['路径'],
+  });
+}
 
 // 全部加载结束后一次性登记，再报就绪
 loadAssets.load(list, function (err, assets) {

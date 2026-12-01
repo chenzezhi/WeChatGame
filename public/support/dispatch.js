@@ -50,7 +50,16 @@ function run(tag, obj, ctx) {
   fn(obj, ctx);
 }
 
+// 这个标记有没有人接
+// 用途：让上游知道"这类东西归不归界面管"，不用自己去记一份名单
+// tag - 标记，字符串
+// 返回 true / false
+function has(tag) {
+  return Object.prototype.hasOwnProperty.call(handlers, tag);
+}
+
 module.exports = {
   register: register,
   run: run,
+  has: has,
 };

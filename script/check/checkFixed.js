@@ -28,9 +28,7 @@ const FIXED = [
 
   // 数据层：后缀统一 .txt，不许一张 .tsv 一张 .txt
   'config/alias.txt',
-  'config/assets.txt',
-  'config/boards.txt',
-  'config/player.txt',
+  'config/templates.txt',
   'config/objects/list.txt',
   'config/atlas/gameMap.js',
 ];
