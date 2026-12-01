@@ -19,7 +19,8 @@
 const fs = require('fs');
 const path = require('path');
 
-const OBJECTS = 'config/objects.txt';
+const OBJECT_DIR = 'config/objects';
+const OBJECT_LIST = 'config/objects/list.txt';
 const ASSETS = 'config/assets.txt';
 const ALIAS = 'config/alias.txt';
 
@@ -63,11 +64,38 @@ function field(o, name) {
   return v === undefined || v === null ? '' : String(v).trim();
 }
 
+// 按 list.txt 把多张对象表读出来拼在一起
+// 和运行时走同一套：别名 → 展开 → 转对象
+function readObjectTables(root, alias) {
+  let all = [];
+  let list;
+
+  try {
+    list = fs.readFileSync(path.join(root, OBJECT_LIST), 'utf8');
+  } catch (e) {
+    return null;
+  }
+
+  const textToRows = require(path.join(root, 'public/support/textToRows.js'));
+  const rows = textToRows.parse(list);
+
+  for (let i = 1; i < rows.length; i++) {
+    const row = rows[i];
+    const name = row && row[0] ? String(row[0]).trim() : '';
+    if (!name) continue;
+
+    const part = readTable(root, OBJECT_DIR + '/' + name + '.txt', alias);
+    if (part) all = all.concat(part);
+  }
+
+  return all;
+}
+
 module.exports = function (ctx) {
   const out = [];
 
   const alias = readAlias(ctx.root);
-  const objects = readTable(ctx.root, OBJECTS, alias);
+  const objects = readObjectTables(ctx.root, alias);
   const assets = readTable(ctx.root, ASSETS, alias);
 
   // 表都没有就不用查了
@@ -92,12 +120,12 @@ module.exports = function (ctx) {
       });
     }
 
-    // 父：必须指向同一张表里的另一个对象
+    // 父：必须指向登记过的表里的另一个对象（跨文件也算）
     const parent = field(o, '父');
     if (parent && parent !== '-' && !objectNames[parent]) {
       out.push({
-        file: OBJECTS,
-        msg: name + ' 的 父「' + parent + '」在 ' + OBJECTS + ' 里不存在',
+        file: OBJECT_DIR,
+        msg: name + ' 的 父「' + parent + '」在所有对象表里都不存在',
       });
     }
   }
