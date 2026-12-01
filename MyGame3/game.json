@@ -1,0 +1,13 @@
+{
+  "deviceOrientation": "portrait",
+  "showStatusBar": false,
+  "networkTimeout": {
+    "request": 5000
+  },
+  "subpackages": [
+    {
+      "name": "assets",
+      "root": "public/assets/"
+    }
+  ]
+}

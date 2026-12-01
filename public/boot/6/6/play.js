@@ -21,6 +21,7 @@ var hitTest = require('../../../support/hitTest.js');
 var drawFrameMod = require('../../../support/drawFrame.js');
 var drawCardMod = require('../../../support/drawCard.js');
 var screen = require('../../2/setCoordinateBase.js');
+var ART = require('../../../../config/art.js');
 
 // ── 数值
 var COIN_START = 100;      // 初始银币
@@ -99,11 +100,16 @@ function syncLabels() {
 }
 
 // 等级 → 底座帧 / 角标帧
+// 底板颜色来自 config/art.js：1 青 / 2 绿 / 3 紫 / 4 金 / 5 红
+// 等级不换模型，只换颜色（旧项目就是这么定的）
 function levelFrames(level) {
   var lv = Math.floor(Number(level));
   if (!(lv >= 1)) lv = 1;
   if (lv > 5) lv = 5;
-  return { 底座: 'prop_bg_' + lv, 角标: 'prop_bag_lv_bg_' + lv };
+  return {
+    底座: ART.bg[lv - 1] || ART.bg[0],
+    角标: ART.lv + lv,
+  };
 }
 
 // 池子里抽 n 张不重复的
@@ -284,7 +290,7 @@ function spend(n) {
 
 // ── 拖动
 
-// 按住：记住拖谁、按住点在卡里的位置
+// 按住：记住拖谁、按住点在卡里的相对位置（0~1）
 function onPress(e) {
   var name = String(e.名字 || '');
   var card = null;
@@ -299,6 +305,19 @@ function onPress(e) {
     from = '格子';
     idx = Number(name.slice(4));
     card = gridWeapons[idx] || null;
+
+    // 格子上的武器没有自己的 rect：从格子算一个出来，拖起来才有形状
+    if (card) {
+      var b = blocks[idx - 1];
+      if (b && b.rect) {
+        card.rect = {
+          x: screen.px(b.rect.x, 'x'),
+          y: screen.px(b.rect.y, 'y'),
+          w: screen.px(b.rect.w, 'x'),
+          h: screen.px(b.rect.h, 'y'),
+        };
+      }
+    }
   }
 
   if (!card || !card.rect) return;
@@ -310,24 +329,39 @@ function onPress(e) {
     来源: from,
     序号: idx,
     card: card,
-    抓住x: px - card.rect.x,
-    抓住y: py - card.rect.y,
+    基准: { w: card.rect.w, h: card.rect.h },
+    抓x: (px - card.rect.x) / (card.rect.w || 1),
+    抓y: (py - card.rect.y) / (card.rect.h || 1),
   };
 }
 
-// 拖：卡牌跟着手指走
+// 手指是不是在垃圾桶上
+function overTrash(px, py) {
+  if (!trashBase || !trashBase.rect) return false;
+
+  var t = trashBase.rect;
+  return px >= t.x && px <= t.x + t.w && py >= t.y && py <= t.y + t.h;
+}
+
+// 拖：卡牌跟着手指走；经过垃圾桶时缩小并上抬（art.js 的两个参数）
 function onDragMove(e) {
   if (!drag || !drag.card) return;
 
   var px = e.x * screen.screenW;
   var py = e.y * screen.screenH;
-  var r = drag.card.rect;
+  var hot = overTrash(px, py);
+  var k = hot ? ART.trashShrink : 1;
+  var w = drag.基准.w * k;
+  var h = drag.基准.h * k;
+  var lift = hot ? drag.基准.h * ART.trashLiftRatio : 0;
+
+  setTrashHot(hot);
 
   drag.card.rect = {
-    x: px - drag.抓住x,
-    y: py - drag.抓住y,
-    w: r.w,
-    h: r.h,
+    x: px - drag.抓x * w,
+    y: py - drag.抓y * h - lift,
+    w: w,
+    h: h,
   };
 }
 
@@ -466,7 +500,6 @@ hooks.on('拖卡牌', onDragMove);
 hooks.on('抬起', onRelease);
 hooks.on('取消', onRelease);
 
-require('../../../support/tick.js').on(watchTrash);
 
 // 开局：白给三张，不扣钱
 fill();

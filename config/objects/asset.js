@@ -103,6 +103,11 @@ module.exports = [
   },
   {
     类型: 'image',
+    名字: '阴影',
+    路径: 'public/assets/地图边缘阴影.png',
+  },
+  {
+    类型: 'image',
     名字: '音乐图标',
     路径: 'public/assets/游戏音乐.png',
   },
