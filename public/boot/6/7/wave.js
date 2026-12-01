@@ -23,6 +23,7 @@ var anim = require('../../../support/anim.js');
 var drawFrameMod = require('../../../support/drawFrame.js');
 var screen = require('../../2/setCoordinateBase.js');
 var play = require('../6/play.js');
+var ART = require('../../../../config/art.js');
 
 var HP_MAX = 100;            // 篝火满血
 var BOSS_EVERY = 5;          // 每几波出 Boss
@@ -397,6 +398,28 @@ function drawPad(c) {
   });
 }
 
+// 战斗时压暗边缘：整屏铺一张阴影，乘算，中心更亮（art.js 的 vignette）
+function drawVignette(c) {
+  var z = runtime.get('缩放');
+  if (!z || !(z.倍数 > 0) || z.倍数 === 1) return;
+
+  var a = assets['阴影'];
+  if (!a || !a.img) return;
+
+  var cfg = ART.vignette || {};
+
+  c.save();
+  c.globalAlpha = (cfg.alpha > 0) ? cfg.alpha : 0.75;
+  c.globalCompositeOperation = cfg.blend || 'multiply';
+  drawFrameMod.drawFrame(c, a, 'default', {
+    x: 0,
+    y: 0,
+    w: screen.screenW,
+    h: screen.screenH,
+  });
+  c.restore();
+}
+
 // ── 接线
 
 hooks.on('点击开始战斗', function () {
@@ -423,6 +446,7 @@ tick.on(step);
 queue.add({ 层: queue.LAYER.bg - 1, draw: drawPad });
 queue.add({ 层: queue.LAYER.fx, draw: drawMonsters });
 queue.add({ 层: queue.LAYER.ui + 1, draw: drawBullets });
+queue.add({ 层: queue.LAYER.log - 2, draw: drawVignette });
 queue.add({ 层: queue.LAYER.log - 1, draw: drawTitle });
 
 syncHp();
