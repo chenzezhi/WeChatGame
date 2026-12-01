@@ -58,26 +58,25 @@ var player = {
 // 格子列表的引用，update 里要用
 var allBlocks = [];
 
-// 算棋盘区域：位置和宽度都来自数据，高度按“格子是正方形”反算
+// 算棋盘区域：位置和宽度都来自数据，高度按"格子是正方形"反算
 // grid - { w, h } 网格尺寸
-// area - { x, y, w }，x / y 是棋盘中心点，比例
+// area - { x, y, w }，x / y 是棋盘**左上角**，比例（和盒子规范一致）
 // 返回 { x, y, w, h }，比例坐标
 function boardArea(grid, area) {
   area = area || {};
 
   var w = isFinite(area.w) && area.w > 0 ? area.w : 0.8;    // 宽度，比例
-  var cx = isFinite(area.x) ? area.x : 0.5;                 // 中心横坐标
-  var cy = isFinite(area.y) ? area.y : 0.5;                 // 中心纵坐标
+  var left = isFinite(area.x) ? area.x : 0;                 // 左边缘
+  var top = isFinite(area.y) ? area.y : 0;                  // 上边缘
 
   if (!grid || !grid.w || !grid.h) {
-    return { x: cx - w / 2, y: cy - w / 2, w: w, h: w };
+    return { x: left, y: top, w: w, h: w };
   }
 
   var cellPx = screen.px(w, 'x') / grid.w;   // 每格多少像素宽
   var h = cellPx * grid.h / screen.screenH;  // 整个棋盘占屏幕高度的比例
 
-  // 中心点 → 左上角
-  return { x: cx - w / 2, y: cy - h / 2, w: w, h: h };
+  return { x: left, y: top, w: w, h: h };
 }
 
 // 按数据造出格子列表
@@ -327,7 +326,21 @@ function create() {
     drawFrame: drawFrame,
   };
 
-  boxes.build(objs, screen.screenW, screen.screenH);
+  // 只写宽度或只写高度时，用素材本身的宽高比补齐另一边
+  function aspectOf(obj) {
+    var data = runtime.get('data') || {};
+
+    // 图集帧优先：画的是这一帧，就按这一帧的比例
+    var f = obj.帧 && data.frames ? data.frames[obj.帧] : null;
+    if (f && f.w > 0 && f.h > 0) return { w: f.w, h: f.h };
+
+    var a = assets[obj.图];
+    if (a && a.img && a.img.width > 0) return { w: a.img.width, h: a.img.height };
+
+    return null;
+  }
+
+  boxes.build(objs, screen.screenW, screen.screenH, aspectOf);
 
   for (var oi = 0; oi < objs.length; oi++) {
     dispatch.run(objs[oi].类型, objs[oi], ctx);
