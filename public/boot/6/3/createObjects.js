@@ -15,6 +15,9 @@ var screen = require('../../2/setCoordinateBase.js');
 var screenLog = require('../../1/enableScreenLog.js');
 var drawFrame = require('../../../support/drawFrame.js').drawFrame;
 var hooks = require('../../../support/hooks.js');
+var boxes = require('../../../support/boxes.js');
+var dispatch = require('../../../support/dispatch.js');
+require('./kinds/index.js');   // 登记各类型，副作用
 
 /* ==================== 约定 ====================
  * 输入：runtime 的 'data'（网格 / 清单 / 图集帧表）、'assets'（素材对象）
@@ -311,6 +314,23 @@ function create() {
       层: queue.LAYER.player,
       draw: drawPlayer,
     });
+  }
+
+  // 界面对象：算盒子 → 按类型分发（处理函数自己往队列里加）
+  // 处理函数要用的东西全部从这里注入，它们自己不 import
+  var objs = data.objects || [];
+  var ctx = {
+    screen: screen,
+    assets: assets,
+    frames: data.frames || {},
+    queue: queue,
+    drawFrame: drawFrame,
+  };
+
+  boxes.build(objs, screen.screenW, screen.screenH);
+
+  for (var oi = 0; oi < objs.length; oi++) {
+    dispatch.run(objs[oi].类型, objs[oi], ctx);
   }
 
   // 报名：日志层，永远最上

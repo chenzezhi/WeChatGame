@@ -11,6 +11,7 @@ var runtime = require('../../../support/runtime.js');
 var textToGrid = require('../../../support/textToGrid.js');
 var textToRows = require('../../../support/textToRows.js');
 var tableToObjects = require('../../../support/tableToObjects.js');
+var expandRows = require('../../../support/expandRows.js');
 var splitAtlas = require('../../../support/splitAtlas.js');
 
 /* ==================== 约定 ====================
@@ -31,6 +32,7 @@ var splitAtlas = require('../../../support/splitAtlas.js');
 var BOARD_FILE = 'config/boards.txt';
 var ASSETS_FILE = 'config/assets.txt';
 var PLAYER_FILE = 'config/player.txt';
+var OBJECT_FILE = 'config/objects.txt';
 var ATLAS_FILE = '../../../../config/atlas/gameMap.js';
 
 // 数字兜底：转不出来就用默认值
@@ -52,6 +54,23 @@ function readTable(path, label) {
     console.error('[data] ' + label + '读不到：' + ((e && (e.errMsg || e.message)) || e));
     return [];
   }
+}
+
+// 读对象表：读 → 展开 → 转对象
+// path  - 包内相对路径
+// label - 报错时显示的名字
+// 返回 对象数组；名称列有几个值就展开成几行
+function readObjects(path, label) {
+  var rows;
+
+  try {
+    rows = textToRows.load(path);
+  } catch (e) {
+    console.error('[data] ' + label + '读不到：' + ((e && (e.errMsg || e.message)) || e));
+    return [];
+  }
+
+  return tableToObjects.toObjects(expandRows.expand(rows));
 }
 
 // 棋盘表 → { grid, area }
@@ -131,6 +150,7 @@ function readAtlas() {
 var BOARD = parseBoard(readTable(BOARD_FILE, '棋盘'));
 var ASSET_LIST = parseAssets(readTable(ASSETS_FILE, '素材清单'));
 var PLAYER = parsePlayer(readTable(PLAYER_FILE, '人物'));
+var OBJECTS = readObjects(OBJECT_FILE, '对象表');
 var FRAMES = readAtlas();
 
 runtime.set('data', {
@@ -138,6 +158,7 @@ runtime.set('data', {
   area: BOARD.area,
   assets: ASSET_LIST,
   player: PLAYER,
+  objects: OBJECTS,
   frames: FRAMES,
 });
 
@@ -148,4 +169,5 @@ console.log('[data] 棋盘 ' + BOARD.area.name +
   ' w' + BOARD.area.w + ' gap' + BOARD.area.gap +
   '，清单 ' + ASSET_LIST.length + ' 条' +
   '，人物 ' + PLAYER.name + ' 速度' + PLAYER.speed + ' 路径 ' + PLAYER.path.join('-') +
+  '，对象 ' + OBJECTS.length + ' 个' +
   '，图集 ' + Object.keys(FRAMES).length + ' 帧');
