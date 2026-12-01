@@ -42,3 +42,15 @@ card	图标	-
 card	等级	1
 card	价格	0
 card	伤害	0
+*	旋转	0
+*	生命	0
+*	帧速	8
+*	间隔	1000
+*	缩放	0.1
+monster	帧	-
+monster	帧速	8
+monster	生命	10
+monster	伤害	1
+monster	速度	20
+monster	间隔	1000
+monster	缩放	0.12

@@ -45,10 +45,23 @@ function draw(ctx) {
 
   clear(ctx, runtime.get('canvas'));
 
+  // 整体缩放：谁设的不知道，这里只负责绕 (x, y) 放大/缩小
+  var zoom = runtime.get('缩放');
+  var scaled = !!(zoom && zoom.倍数 > 0 && zoom.倍数 !== 1);
+
+  if (scaled) {
+    ctx.save();
+    ctx.translate(zoom.x, zoom.y);
+    ctx.scale(zoom.倍数, zoom.倍数);
+    ctx.translate(-zoom.x, -zoom.y);
+  }
+
   var items = queue.list();
   for (var i = 0; i < items.length; i++) {
     items[i].draw(ctx);
   }
+
+  if (scaled) ctx.restore();
 }
 
 module.exports = {

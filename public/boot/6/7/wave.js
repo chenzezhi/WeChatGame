@@ -1,0 +1,406 @@
+'use strict';
+
+/* ==================== 功能 ====================
+ * 第 6 步 7 战斗 —— 波次、怪物、发射、Boss 标题、整体缩放。
+ *
+ * 怪物和子弹都是内存对象，用一个常驻队列项画（不动态增删队列）。
+ * 数据来源：怪物属性在 config/objects/monsters.js，格子上的武器在 6/6。
+ * ==============================================*/
+
+/* ==================== 约定 ====================
+ * 一波打完 → 退出战斗、缩放复位，波次累加，等下一次点开始战斗
+ * 每 5 波出 Boss，屏幕上方出标题：抖 3 秒 → 淡出 1 秒
+ * 篝火血量归零 → 直接判负：血量回满、退出战斗
+ * 发射：人物每到一个格子，如果格子上有武器，就朝最近的怪物打一发
+ * 所有"每帧"的东西都挂在 support/tick.js 上，不改主循环
+ * ==============================================*/
+
+var runtime = require('../../../support/runtime.js');
+var hooks = require('../../../support/hooks.js');
+var queue = require('../../../support/renderQueue.js');
+var tick = require('../../../support/tick.js');
+var anim = require('../../../support/anim.js');
+var drawFrameMod = require('../../../support/drawFrame.js');
+var screen = require('../../2/setCoordinateBase.js');
+var play = require('../6/play.js');
+
+var HP_MAX = 100;            // 篝火满血
+var BOSS_EVERY = 5;          // 每几波出 Boss
+var HIT_RANGE = 22;          // 子弹命中距离，像素
+var TITLE_SHAKE = 3000;      // 标题抖动多久
+var TITLE_FADE = 1000;       // 之后淡出多久
+var TITLE_FRAME = 'dragonQuestTitleDi';   // Boss 来袭标题（UI 图集里，可换）
+
+var scene = runtime.get('scene') || {};
+var data = runtime.get('data') || {};
+var objects = scene.objects || {};
+var blocks = scene.blocks || [];
+var frames = data.frames || {};
+var assets = runtime.get('assets') || {};
+
+// ── 状态
+var wave = 0;
+var hp = HP_MAX;
+var fighting = false;
+var monsters = [];
+var bullets = [];
+var title = { 开始: 0 };     // 标题开始抖动的时间，0 = 不显示
+
+// 篝火中心和血量文字对象
+var fireCenter = { x: 0.5, y: 0.43 };
+var hpLabel = objects['生命值数字'] || null;
+
+if (objects['篝火'] && objects['篝火'].rect) {
+  var fr = objects['篝火'].rect;
+  fireCenter = {
+    x: (fr.x + fr.w / 2) / screen.screenW,
+    y: (fr.y + fr.h / 2) / screen.screenH,
+  };
+}
+
+// 怪物的帧序列：按前缀从帧表里抓，排好序
+function seqOf(prefix) {
+  var out = [];
+  var k;
+
+  for (k in frames) {
+    if (!Object.prototype.hasOwnProperty.call(frames, k)) continue;
+    if (k.indexOf(prefix) === 0) out.push(k);
+  }
+
+  out.sort();
+  return out;
+}
+
+// 三档怪物的属性（来自 monsters 表）
+function monsterDef(name) {
+  var rows = data.rows || [];
+
+  for (var i = 0; i < rows.length; i++) {
+    if (rows[i]['类型'] === 'monster' && rows[i]['名字'] === name) return rows[i];
+  }
+
+  return null;
+}
+
+var DEFS = {
+  普通: monsterDef('普通怪'),
+  精英: monsterDef('精英怪'),
+  boss: monsterDef('Boss'),
+};
+
+// 每档预先算好帧序列
+var SEQS = {};
+
+(function () {
+  for (var k in DEFS) {
+    if (!Object.prototype.hasOwnProperty.call(DEFS, k)) continue;
+    if (DEFS[k]) SEQS[k] = seqOf(String(DEFS[k]['帧'] || ''));
+  }
+})();
+
+// ── 小工具
+
+function now() {
+  return Date.now();
+}
+
+function centerOf(r) {
+  return { x: r.x + r.w / 2, y: r.y + r.h / 2 };
+}
+
+function dist(a, b) {
+  var dx = a.x - b.x;
+  var dy = a.y - b.y;
+  return Math.sqrt(dx * dx + dy * dy);
+}
+
+function syncHp() {
+  if (hpLabel) hpLabel['文字'] = String(Math.max(0, Math.round(hp)));
+}
+
+// ── 生成怪物
+
+function spawn(kind) {
+  var def = DEFS[kind];
+  if (!def) return;
+
+  var fromLeft = Math.random() < 0.5;
+  var x = fromLeft ? -0.05 : 1.05;
+  var y = 0.15 + Math.random() * 0.3;
+
+  monsters.push({
+    档: kind,
+    帧序列: SEQS[kind] || [],
+    帧速: Number(def['帧速']) || 8,
+    生命: Number(def['生命']) || 10,
+    生命上限: Number(def['生命']) || 10,
+    伤害: Number(def['伤害']) || 1,
+    速度: Number(def['速度']) || 20,
+    间隔: Number(def['间隔']) || 1000,
+    缩放: Number(def['缩放']) || 0.12,
+    x: x,
+    y: y,
+    上次打: 0,
+    phase: Math.random() * 1000,
+  });
+}
+
+// ── 一波
+
+function beginWave() {
+  wave = wave + 1;
+  fighting = true;
+  monsters = [];
+  bullets = [];
+
+  var normal = 3 + wave;
+  var i;
+
+  for (i = 0; i < normal; i++) spawn(i % 4 === 3 ? '精英' : '普通');
+
+  var isBoss = wave % BOSS_EVERY === 0;
+
+  if (isBoss) {
+    spawn('boss');
+    title = { 开始: now() };
+  }
+
+  // 画面整体放大一点，看得清棋盘
+  runtime.set('缩放', {
+    倍数: 1.15,
+    x: screen.screenW / 2,
+    y: screen.screenH * fireCenter.y,
+  });
+
+  console.log('[wave] 第 ' + wave + ' 波，怪物 ' + monsters.length + ' 个' +
+    (isBoss ? '（Boss）' : ''));
+}
+
+function endWave(win) {
+  fighting = false;
+  monsters = [];
+  bullets = [];
+
+  runtime.set('缩放', { 倍数: 1, x: 0, y: 0 });
+
+  console.log('[wave] 第 ' + wave + ' 波' + (win ? '清完' : '失败'));
+
+  if (!win) {
+    hp = HP_MAX;
+    syncHp();
+  }
+
+  // 打完一波给点银币，能接着买
+  play.addCoin(3 + wave);
+}
+
+// ── 每帧推进
+
+function step(dt) {
+  if (title['开始']) {
+    if (now() - title['开始'] > TITLE_SHAKE + TITLE_FADE) title = { 开始: 0 };
+  }
+
+  if (!fighting) return;
+
+  var fire = fireCenter;
+  var i;
+
+  // 1 怪物走向篝火，到了就打
+  for (i = 0; i < monsters.length; i++) {
+    var m = monsters[i];
+    var d = dist(m, fire);
+    var reach = 0.035;   // 到篝火中心这么近就算到了
+
+    if (d > reach) {
+      var pxPerSec = m.速度 / screen.screenH;   // 比例/秒（纵向基准）
+      var stepLen = pxPerSec * dt / 1000;
+      m.x += (fire.x - m.x) / d * stepLen;
+      m.y += (fire.y - m.y) / d * stepLen;
+      continue;
+    }
+
+    // 到了：按间隔扣血
+    if (now() - m.上次打 >= m.间隔) {
+      m.上次打 = now();
+      hp = hp - m.伤害;
+      syncHp();
+
+      if (hp <= 0) {
+        hp = 0;
+        syncHp();
+        endWave(false);
+        return;
+      }
+    }
+  }
+
+  // 2 子弹飞向目标
+  for (i = bullets.length - 1; i >= 0; i--) {
+    var b = bullets[i];
+    var target = monsters[b.目标];
+
+    if (!target) {
+      bullets.splice(i, 1);
+      continue;
+    }
+
+    var bd = dist(b, target);
+    var speed = 0.9 / screen.screenH * dt;
+
+    if (bd <= speed || bd * screen.screenH < HIT_RANGE) {
+      target.生命 = target.生命 - b.伤害;
+      bullets.splice(i, 1);
+
+      if (target.生命 <= 0) monsters.splice(b.目标, 1);
+      continue;
+    }
+
+    b.x += (target.x - b.x) / bd * speed;
+    b.y += (target.y - b.y) / bd * speed;
+  }
+
+  // 3 怪全没了 → 这波清完
+  if (!monsters.length) endWave(true);
+}
+
+// 人物到格子 → 那一格有武器就开火
+function onArrive(cell) {
+  if (!fighting) return;
+
+  var weapon = play.gridWeapon(cell);
+  if (!weapon) return;
+  if (!monsters.length) return;
+
+  var b = blocks[cell - 1];
+  if (!b) return;
+
+  var c = centerOf(b.rect);
+  var target = 0;
+  var bestD = 1e9;
+  var i;
+
+  for (i = 0; i < monsters.length; i++) {
+    var d = dist({ x: c.x, y: c.y }, monsters[i]);
+    if (d < bestD) {
+      bestD = d;
+      target = i;
+    }
+  }
+
+  bullets.push({
+    x: c.x,
+    y: c.y,
+    目标: target,
+    伤害: Number(weapon['伤害']) || 1,
+    图标: weapon['图标'] || '',
+  });
+}
+
+// ── 绘制（三个常驻项）
+
+function drawMonsters(c) {
+  var i;
+  var t = now();
+
+  for (i = 0; i < monsters.length; i++) {
+    var m = monsters[i];
+    var name = anim.at(m.帧序列, m.帧速, t + m.phase);
+    if (!name || !frames[name]) continue;
+
+    var w = screen.size(m.缩放);
+    var f = frames[name];
+    var h = w * (f.h / f.w);
+    var x = m.x * screen.screenW;
+    var y = m.y * screen.screenH;
+
+    drawFrameMod.drawFrame(c, { img: assets['怪物'] && assets['怪物'].img, frames: frames },
+      name, { x: x - w / 2, y: y - h / 2, w: w, h: h });
+  }
+}
+
+function drawBullets(c) {
+  var img = assets['道具'] && assets['道具'].img;
+  if (!img) return;
+
+  var i;
+
+  for (i = 0; i < bullets.length; i++) {
+    var b = bullets[i];
+    var f = frames[b.图标];
+    if (!f) continue;
+
+    var w = screen.size(0.05);
+    var h = w * (f.h / f.w);
+
+    drawFrameMod.drawFrame(c, { img: img, frames: frames }, b.图标, {
+      x: b.x * screen.screenW - w / 2,
+      y: b.y * screen.screenH - h / 2,
+      w: w,
+      h: h,
+    });
+  }
+}
+
+function drawTitle(c) {
+  if (!title['开始']) return;
+
+  var f = frames[TITLE_FRAME];
+  if (!f) return;
+
+  var passed = now() - title['开始'];
+  var w = screen.screenW * 0.72;
+  var h = w * (f.h / f.w);
+  var x = (screen.screenW - w) / 2;
+  var y = screen.screenH * 0.1;
+
+  // 前 3 秒抖，之后 1 秒淡出
+  if (passed < TITLE_SHAKE) {
+    x += Math.sin(passed / 24) * 8;
+  } else {
+    c.save();
+    c.globalAlpha = Math.max(0, 1 - (passed - TITLE_SHAKE) / TITLE_FADE);
+  }
+
+  drawFrameMod.drawFrame(c, { img: assets['map'] && assets['map'].img, frames: frames },
+    TITLE_FRAME, { x: x, y: y, w: w, h: h });
+
+  if (passed >= TITLE_SHAKE) c.restore();
+}
+
+// ── 接线
+
+hooks.on('点击开始战斗', function () {
+  if (fighting) return;
+  beginWave();
+});
+
+hooks.on('到达格子', onArrive);
+
+// 重开：回到第 0 波、满血
+hooks.on('重新开始', function () {
+  fighting = false;
+  wave = 0;
+  hp = HP_MAX;
+  monsters = [];
+  bullets = [];
+  title = { 开始: 0 };
+  runtime.set('缩放', { 倍数: 1, x: 0, y: 0 });
+  syncHp();
+});
+
+tick.on(step);
+
+queue.add({ 层: queue.LAYER.fx, draw: drawMonsters });
+queue.add({ 层: queue.LAYER.ui + 1, draw: drawBullets });
+queue.add({ 层: queue.LAYER.log - 1, draw: drawTitle });
+
+syncHp();
+
+module.exports = {
+  wave: function () { return wave; },
+  hp: function () { return hp; },
+  fighting: function () { return fighting; },
+  fireCenter: fireCenter,
+};

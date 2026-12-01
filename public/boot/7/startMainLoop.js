@@ -11,7 +11,7 @@ var renderer = require('../../support/renderer.js');
 
 /* ==================== 约定 ====================
  * 只依赖 scene 和渲染器，不许依赖别的
- * 每帧顺序固定：算 dt → scene.update → renderer.draw
+ * 每帧顺序固定：算 dt → 暂停就跳过 update → renderer.draw
  * dt 上限 100ms（切后台回来不许一次跳完）
  * 切后台暂停：不推进、不排下一帧
  * 回前台重置 last：回来第一帧 dt 约等于 0，不补算离开的时间
@@ -90,9 +90,11 @@ function frame() {
   var scene = runtime.get('scene');
 
   try {
-    // 1 推进逻辑：坐标、状态、计时器
-    if (scene) scene.update(dt);
-    // 2 画一帧：清屏 + 按队列顺序逐项绘制
+    // 暂停（菜单开着）：逻辑不动，画面照画，菜单才能盖在上面
+    if (!runtime.get('暂停')) {
+      if (scene) scene.update(dt);
+    }
+
     renderer.draw(ctx);
   } catch (e) {
     // 一帧出错不能让循环停摆，但也不能默默黑屏：直接画到屏幕上

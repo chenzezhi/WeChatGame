@@ -16,6 +16,7 @@ var screenLog = require('../../1/enableScreenLog.js');
 var drawFrame = require('../../../support/drawFrame.js').drawFrame;
 var drawCard = require('../../../support/drawCard.js').drawCard;
 var hooks = require('../../../support/hooks.js');
+var tick = require('../../../support/tick.js');
 var boxes = require('../../../support/boxes.js');
 var dispatch = require('../../../support/dispatch.js');
 require('./kinds/index.js');   // 登记各类型，副作用
@@ -541,9 +542,10 @@ function create() {
     // 界面对象索引：按压换帧、改状态都从这里拿
     objects: byName,
 
-    // 推进逻辑：目前只有人物会动
+    // 推进逻辑：人物走路 + 所有登记过每帧的东西（怪物、子弹、拖动检查…）
     update: function (dt) {
       updatePlayer(dt);
+      tick.run(dt);
     },
   };
 }

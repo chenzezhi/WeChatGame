@@ -19,6 +19,8 @@ module.exports = {
   player: require('./player.js'),   // 人物：路径和速度
   asset: require('./asset.js'),     // 素材：名字 → 文件路径
   shop: require('./shop.js'),       // 商店：面板 + 标题 + 两个栏 + 两个按钮
+  ui: require('./ui.js'),           // 战斗区界面：篝火 + 生命值 + 垃圾桶
   slots: require('./slots.js'),     // 卡槽：商店中间三格
   cards: require('./cards.js'),     // 卡池：刷新时抽的武器（不会自己画）
+  monsters: require('./monsters.js'), // 怪物属性：波次生成时用（不会自己画）
 };

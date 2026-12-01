@@ -28,14 +28,31 @@ module.exports = function (obj, ctx) {
     draw: function (c) {
       var frame = String(obj['帧'] === undefined || obj['帧'] === null ? '' : obj['帧']).trim();
       var has = frame && frame !== '-';
+      var deg = Number(obj['旋转']);
 
-      // 给了帧：图 + 图集的帧表；没给：直接画整张图（素材自带 default 帧）
+      // 没写旋转（或 0）：直接画
+      if (!isFinite(deg) || deg === 0) {
+        // 给了帧：图 + 图集的帧表；没给：直接画整张图（素材自带 default 帧）
+        ctx.drawFrame(
+          c,
+          has ? { img: asset.img, frames: ctx.frames || {} } : asset,
+          has ? frame : 'default',
+          obj.rect
+        );
+        return;
+      }
+
+      // 绕矩形中心转：素材歪了就靠这个摆正（篝火是 spine 导出的，转了 90°）
+      c.save();
+      c.translate(obj.rect.x + obj.rect.w / 2, obj.rect.y + obj.rect.h / 2);
+      c.rotate(deg * Math.PI / 180);
       ctx.drawFrame(
         c,
         has ? { img: asset.img, frames: ctx.frames || {} } : asset,
         has ? frame : 'default',
-        obj.rect
+        { x: -obj.rect.w / 2, y: -obj.rect.h / 2, w: obj.rect.w, h: obj.rect.h }
       );
+      c.restore();
     },
   });
 };
