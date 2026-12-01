@@ -30,6 +30,10 @@ const CHECKS = [
   // runtime.get 的 key 没人 set
   // 拿到 null 还不报错，表现为“某段逻辑静默不执行”
   { name: '登记表',         run: require('./checkRuntime.js') },
+
+  // 数据表之间引用的名字不存在
+  // 比如对象表写 图=shopBg，素材表里没这行 —— 运行时才报“缺素材”
+  { name: '数据引用',       run: require('./checkDataRefs.js') },
 ];
 
 // 跑全部检查
