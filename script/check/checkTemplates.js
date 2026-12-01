@@ -73,6 +73,18 @@ module.exports = function (ctx) {
     const rows = textToRows.parse(txt);
     const header = rows[0] || [];
 
+    // 列数对不上：多半是用空格分列了（分隔符是制表符，空格不算）
+    for (let r = 1; r < rows.length; r++) {
+      const n = rows[r] ? rows[r].length : 0;
+      if (n === header.length) continue;
+
+      out.push({
+        file: rel,
+        msg: '第 ' + r + ' 行有 ' + n + ' 个值，表头是 ' + header.length +
+          ' 列（分隔符必须是制表符，不是空格）',
+      });
+    }
+
     // 表头里的列名，除了结构列，都必须在模板里登记过
     for (let c = 0; c < header.length; c++) {
       const col = header[c];

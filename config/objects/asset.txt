@@ -1,7 +1,7 @@
-# 类型 名字 路径
-image bg public/assets/mapBg/mb1.jpg
-image girl public/assets/小女孩.png
-image map public/assets/合图/gameMap.png
-image shopBg public/assets/shopBg.png
-audio step public/assets/music/walk.mp3
-image 战斗 public/assets/战斗.png
+# 类型	名字	路径
+image	bg	public/assets/mapBg/mb1.jpg
+image	girl	public/assets/小女孩.png
+image	map	public/assets/合图/gameMap.png
+image	shopBg	public/assets/shopBg.png
+audio	step	public/assets/music/walk.mp3
+image	战斗	public/assets/战斗.png
