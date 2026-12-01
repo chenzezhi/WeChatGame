@@ -19,13 +19,13 @@
  * x / y 是子盒子的**中心点**，相对父盒子
  * w / h 是相对父盒子的比例
  * 父找不到：跳过这个对象并打日志，不猜位置
- * 只做两层也支持任意层：父算完子才算（两趟）
+ * 先算根再算子（两趟），这样父子顺序无所谓
  * ==============================================*/
 
 // 算一个盒子的绝对矩形
 // obj        - 对象，含 x / y / w / h（0~1）
 // parentRect - 父盒子的绝对矩形，像素
-// 返回 { x, y, w, h }，像素
+// 返回 { x, y, w, h }，像素；比例不是数字时返回 null
 function place(obj, parentRect) {
   // 表里读出来的值是字符串，这里统一转数字，乘法不靠隐式转换
   var rx = Number(obj.x);
@@ -50,7 +50,7 @@ function place(obj, parentRect) {
 }
 
 // 给每个对象算出绝对矩形
-// list - 对象数组，对象要有 名称 / 父 / x / y / w / h
+// list    - 对象数组，对象要有 名称 / 父 / x / y / w / h
 // screenW - 屏幕逻辑宽，像素
 // screenH - 屏幕逻辑高，像素
 // 返回 同一个数组，对象上多了 rect
@@ -58,10 +58,10 @@ function build(list, screenW, screenH) {
   if (!list || !list.length) return list;
 
   var root = { x: 0, y: 0, w: screenW, h: screenH };
-
-  console.log('[boxes] 屏幕 ' + Math.round(screenW) + 'x' + Math.round(screenH));
   var byName = {};
   var i;
+
+  console.log('[boxes] 屏幕 ' + Math.round(screenW) + 'x' + Math.round(screenH));
 
   for (i = 0; i < list.length; i++) byName[list[i].名称] = list[i];
 
