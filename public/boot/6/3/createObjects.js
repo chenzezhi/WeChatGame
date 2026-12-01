@@ -526,11 +526,18 @@ function create() {
     draw: drawLog,
   });
 
+  // 名字 → 界面对象：接线要按名字找对象（改它身上的 帧 之类）
+  var byName = {};
+  for (var bi = 0; bi < objs.length; bi++) byName[objs[bi]['名字']] = objs[bi];
+
   return {
     blocks: blocks,
 
     // 能点的东西：第 6 步 5 拿去登记命中区
     clickable: listClickable(blocks, pick(rows, 'board'), objs),
+
+    // 界面对象索引：按压换帧、改状态都从这里拿
+    objects: byName,
 
     // 推进逻辑：目前只有人物会动
     update: function (dt) {
