@@ -46,7 +46,27 @@ function fire(name, spot, t) {
   hooks.emit(name, info(spot, t));
 }
 
-touch.bind({ w: screen.screenW, h: screen.screenH }, function (t) {
+// 画面整体缩放时，手指的屏幕坐标要反解回"内容坐标"，否则点哪都不对
+// renderer 的变换是：屏幕 = zoom + k × (内容 - zoom)，反过来就是下面这行
+function toContent(t) {
+  var z = runtime.get('缩放');
+
+  if (!z || !(z.倍数 > 0) || z.倍数 === 1) return t;
+
+  var px = t.x * screen.screenW;
+  var py = t.y * screen.screenH;
+  var k = z.倍数;
+
+  return {
+    x: (z.x + (px - z.x) / k) / screen.screenW,
+    y: (z.y + (py - z.y) / k) / screen.screenH,
+    阶段: t.阶段,
+    拖动过: t.拖动过,
+  };
+}
+
+touch.bind({ w: screen.screenW, h: screen.screenH }, function (raw) {
+  var t = toContent(raw);
   // 按下：记住点到了谁，同时报一个通用手势
   if (t.阶段 === '按下') {
     pressed = hitTest.at(t.x, t.y);

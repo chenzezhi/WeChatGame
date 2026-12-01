@@ -408,14 +408,20 @@ function drawVignette(c) {
 
   var cfg = ART.vignette || {};
 
+  // 关键：这一项在缩放变换里面，所以坐标要用"反缩放"算，画出来才正好铺满整屏。
+  // 直接把 (0,0,screenW,screenH) 丢进去的话，会被缩到中间一小块。
+  var k = z.倍数;
+  var cx = z.x;
+  var cy = z.y;
+
   c.save();
   c.globalAlpha = (cfg.alpha > 0) ? cfg.alpha : 0.75;
   c.globalCompositeOperation = cfg.blend || 'multiply';
   drawFrameMod.drawFrame(c, a, 'default', {
-    x: 0,
-    y: 0,
-    w: screen.screenW,
-    h: screen.screenH,
+    x: cx + (0 - cx) / k,
+    y: cy + (0 - cy) / k,
+    w: screen.screenW / k,
+    h: screen.screenH / k,
   });
   c.restore();
 }
