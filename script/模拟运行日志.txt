@@ -1,6 +1,6 @@
 [模拟] 屏幕 412x915 dpr2
 [模拟] 开始跑启动链
-  [data] 对象 15 个（board 1，player 1，image 5，audio 1，shop 1，box 3，slot 3），图集 37 帧
+  [data] 对象 17 个（board 1，player 1，image 5，audio 1，shop 1，box 3，slot 5），图集 37 帧
   [boxes] 屏幕 412x915
   [boxes] shop → 0,641 412x275
   [boxes] title → 21,646 371x60
@@ -8,10 +8,12 @@
   [boxes] 按键栏 → 21,816 371x77
   [boxes] 刷新 → 35,819 167x71
   [boxes] 开始战斗 → 202,819 167x71
-  [boxes] slot1,slot2,slot3 → 32,714 104x79
+  [boxes] slot1 → 32,714 104x79
+  [boxes] slot2 → 147,714 104x79
+  [boxes] slot3 → 262,714 104x79
   [shop] 画 0,641 412x275
-  [scene] 队列 9 项，层号 0,20,40,60,60,60,60,60,100
+  [scene] 队列 11 项，层号 0,20,40,60,60,60,60,60,60,60,100
   [wire] 接线：到达格子 → 走路音效
   [assets] 载入 6 个：step,bg,girl,map,shopBg,战斗
-[模拟] 跑了 60 帧，绘制 840 次
+[模拟] 跑了 60 帧，绘制 960 次
 [模拟] ✅ 跑通

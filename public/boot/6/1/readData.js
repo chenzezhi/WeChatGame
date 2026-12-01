@@ -94,6 +94,10 @@ function readOneTable(path, tpl) {
     return [];
   }
 
+  // 管道：读表 → 别名替换 → 行展开 → 转对象 → 合并模板
+  expandAlias(rows, ALIAS);
+  rows = expandRows.expand(rows);
+
   var list = tableToObjects.toObjects(rows);
   var out = [];
 
