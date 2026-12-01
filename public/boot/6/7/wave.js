@@ -267,6 +267,9 @@ function startWave() {
   // 开始战斗的动画：画面在 600ms 内缩到 battleZoom
   zoom = { 从: 1, 到: COMBAT.battleZoom || 0.5, t: 0, 时长: 600 };
 
+  runtime.set('战斗进行中', true);
+  if (play.rebuildHit) play.rebuildHit();
+
   console.log('[wave] 第 ' + n + ' 波开始，共 ' + p.length + ' 只，间隔 ' + gapMs);
 }
 
@@ -278,6 +281,9 @@ function endWave(win) {
   speedBoost = { mul: 1, left: 0 };
 
   zoom = { 从: 当前缩放(), 到: 1, t: 0, 时长: 300 };
+
+  runtime.set('战斗进行中', false);
+  if (play.rebuildHit) play.rebuildHit();
 
   if (!win) {
     hp = COMBAT.cellHp;

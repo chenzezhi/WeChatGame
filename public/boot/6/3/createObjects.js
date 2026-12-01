@@ -504,8 +504,17 @@ function create() {
 
   // 父先子后：画顺序 = 造的顺序，底图永远在自己的内容底下
   objs = preorder(objs);
+  // 可见性：数据里写了 组 的对象，在战斗进行中不画（商店要整块隐藏）
+  // kinds 只问 ctx.可见(obj)，不认识"商店"这两个字是怎么回事
+  function visible(obj) {
+    if (!obj || !obj['组'] || obj['组'] === '-') return true;
+    if (!runtime.get('战斗进行中')) return true;
+    return false;
+  }
+
   var ctx = {
     screen: screen,
+    可见: visible,
     assets: assets,
     frames: data.frames || {},
     queue: queue,

@@ -261,6 +261,7 @@ function paint() {
         var a = artOf(one);
 
         return function (c) {
+          if (runtime.get('战斗进行中')) return;
           ctx.drawCard(c, ctx, a, one.rect);
         };
       })(card),
@@ -295,13 +296,24 @@ function paintGridOnce() {
 }
 
 // 命中区：静态 + 商店卡 + 格子武器
+// 名字 → 是不是商店那一组（战斗中要整块不参与命中）
+var shopNames = {};
+
+for (i = 0; i < rows.length; i++) {
+  if (rows[i]['组'] === '商店' && rows[i]['名字']) shopNames[rows[i]['名字']] = true;
+}
+
 function rebuildHit() {
   hitTest.clear();
 
+  var inBattle = !!runtime.get('战斗进行中');
   var base = scene.clickable || [];
   var n;
 
-  for (n = 0; n < base.length; n++) hitTest.register(base[n]);
+  for (n = 0; n < base.length; n++) {
+    if (inBattle && shopNames[base[n]['名字']]) continue;
+    hitTest.register(base[n]);
+  }
 
   for (n = 0; n < shopCards.length; n++) {
     var card = shopCards[n];

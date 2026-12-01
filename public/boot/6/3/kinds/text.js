@@ -27,6 +27,8 @@ module.exports = function (obj, ctx) {
 
     // 文字在画的时候才读：银币余额这种每帧都可能变，接线改 obj.文字 就行
     draw: function (c) {
+      if (ctx.可见 && !ctx.可见(obj)) return;
+
       var text = String(obj.文字 === undefined || obj.文字 === null ? '' : obj.文字);
       if (!text || text === '-') return;
 

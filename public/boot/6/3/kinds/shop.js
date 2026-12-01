@@ -28,6 +28,7 @@ module.exports = function (obj, ctx) {
   ctx.queue.add({
     层: ctx.queue.LAYER.ui,
     draw: function (c) {
+      if (ctx.可见 && !ctx.可见(obj)) return;
       ctx.drawFrame(c, asset, 'default', obj.rect);
     },
   });

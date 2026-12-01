@@ -26,6 +26,8 @@ module.exports = function (obj, ctx) {
 
     // 帧在**画的时候**才读：按压换帧那种事由接线去改 obj.帧，这里不判断
     draw: function (c) {
+      if (ctx.可见 && !ctx.可见(obj)) return;
+
       var frame = String(obj['帧'] === undefined || obj['帧'] === null ? '' : obj['帧']).trim();
 
       // 写了 帧序列 就按时间轮播（篝火这种序列帧）
