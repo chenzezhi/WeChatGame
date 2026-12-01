@@ -123,4 +123,9 @@ module.exports = [
     名字: 'step',
     路径: 'public/assets/music/walk.mp3',
   },
+  {
+    类型: 'audio',
+    名字: 'bgm1',
+    路径: 'public/assets/music/bgm1.mp3',
+  },
 ];

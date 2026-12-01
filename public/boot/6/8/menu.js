@@ -74,12 +74,14 @@ function setValue(key, v) {
   applyVolume();
 }
 
-// 把音量刷到素材上（现在只有音效，音乐以后加了同样走这里）
+// 把音量刷下去：音效一个值，音乐交给 6/14 的 BGM 模块
 function applyVolume() {
   var k;
 
   for (k in assets) {
     if (!Object.prototype.hasOwnProperty.call(assets, k)) continue;
+    if (k === 'bgm1') continue;          // 音乐不归这里管
+
     var a = assets[k];
     if (!a || !a.audio) continue;
 
@@ -89,6 +91,8 @@ function applyVolume() {
       // 有的音频对象不给设，忽略
     }
   }
+
+  hooks.emit('音量:音乐', music);
 }
 
 // ── 开关

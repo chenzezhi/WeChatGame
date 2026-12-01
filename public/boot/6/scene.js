@@ -64,6 +64,9 @@ watch.onReady('files', function () {
         // 子步骤 13 声音：事件 → 音效
         require('./13/sound.js');
 
+        // 子步骤 14 背景音乐
+        require('./14/bgm.js');
+
         // 通知外面：场景好了，可以启动循环
         watch.mark('scene');
       } catch (e) {
