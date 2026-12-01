@@ -43,6 +43,14 @@ hooks.on('到达格子', function (n) {
   }
 });
 
+// 取一个数据字段，空和 "-" 都算没写
+// 为什么要这一步：模板默认值就是 "-"，而 "-" 在 JS 里是真值，
+// 直接 if (obj.xxx) 判断会把"没写"当成"写了"
+function textOf(v) {
+  var s = String(v === undefined || v === null ? '' : v).trim();
+  return s === '-' ? '' : s;
+}
+
 // 按名字找界面对象
 // 拿不到就返回 null：按压反应不该因为少一个对象就崩
 function findObject(name) {
@@ -55,12 +63,15 @@ function findObject(name) {
 // 数据里写了 按下帧 的才有反应，没写的按下去什么都不变
 hooks.on('按下', function (e) {
   var o = findObject(e.名字);
+  if (!o) return;
 
-  if (!o || !o['按下帧']) return;
+  // 必须走 textOf：没写 按下帧 的对象（默认 "-"）按下去什么都不该变
+  var next = textOf(o['按下帧']);
+  if (!next) return;
 
   // 记住原来那张，松开时还回去（只记一次，连按不会丢原帧）
   if (o['按下前'] === undefined) o['按下前'] = o['帧'];
-  o['帧'] = o['按下帧'];
+  o['帧'] = next;
 });
 
 // 恢复原帧：抬起和取消都是这一件事
