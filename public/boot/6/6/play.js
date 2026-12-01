@@ -246,11 +246,12 @@ function paint() {
     var dragging = drag && drag.来源 === '商店' && drag.序号 === n;
 
     if (!dragging) {
+      // 卡牌占满卡位；价格由 drawCard 画在卡位**外面**下方，不跟图标抢地方
       card.rect = {
         x: slot.rect.x,
         y: slot.rect.y,
         w: slot.rect.w,
-        h: slot.rect.h * 0.84,
+        h: slot.rect.h,
       };
     }
 
@@ -398,6 +399,7 @@ function placeOnCell(slotIndex, cell) {
 
   syncLabels();
   paint();
+  hooks.emit('买下', cell);
 
   console.log('[shop] ' + card['名字'] + ' → 格子 ' + cell + '，等级 ' + targetLevel +
     '，银币 ' + coins);
@@ -558,7 +560,7 @@ function onRelease(e) {
         x: slots[d.序号].rect.x,
         y: slots[d.序号].rect.y,
         w: slots[d.序号].rect.w,
-        h: slots[d.序号].rect.h * 0.84,
+        h: slots[d.序号].rect.h,
       };
     }
 
@@ -616,6 +618,27 @@ function gridWeapon(cell) {
   return gridWeapons[cell] || null;
 }
 
+// 往某个卡位上直接放一张卡（抽奖用）
+// index - 0~2；price 传 0 表示这张是白给的
+function setSlotCard(index, name, level, price) {
+  if (index < 0 || index >= shopCards.length) return false;
+
+  var card = makeCard(name, level);
+  if (!card) return false;
+
+  card['价格'] = (price === undefined || price === null) ? card['价格'] : price;
+  shopCards[index] = card;
+  paint();
+  return true;
+}
+
+// 卡位上的卡名/等级（抽奖判定豹子要用）
+function slotInfo(index) {
+  var card = shopCards[index];
+  if (!card || card.sold) return null;
+  return { 名字: card['名字'], 等级: card['等级'] };
+}
+
 // ── 接线
 
 hooks.on('点击刷新', refresh);
@@ -648,5 +671,8 @@ module.exports = {
   coin: function () { return coins; },
   price: refreshPrice,
   gridWeapon: gridWeapon,
+  setSlotCard: setSlotCard,
+  slotInfo: slotInfo,
+  weaponNames: weaponNames,
   slots: slots,
 };

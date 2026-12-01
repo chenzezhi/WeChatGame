@@ -162,7 +162,7 @@ step "5/6 准备上传目录"
 # 而且 proot 只把 Termux 的 $HOME 映射为容器 /root，
 # 项目在 /storage 下的话容器里根本看不见，必须先复制。
 # 复制时排除：脚本目录（含私钥）和各种开发残留
-EXCLUDE="script node_modules backup .git .wx-tmp docs others"
+EXCLUDE="script node_modules backup .git .wx-tmp docs others test test-* MyGame3 old reference 参考 旧项目"
 
 is_excluded() {
   local name="$1" e

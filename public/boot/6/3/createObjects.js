@@ -257,12 +257,26 @@ function drawPlayer(ctx) {
   var w = screen.px(PLAYER_W, 'x');
   var h = w * (girl.img.height || 1) / (girl.img.width || 1);
 
+  // 待机/走路的小动作：上下浮动 + 左右微摆（旧项目 player.js 的 bob / sway）
+  var t = Date.now();
+  var bob = Math.sin(t / 520 * Math.PI * 2) * h * 0.06;
+  var sway = Math.sin(t / 760 * Math.PI * 2) * 4 * Math.PI / 180;
+
+  var cx = screen.px(player.x, 'x');
+  var feet = screen.px(player.y, 'y');
+
+  ctx.save();
+  ctx.translate(cx, feet - bob);
+  ctx.rotate(sway);
+
   drawFrame(ctx, girl, 'default', {
-    x: screen.px(player.x, 'x') - w / 2,   // 以格心为中心
-    y: screen.px(player.y, 'y') - h,       // 以脚底对齐格心
+    x: -w / 2,
+    y: -h,
     w: w,
     h: h,
   });
+
+  ctx.restore();
 }
 
 // 画屏幕日志：贴在最上面一层

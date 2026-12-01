@@ -1,16 +1,26 @@
-# 旧项目拷贝：只在本地参考，不进版本库（几 MB 素材，推上去必超时）
+# ── 参考用的旧项目：只放本地给我读，永远不进版本库、不参与上传
 test/
+test-*/
+MyGame3/
+old/
+reference/
+参考/
+旧项目/
 
-# 依赖与构建产物
+# ── 依赖与构建产物
 node_modules/
 dist/
 miniprogram_npm/
 
-# 日志（脚本自己写）
+# ── 日志（脚本自己写）
 script/检查日志.txt
 script/模拟运行日志.txt
 *.log
 
-# 系统垃圾
+# ── 系统垃圾
 .DS_Store
 Thumbs.db
+
+# ── 私密文件：token / 私钥，绝对不能进库
+script/*.key
+.env

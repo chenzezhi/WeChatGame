@@ -110,7 +110,7 @@ function drawCard(c, ctx, card, rect) {
 
   // 画在卡牌**外边**的下面：从卡底再往下让一点，不占卡自己的格子
   var ph = rect.h * PRICE_H;
-  var rowY = rect.y + rect.h + rect.h * 0.02;
+  var rowY = rect.y + rect.h + rect.h * 0.06;   // 卡位外面下方，留一点缝
   var iconX = rect.x + rect.w * PRICE_X;
 
   paint(c, ctx, card['价格图'] || '银币', '-', {

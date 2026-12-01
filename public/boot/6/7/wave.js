@@ -41,6 +41,9 @@ var gapMs = 1000;
 var hpPulseT = 0;
 var bossBannerAt = -1;
 var speedBoost = { mul: 1, left: 0 };
+
+// 缩放过渡：开始战斗时 1 → battleZoom（600ms），结束时缩回 1（300ms）
+var zoom = { 从: 1, 到: 1, t: 0, 时长: 0 };
 var lastFire = [];            // 格号 → 上次发射时间
 
 // 篝火中心与半径（旧项目：受击半径 = 格子宽 × campfireRadiusRatio）
@@ -138,6 +141,12 @@ function dist(a, b) {
   var dx = a.x - b.x;
   var dy = a.y - b.y;
   return Math.sqrt(dx * dx + dy * dy);
+}
+
+// 当前缩放倍数（过渡要用它当起点）
+function 当前缩放() {
+  var z = runtime.get('缩放');
+  return (z && z.倍数 > 0) ? z.倍数 : 1;
 }
 
 function syncHp() {
@@ -255,11 +264,8 @@ function startWave() {
   bullets = [];
   bossBannerAt = -1;
 
-  runtime.set('缩放', {
-    倍数: COMBAT.battleZoom || 0.5,
-    x: screen.screenW / 2,
-    y: screen.screenH * fireCenter.y,
-  });
+  // 开始战斗的动画：画面在 600ms 内缩到 battleZoom
+  zoom = { 从: 1, 到: COMBAT.battleZoom || 0.5, t: 0, 时长: 600 };
 
   console.log('[wave] 第 ' + n + ' 波开始，共 ' + p.length + ' 只，间隔 ' + gapMs);
 }
@@ -271,12 +277,13 @@ function endWave(win) {
   plan = [];
   speedBoost = { mul: 1, left: 0 };
 
-  runtime.set('缩放', { 倍数: 1, x: 0, y: 0 });
+  zoom = { 从: 当前缩放(), 到: 1, t: 0, 时长: 300 };
 
   if (!win) {
     hp = COMBAT.cellHp;
     syncHp();
     console.log('[wave] 篝火耐久归零，判负，耐久回满');
+    hooks.emit('战斗失败', wave);
     return;
   }
 
@@ -303,6 +310,7 @@ function killMonster(m) {
   var bonus = m.银币 > 0 ? m.银币 + Math.max(0, wave - 1) : 0;
 
   if (bonus > 0) play.addCoin(bonus);
+  hooks.emit('击杀', m);
 }
 
 // ── 每帧
@@ -323,6 +331,23 @@ function step(dt) {
   if (bossBannerAt >= 0) {
     var bt = time - bossBannerAt;
     if (bt > (ART.bannerMs || 3000)) bossBannerAt = -1;
+  }
+
+  // 缩放过渡：缓出，开始战斗 600ms 缩到 battleZoom，结束 300ms 缩回 1
+  if (zoom.时长 > 0) {
+    zoom.t += dt;
+
+    var zp = Math.min(1, zoom.t / zoom.时长);
+    var ze = zp * (2 - zp);
+    var zk = zoom.从 + (zoom.到 - zoom.从) * ze;
+
+    runtime.set('缩放', {
+      倍数: zk,
+      x: screen.screenW / 2,
+      y: screen.screenH * fireCenter.y,
+    });
+
+    if (zp >= 1) zoom.时长 = 0;
   }
 
   if (!fighting) return;
@@ -363,6 +388,7 @@ function step(dt) {
         hp -= m.伤害;
         hpPulseT = 260;
         syncHp();
+        hooks.emit('篝火被击', m);
 
         if (hp <= 0) {
           hp = 0;
@@ -464,6 +490,7 @@ function fireFromCell(cell, dt) {
   }
 
   lastFire[cell] = now;
+  hooks.emit('发射', def);
 }
 
 function updateBullets(dt) {
@@ -535,6 +562,7 @@ function updateBullets(dt) {
 
         m2.生命 -= b.伤害;
         hitFeedback(m2, 0, 0);
+        hooks.emit('命中', m2);
 
         if (m2.生命 <= 0) killMonster(m2);
       }
@@ -559,6 +587,7 @@ function updateBullets(dt) {
       if (len <= hitR + stepLen) {
         t.生命 -= b.伤害;
         hitFeedback(t, dx / len, dy / len);
+        hooks.emit('命中', t);
 
         if (t.生命 <= 0) killMonster(t);
 
@@ -760,6 +789,7 @@ hooks.on('重新开始', function () {
   plan = [];
   speedBoost = { mul: 1, left: 0 };
   bossBannerAt = -1;
+  zoom = { 从: 1, 到: 1, t: 0, 时长: 0 };
   runtime.set('缩放', { 倍数: 1, x: 0, y: 0 });
   syncHp();
 });

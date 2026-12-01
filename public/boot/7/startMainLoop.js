@@ -86,6 +86,10 @@ function frame() {
   // 切后台回来间隔可能很大，钳住，避免单位瞬移
   if (dt > MAX_DT) dt = MAX_DT;
 
+  // 时间倍率（HUD 的速度按钮写的）：只是把 dt 放大，逻辑一行都不用改
+  var mul = Number(runtime.get('时间倍率')) || 1;
+  if (mul > 0 && mul !== 1) dt = dt * mul;
+
   var ctx = runtime.get('ctx');
   var scene = runtime.get('scene');
 

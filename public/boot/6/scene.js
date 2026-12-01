@@ -52,6 +52,18 @@ watch.onReady('files', function () {
         // 子步骤 9 地图装饰：沿边缘随机撒树
         require('./9/scenery.js');
 
+        // 子步骤 10 HUD：波次 + 速度按钮
+        require('./10/hud.js');
+
+        // 子步骤 11 宝箱抽奖
+        require('./11/chest.js');
+
+        // 子步骤 12 覆盖层：失败提示 + 重新开始
+        require('./12/overlay.js');
+
+        // 子步骤 13 声音：事件 → 音效
+        require('./13/sound.js');
+
         // 通知外面：场景好了，可以启动循环
         watch.mark('scene');
       } catch (e) {
