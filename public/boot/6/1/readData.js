@@ -14,6 +14,7 @@ var tableToObjects = require('../../../support/tableToObjects.js');
 var expandRows = require('../../../support/expandRows.js');
 var expandAlias = require('../../../support/expandAlias.js');
 var textToObject = require('../../../support/textToObject.js');
+var readText = require('../../../support/readText.js');
 var splitAtlas = require('../../../support/splitAtlas.js');
 
 /* ==================== 约定 ====================
@@ -42,7 +43,7 @@ var ATLAS_FILE = '../../../../config/atlas/gameMap.js';
 var ALIAS = {};
 
 try {
-  ALIAS = textToObject.parse(textToObject.load(ALIAS_FILE) && require('../../../support/readText.js').load(ALIAS_FILE));
+  ALIAS = textToObject.parse(readText.load(ALIAS_FILE));
 } catch (e) {
   ALIAS = {};
 }
@@ -60,12 +61,17 @@ function num(v, d) {
 // label - 报错时显示的名字
 // 返回 [{ 列名: 值 }, …]；读不到就返回空数组
 function readTable(path, label) {
+  var rows;
+
   try {
-    return tableToObjects.toObjects(textToRows.load(path));
+    rows = textToRows.load(path);
   } catch (e) {
     console.error('[data] ' + label + '读不到：' + ((e && (e.errMsg || e.message)) || e));
     return [];
   }
+
+  expandAlias(rows, ALIAS);
+  return tableToObjects.toObjects(rows);
 }
 
 // 读对象表：读 → 展开 → 转对象
@@ -82,6 +88,7 @@ function readObjects(path, label) {
     return [];
   }
 
+  expandAlias(rows, ALIAS);
   return tableToObjects.toObjects(expandRows.expand(rows));
 }
 
