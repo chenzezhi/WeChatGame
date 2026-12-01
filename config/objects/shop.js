@@ -85,8 +85,6 @@ module.exports = [
     文字: '刷新',
     点击: '点击刷新',
 
-    // 按下去换成这张（图集里 brn_refresh 是旋转存的，drawFrame 会转回来）
-    按下帧: 'brn_refresh_m3',
   },
 
   // 开始战斗按钮：现在用整张 战斗.png，高会被它的比例拉长

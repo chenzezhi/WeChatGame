@@ -1,6 +1,6 @@
 [模拟] 屏幕 412x915 dpr2
 [模拟] 开始跑启动链
-  [data] 对象 17 个（board 1，player 1，image 5，audio 1，shop 1，box 3，slot 5），图集 37 帧
+  [data] 对象 46 个（board 1，player 1，image 19，audio 1，shop 1，box 3，slot 5，card 15），图集 228 帧
   [boxes] 屏幕 412x915，短边 412
   [boxes] shop → 0,641 412x412
   [boxes] title → 21,599 371x91
@@ -16,6 +16,6 @@
   [scene] 可点 14 处
   [wire] 接线：到达格子 → 走路音效；按下/抬起 → 按压换帧；点击 → 日志
   [touch] 可点 14 处
-  [assets] 载入 6 个：step,bg,girl,map,shopBg,战斗
+  [assets] 载入 20 个：step,map,道具,怪物,场景,篝火,bg,girl,shopBg,战斗,银币,金币,生命值,齿轮,返回,叉1,叉2,菜单背景,音乐图标,音效图标
 [模拟] 跑了 60 帧，绘制 960 次
 [模拟] ✅ 跑通

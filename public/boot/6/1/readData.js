@@ -31,7 +31,8 @@ var OBJECT_INDEX = '../../../../config/objects/index.js';
 var OBJECT_LIST = 'config/objects/list.txt';
 var TEMPLATE_FILE = 'config/templates.txt';
 var ALIAS_FILE = 'config/alias.txt';
-var ATLAS_FILE = '../../../../config/atlas/gameMap.js';
+var ATLAS_INDEX = '../../../../config/atlas/index.js';
+var ATLAS_FILE = '../../../../config/atlas/gameMap.js';   // 没有注册表时的兜底
 
 // 读模板：类型 → { 字段: 默认值 }
 // 类型写 * 的是公共字段
@@ -189,14 +190,58 @@ var TEMPLATES = readTemplates();
 // 文本表走管道，对象表直接套模板；两边的行合成同一个数组
 var ROWS = readAllTables(TEMPLATES).concat(readObjectTables(TEMPLATES));
 
-// 图集：不是表格，走原来的路
-var FRAMES = {};
+// 读图集：注册表里每一项，值可能是模块（已经解析好），也可能是 json 路径
+// 帧全部合并进同一个表：别处只认 帧名，不关心它来自哪个图集
+// 返回 { 帧名: { x, y, w, h, rotated } }
+function readAtlases() {
+  var out = {};
+  var tables;
+  var name;
 
-try {
-  FRAMES = splitAtlas.parse(require(ATLAS_FILE));
-} catch (e) {
-  console.error('[data] 图集读不到：' + ((e && e.message) || e));
+  try {
+    tables = require(ATLAS_INDEX);
+  } catch (e) {
+    // 没有注册表：退回单个图集
+    try {
+      return splitAtlas.parse(require(ATLAS_FILE));
+    } catch (e2) {
+      console.error('[data] 图集读不到：' + ((e2 && e2.message) || e2));
+      return out;
+    }
+  }
+
+  for (name in tables) {
+    if (!Object.prototype.hasOwnProperty.call(tables, name)) continue;
+
+    var src = tables[name];
+    var data = src;
+    var frames;
+    var k;
+
+    // 字符串 = 运行时读文本再解析（小程序端的 require 不认拼出来的路径）
+    if (typeof src === 'string') {
+      try {
+        data = JSON.parse(readText.load(src));
+      } catch (e3) {
+        console.error('[data] 图集读不到：' + name + ' → ' + src + '：' + ((e3 && e3.message) || e3));
+        continue;
+      }
+    }
+
+    frames = splitAtlas.parse(data);
+
+    for (k in frames) {
+      if (!Object.prototype.hasOwnProperty.call(frames, k)) continue;
+      if (out[k]) console.error('[data] 帧名重复：' + k + '（来自图集 ' + name + '）');
+      out[k] = frames[k];
+    }
+  }
+
+  return out;
 }
+
+// 图集：不是表格，走注册表
+var FRAMES = readAtlases();
 
 runtime.set('data', {
   rows: ROWS,

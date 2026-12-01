@@ -20,4 +20,5 @@ module.exports = {
   asset: require('./asset.js'),     // 素材：名字 → 文件路径
   shop: require('./shop.js'),       // 商店：面板 + 标题 + 两个栏 + 两个按钮
   slots: require('./slots.js'),     // 卡槽：商店中间三格
+  cards: require('./cards.js'),     // 卡池：刷新时抽的武器（不会自己画）
 };
