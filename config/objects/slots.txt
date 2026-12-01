@@ -1,2 +1,2 @@
 # 类型 名字 父 宽 图 帧 点击 外边距
-slot slot1,slot2,slot3 shop 0.28 map gridBg1 卡牌 0.03
+slot slot1,slot2,slot3 卡槽栏 0.28 map gridBg1 卡牌 0.03

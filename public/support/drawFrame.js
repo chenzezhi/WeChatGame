@@ -36,6 +36,13 @@ function drawFrame(ctx, asset, frameName, dest) {
   var f = asset.frames[frameName] || asset.frames.default;
   if (!f) return;
 
+  // 旋转存进去的帧：按矩形直接裁会画成乱的
+  // 暂时不支持还原旋转，报警并跳过，别让人对着乱图猜
+  if (f.rotated) {
+    console.error('[drawFrame] 帧「' + frameName + '」是旋转存的，暂不支持，换一个帧');
+    return;
+  }
+
   ctx.drawImage(asset.img, f.x, f.y, f.w, f.h, dest.x, dest.y, dest.w, dest.h);
 }
 
