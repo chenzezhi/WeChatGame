@@ -35,7 +35,8 @@ var splitAtlas = require('../../../support/splitAtlas.js');
 var BOARD_FILE = 'config/boards.txt';
 var ASSETS_FILE = 'config/assets.txt';
 var PLAYER_FILE = 'config/player.txt';
-var OBJECT_FILE = 'config/objects.txt';
+var OBJECT_DIR = 'config/objects';
+var OBJECT_LIST = 'config/objects/list.txt';
 var ALIAS_FILE = 'config/alias.txt';
 var ATLAS_FILE = '../../../../config/atlas/gameMap.js';
 
@@ -74,22 +75,51 @@ function readTable(path, label) {
   return tableToObjects.toObjects(rows);
 }
 
-// 读对象表：读 → 展开 → 转对象
-// path  - 包内相对路径
-// label - 报错时显示的名字
-// 返回 对象数组；名称列有几个值就展开成几行
-function readObjects(path, label) {
+// 读一张对象表：读 → 别名 → 展开 → 转对象
+// path - 包内相对路径
+// 返回 对象数组；读不到返回空数组
+function readOneObjectTable(path) {
   var rows;
 
   try {
     rows = textToRows.load(path);
   } catch (e) {
-    console.error('[data] ' + label + '读不到：' + ((e && (e.errMsg || e.message)) || e));
+    console.error('[data] 对象表读不到：' + path + '：' +
+      ((e && (e.errMsg || e.message)) || e));
     return [];
   }
 
   expandAlias(rows, ALIAS);
   return tableToObjects.toObjects(expandRows.expand(rows));
+}
+
+// 按 list.txt 里登记的名字，把所有对象表读出来合成一个数组
+// 加一张对象表 = 目录里建文件 + list.txt 加一行，代码不动
+// 返回 对象数组（多张表按登记顺序拼在一起）
+function readObjectTables() {
+  var list;
+
+  try {
+    list = textToRows.load(OBJECT_LIST);
+  } catch (e) {
+    console.error('[data] 对象表清单读不到：' + OBJECT_LIST);
+    return [];
+  }
+
+  var out = [];
+  var i;
+
+  // 第 0 行是表头，从第 1 行开始是登记项
+  for (i = 1; i < list.length; i++) {
+    var row = list[i];
+    var name = row && row[0] ? String(row[0]).trim() : '';
+    if (!name) continue;
+
+    var part = readOneObjectTable(OBJECT_DIR + '/' + name + '.txt');
+    for (var k = 0; k < part.length; k++) out.push(part[k]);
+  }
+
+  return out;
 }
 
 // 棋盘表 → { grid, area }
@@ -169,7 +199,7 @@ function readAtlas() {
 var BOARD = parseBoard(readTable(BOARD_FILE, '棋盘'));
 var ASSET_LIST = parseAssets(readTable(ASSETS_FILE, '素材清单'));
 var PLAYER = parsePlayer(readTable(PLAYER_FILE, '人物'));
-var OBJECTS = readObjects(OBJECT_FILE, '对象表');
+var OBJECTS = readObjectTables();
 var FRAMES = readAtlas();
 
 runtime.set('data', {
