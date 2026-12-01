@@ -79,6 +79,55 @@ function boardArea(grid, area) {
   return { x: left, y: top, w: w, h: h };
 }
 
+// 按父子层级重排：父在子前，兄弟保持数据顺序（先序遍历）
+// 为什么要这一步：队列同层是"后加的盖在上面"，所以画顺序 = 造的顺序。
+// 父必须画在子底下（底图不能被自己装的卡槽盖住），这件事由这里保证，
+// 不靠人在表里排版；跨表也成立（父在 A 表、子在 B 表也没关系）。
+// objs - 界面对象数组
+// 返回 重排后的数组（新数组，不改原数组顺序）
+function preorder(objs) {
+  var byName = {};
+  var kids = {};
+  var i;
+
+  for (i = 0; i < objs.length; i++) byName[objs[i]['名字']] = objs[i];
+
+  for (i = 0; i < objs.length; i++) {
+    var p = objs[i]['父'] || '-';
+
+    // 父不是界面对象（棋盘、人物之类）就当挂在屏幕上
+    if (!byName[p]) p = '-';
+
+    if (!kids[p]) kids[p] = [];
+    kids[p].push(objs[i]);
+  }
+
+  var out = [];
+
+  // 走一遍：父先入队，再往下走子
+  function walk(name) {
+    var list = kids[name];
+    if (!list) return;
+
+    for (var k = 0; k < list.length; k++) {
+      var o = list[k];
+
+      // 父子互相引用时防止绕死
+      if (o.__done) continue;
+      o.__done = true;
+
+      out.push(o);
+      walk(o['名字']);
+    }
+  }
+
+  walk('-');
+
+  for (i = 0; i < objs.length; i++) delete objs[i].__done;
+
+  return out;
+}
+
 // 从统一的对象数组里挑出某一类型的第一个
 // rows - 对象数组
 // type - 类型名
@@ -433,6 +482,9 @@ function create() {
   for (var ri = 0; ri < rows.length; ri++) {
     if (dispatch.has(rows[ri]['类型'])) objs.push(rows[ri]);
   }
+
+  // 父先子后：画顺序 = 造的顺序，底图永远在自己的内容底下
+  objs = preorder(objs);
   var ctx = {
     screen: screen,
     assets: assets,
