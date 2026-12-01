@@ -5,27 +5,21 @@
  *
  * 把屏幕上一块矩形区域切成若干小块，告诉每一块的左上角和宽高。
  * 只算几何：不画、不认识内容、不认识数据类型。
+ * 单位无关：传比例就是比例，传像素就是像素，只做加减乘。
  * ==============================================*/
 
 /* ==================== 用法 ====================
  * var layout = require('./layout.js');
  *
- * 区域（比例坐标，0~1，原点左上）
- *     { x: 0.1, y: 0.2, w: 0.8, h: 0.4 }
+ * 切成 3 行 4 列，带格间距
+ *     layout.grid({x:0,y:0,w:1,h:1}, 3, 4, 0.15)   → 12 个矩形
  *
- * 切成 3 行 4 列
- *     var blocks = layout.grid(area, 3, 4);   → 12 个矩形
- *
- * 带格间距（0.15 = 每格缩进一成半，格子之间就出现缝）
- *     var blocks = layout.grid(area, 3, 4, 0.15);
- *
- * 每块长这样
- *     { x: 0.1, y: 0.2, w: 0.2, h: 0.1333 }
- *
- * 以后加模式 = 加函数，不改 grid
- *     layout.row(area, 3)      竖排三块
- *     layout.column(area, 3)   横排三块
- *     layout.free(list)        原样返回
+ * 把一串东西排成一行，靠内容自己撑出总尺寸
+ *     layout.pack([
+ *       { 主: 100, 交叉: 80, 边距: 6 },
+ *       { 主: 100, 交叉: 80, 边距: 6 },
+ *     ], { 方向: '横', 内边距: 8 })
+ *     → { rects: [{x:8,y:8,...}, {x:114,y:8,...}], w: 222, h: 96 }
  * ==============================================*/
 
 /* ==================== 约定 ====================
@@ -35,7 +29,7 @@
  * 只在区域内部切：不越界、不重叠、不留缝
  * 区域宽或高不是正数 → 返回空数组
  * 行或列不是正整数   → 返回空数组（小数按 floor 取整）
- * 间距是“占每格的比例”，不是绝对尺寸：0.1 = 每格缩进 5%，合计留出 10% 的缝
+ * 间距是"占每格的比例"，不是绝对尺寸：0.1 = 每格缩进 5%，合计留出 10% 的缝
  * 间距大于 0.9 时按 0.9 算，不会把格子缩没
  * ==============================================*/
 
@@ -85,65 +79,50 @@ function grid(area, rows, cols, gap) {
   return out;
 }
 
-// 把区域按一个方向排成一串，带内边距和元素之间的边距
-// area  - 区域 { x, y, w, h }，比例坐标
-// items - [{ 尺寸, 外边距 }]，尺寸/外边距都是比例
-//          尺寸：沿排列方向的长度占区域的比例
-//          外边距：占区域**主方向**长度的比例，缺省 0
-// opts  - { 方向: '横' | '竖', 内边距: 比例, 边距模式: 0 | 1 }
-// 返回 { x, y, w, h } 的数组，顺序和 items 一致
-//
-// 边距模式（相邻两个间距怎么算）：
-//   0  取两者大的那个（默认，跟网页 margin 重叠一样）
-//   1  两个相加
-// 这个模式对内边距和外边距一视同仁：边缘处也算"内边距 vs 外边距"
-function flow(area, items, opts) {
-  var out = [];
-  if (!area || !(area.w > 0) || !(area.h > 0) || !items || !items.length) return out;
-
+// 把一串东西沿一个方向排开，顺便算出内容占了多大
+// items - [{ 主: 主方向长度, 交叉: 交叉方向长度, 边距: 外边距 }]，单位任意
+// opts  - { 方向: '横' | '竖', 内边距, 交叉内边距, 边距模式: '0' | '1' }
+//           交叉内边距不写就跟 内边距 一样
+//           边距模式 0 取两者大的（默认，像网页 margin 重叠），1 两个相加
+// 返回 { rects: [{x, y, w, h}], w, h }
+//      原点在内容左上角（不含容器位置），w/h 是内容撑出来的总尺寸
+function pack(items, opts) {
   opts = opts || {};
 
-  var row = opts.方向 !== '竖';                              // 默认横排
+  var row = opts.方向 !== '竖';
   var pad = (opts.内边距 > 0) ? opts.内边距 : 0;
-  var sum = String(opts.边距模式) === '1';                    // 0 取最大，1 叠加
+  var padCross = (opts.交叉内边距 === undefined) ? pad
+    : ((opts.交叉内边距 > 0) ? opts.交叉内边距 : 0);
+  var sum = String(opts.边距模式) === '1';
 
-  // 主方向：横排是宽，竖排是高
-  var mainStart = row ? area.x : area.y;
-  var mainLen = row ? area.w : area.h;
-
-  // 交叉方向：内边距直接缩进去，两种模式一样
-  var crossLen0 = row ? area.h : area.w;
-  var crossStart = (row ? area.y : area.x) + crossLen0 * pad;
-  var crossLen = crossLen0 * (1 - pad * 2);
-
-  var padMain = mainLen * pad;   // 内边距在主方向上占的长度
-
-  var pos = mainStart;
-  var prev = padMain;            // 起点把内边距当成"前一个间距"
+  var out = [];
+  var crossMax = 0;
+  var pos = pad;
+  var prev = pad;   // 起点把内边距当成"前一个间距"
   var i;
 
-  for (i = 0; i < items.length; i++) {
-    var size = mainLen * (items[i].尺寸 || 0);
-    var margin = mainLen * (items[i].外边距 || 0);
+  for (i = 0; i < (items || []).length; i++) {
+    var it = items[i];
+    var margin = (it.边距 > 0) ? it.边距 : 0;
 
     // 相邻两个间距怎么算：模式对内边距和外边距一视同仁
-    var gap = sum ? (prev + margin) : Math.max(prev, margin);
-    pos += gap;
+    pos += sum ? (prev + margin) : Math.max(prev, margin);
 
-    if (row) {
-      out.push({ x: pos, y: crossStart, w: size, h: crossLen });
-    } else {
-      out.push({ x: crossStart, y: pos, w: crossLen, h: size });
-    }
+    if (row) out.push({ x: pos, y: padCross, w: it.主, h: it.交叉 });
+    else out.push({ x: padCross, y: pos, w: it.交叉, h: it.主 });
 
-    pos += size;
+    pos += it.主;
     prev = margin;
+    if (it.交叉 > crossMax) crossMax = it.交叉;
   }
 
-  return out;
+  var main = pos + pad;
+  var cross = crossMax + padCross * 2;
+
+  return row ? { rects: out, w: main, h: cross } : { rects: out, w: cross, h: main };
 }
 
 module.exports = {
   grid: grid,
-  flow: flow,
+  pack: pack,
 };
