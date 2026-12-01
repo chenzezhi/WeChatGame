@@ -43,6 +43,39 @@ hooks.on('到达格子', function (n) {
   }
 });
 
+// 按名字找界面对象
+// 拿不到就返回 null：按压反应不该因为少一个对象就崩
+function findObject(name) {
+  var scene = runtime.get('scene') || {};
+  var map = scene.objects;
+  return (map && name) ? (map[name] || null) : null;
+}
+
+// 按下去 → 换成「按下帧」；松开或手指滑走 → 换回原帧
+// 数据里写了 按下帧 的才有反应，没写的按下去什么都不变
+hooks.on('按下', function (e) {
+  var o = findObject(e.名字);
+
+  if (!o || !o['按下帧']) return;
+
+  // 记住原来那张，松开时还回去（只记一次，连按不会丢原帧）
+  if (o['按下前'] === undefined) o['按下前'] = o['帧'];
+  o['帧'] = o['按下帧'];
+});
+
+// 恢复原帧：抬起和取消都是这一件事
+function releaseFrame(e) {
+  var o = findObject(e.名字);
+
+  if (!o || o['按下前'] === undefined) return;
+
+  o['帧'] = o['按下前'];
+  o['按下前'] = undefined;
+}
+
+hooks.on('抬起', releaseFrame);
+hooks.on('取消', releaseFrame);
+
 // 点格子 → 记一笔。以后改成“人物走过去”只需换这一行
 hooks.on('点击格子', function (e) {
   logTap('点到格子', e);
@@ -63,4 +96,4 @@ hooks.on('点击开始战斗', function (e) {
   logTap('开始战斗', e);
 });
 
-console.log('[wire] 接线：到达格子 → 走路音效；点击格子 / 卡槽 / 按钮 → 日志');
+console.log('[wire] 接线：到达格子 → 走路音效；按下/抬起 → 按压换帧；点击 → 日志');
