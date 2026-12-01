@@ -21,11 +21,13 @@ const path = require('path');
 
 const OBJECTS = 'config/objects.txt';
 const ASSETS = 'config/assets.txt';
+const ALIAS = 'config/alias.txt';
 
 // 读一张表 → 对象数组；读不到返回 null
-// root - 项目根
-// rel  - 项目相对路径
-function readTable(root, rel) {
+// root  - 项目根
+// rel   - 项目相对路径
+// alias - 别名表，管道最前面那一层，必须和运行时一致
+function readTable(root, rel, alias) {
   let txt;
   try {
     txt = fs.readFileSync(path.join(root, rel), 'utf8');
@@ -33,12 +35,26 @@ function readTable(root, rel) {
     return null;
   }
 
-  // 用运行时那三个工具，规则只有一份
+  // 用运行时那几个工具，规则只有一份
   const textToRows = require(path.join(root, 'public/support/textToRows.js'));
   const tableToObjects = require(path.join(root, 'public/support/tableToObjects.js'));
   const expandRows = require(path.join(root, 'public/support/expandRows.js'));
+  const expandAlias = require(path.join(root, 'public/support/expandAlias.js'));
 
-  return tableToObjects.toObjects(expandRows.expand(textToRows.parse(txt)));
+  const rows = textToRows.parse(txt);
+  expandAlias(rows, alias);
+
+  return tableToObjects.toObjects(expandRows.expand(rows));
+}
+
+// 读别名表；读不到就是空表
+function readAlias(root) {
+  try {
+    const textToObject = require(path.join(root, 'public/support/textToObject.js'));
+    return textToObject.parse(fs.readFileSync(path.join(root, ALIAS), 'utf8'));
+  } catch (e) {
+    return {};
+  }
 }
 
 // 从一行数据里取某个字段，去掉首尾空格
@@ -50,8 +66,9 @@ function field(o, name) {
 module.exports = function (ctx) {
   const out = [];
 
-  const objects = readTable(ctx.root, OBJECTS);
-  const assets = readTable(ctx.root, ASSETS);
+  const alias = readAlias(ctx.root);
+  const objects = readTable(ctx.root, OBJECTS, alias);
+  const assets = readTable(ctx.root, ASSETS, alias);
 
   // 表都没有就不用查了
   if (!objects || !assets) return out;
