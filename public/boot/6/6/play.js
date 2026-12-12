@@ -492,9 +492,11 @@ function overTrash(px, py) {
   return px >= t.x && px <= t.x + t.w && py >= t.y && py <= t.y + t.h;
 }
 
+// 悬停反馈：换垃圾桶图标的帧（recycle_1 常态 / recycle2 悬停），两个都是图集里真有的
 function setTrashHot(hot) {
-  if (!trashBase) return;
-  trashBase['帧'] = hot ? 'circleNoBg1' : 'circleOkBg1';
+  var icon = objects['垃圾桶图标'];
+  if (!icon) return;
+  icon['帧'] = hot ? 'recycle2' : 'recycle_1';
 }
 
 function onDragMove(e) {

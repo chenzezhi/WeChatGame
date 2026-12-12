@@ -19,7 +19,8 @@ var hooks = require('../../../support/hooks.js');
 var tick = require('../../../support/tick.js');
 var anim = require('../../../support/anim.js');
 var world = require('../../../support/world.js');
-var boxes = require('../../../support/boxes.js');
+var place = require('../../../support/place.js');
+var tables = require('../../../support/tables.js');   // 盒子模型那一层不调用了，直接按屏幕比例摆
 var dispatch = require('../../../support/dispatch.js');
 require('./kinds/index.js');   // 登记各类型，副作用
 
@@ -545,7 +546,7 @@ function create() {
     return null;
   }
 
-  boxes.build(objs, screen.screenW, screen.screenH, aspectOf);
+  place.build(tables.get('布局'), objs, aspectOf);   // 键名从表来，工具里不写死
 
   for (var oi = 0; oi < objs.length; oi++) {
     dispatch.run(objs[oi].类型, objs[oi], ctx);

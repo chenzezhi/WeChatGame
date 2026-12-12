@@ -1,72 +1,163 @@
 'use strict';
 
 /* ==================== 功能 ====================
- * 画一帧 —— 从素材里取出指定帧，画到目标矩形。
+ * 贴图出口 —— 把"图 + 矩形 + 帧名 + 变换"翻成一次引擎调用。
  *
- * 合图裁切和单图直贴的区别在这里吃掉，调用方看不出差别。
- * 以后要加旋转、镜像、九宫格，也只改这个文件。
+ * 全项目只有这里出现 ctx.drawImage。上层永远只给矩形，不给源坐标。
  * ==============================================*/
 
 /* ==================== 用法 ====================
- * var drawFrame = require('./drawFrame.js');
+ * var drawFrame = require('./drawFrame.js').drawFrame;
  *
- * 整张图铺满屏幕
- *     drawFrame(ctx, assets.bg, 'default', { x: 0, y: 0, w: 375, h: 667 });
+ * 整张图
+ *     drawFrame(ctx, assets.bg, 'default', { x:0, y:0, w:412, h:915 });
  *
- * 合图里某一帧（现在还没有合图，写法一样）
- *     drawFrame(ctx, assets.map, '草地', { x: 10, y: 10, w: 50, h: 50 });
+ * 图集里的一帧
+ *     drawFrame(ctx, assets.map, 'gridBg1', { x:82, y:457, w:288, h:206 });
+ *
+ * 带变换（旋转角度用度，镜像用 true）
+ *     drawFrame(ctx, assets.map, 'brn_refresh', rect,
+ *               { rotate: -90, flipX: false, scale: 1 });
+ *
+ * asset 形状：{ img, frames }
+ *     img     图对象
+ *     frames  帧表 { 帧名: { x, y, w, h, rotated } }，整图素材自带 default 一帧
  * ==============================================*/
 
 /* ==================== 约定 ====================
- * 素材形状：{ img: Image, frames: { 帧名: { x, y, w, h, rotated } } }
- * 帧名取不到时退回 default；两个都没有就什么都不画
- * 目标矩形用逻辑像素（ctx 已经按 dpr 变换过）
- * 旋转帧在源区域里横竖是反的：图集给的 w/h 是逻辑尺寸，图上占的是 h 宽 w 高
- * 旋转只在这里转回来，上层看不见（数据里也不用管）
- * 不判断层号、不管清屏，那些是别人的事
+ * 帧名取不到就不画（不退回别的帧，不画占位）—— 缺帧是数据的问题
+ * 引擎的源矩形 / 目标矩形 / save / restore 全在这一层，外面见不到
+ * 没有变换就直接画，不进变换分支（少两次 save/restore）
+ * 旋转绕目标矩形中心转；角度是度数，正数顺时针
  * ==============================================*/
 
+// 把"图 + 帧名"落成源矩形
+// asset     - { img, frames }
+// frameName - 帧名；'default' 是整图那一帧
+// 返回 { source: {x,y,w,h}, rotated } ；取不到返回 null
+function sourceOf(asset, frameName) {
+  // 没有图就没有一切
+  if (!asset || !asset.img) return null;
+
+  // 没有帧表：只可能是整图素材，直接拿图
+  if (!asset.frames) return { source: null, rotated: false };
+
+  var frame = asset.frames[frameName];
+
+  // 帧名不存在：不猜、不退回 default
+  if (!frame) return null;
+
+  return {
+    source: { x: frame.x, y: frame.y, w: frame.w, h: frame.h },
+    rotated: !!frame.rotated,
+  };
+}
+
 // 画一帧
-// ctx       - 2D 上下文，已按 dpr 变换
-// asset     - 素材，{ img, frames }
-// frameName - 帧名，字符串；取不到就用 default
-// dest      - 目标矩形 { x, y, w, h }，逻辑像素
-function drawFrame(ctx, asset, frameName, dest) {
-  if (!ctx || !asset || !asset.img || !asset.frames || !dest) return;
+// ctx       - 2D 上下文，已按 dpr 变换过
+// asset     - { img, frames }
+// frameName - 帧名
+// rect      - 目标矩形 { x, y, w, h }，像素
+// transform - 可选 { rotate: 度数, flipX, flipY, scale }
+function drawFrame(ctx, asset, frameName, rect, transform) {
+  // 缺参数就什么都不做：不做默认值猜测
+  if (!ctx || !asset || !rect) return;
 
-  // 帧名找不到就退回 default；default 也没有就放弃这一帧
-  var f = asset.frames[frameName] || asset.frames.default;
-  if (!f) return;
-
-  // 旋转着存的帧：源区域横竖反着取，再转回来画
-  if (f.rotated) {
-    drawRotated(ctx, asset.img, f, dest);
+  var found = sourceOf(asset, frameName);
+  if (!found) {
+    console.error('[drawFrame] 取不到帧：' + frameName);
     return;
   }
 
-  ctx.drawImage(asset.img, f.x, f.y, f.w, f.h, dest.x, dest.y, dest.w, dest.h);
+  var source = found.source;
+  var image = asset.img;
+
+  // 帧本身是"转着存的"：源矩形横竖反着取，再转回来
+  var rotatedFrame = found.rotated;
+
+  // 没有变换、也不是旋转帧：最少的一条路，直接一次 drawImage
+  if (!transform && !rotatedFrame) {
+    drawPlain(ctx, image, source, rect);
+    return;
+  }
+
+  // 有变换：进变换分支
+  drawTransformed(ctx, image, source, rect, transform, rotatedFrame);
 }
 
-// 画"旋转着存"的帧 —— 图集为了省地方，把这张图转了 90° 才摆进去
-// ctx  - 2D 上下文
-// img  - 图集大图
-// f    - 帧 { x, y, w, h, rotated }，w/h 是逻辑尺寸
-// dest - 目标矩形，逻辑像素
-function drawRotated(ctx, img, f, dest) {
+// 直画：源矩形为 null 时就是整图
+// ctx    - 2D 上下文
+// image  - 图对象
+// source - 源矩形或 null
+// rect   - 目标矩形
+function drawPlain(ctx, image, source, rect) {
+  if (!source) {
+    ctx.drawImage(image, rect.x, rect.y, rect.w, rect.h);
+    return;
+  }
+
+  ctx.drawImage(
+    image,
+    source.x, source.y, source.w, source.h,
+    rect.x, rect.y, rect.w, rect.h
+  );
+}
+
+// 带变换的画法：绕目标中心，先转/翻/缩，再画
+// ctx       - 2D 上下文
+// image     - 图对象
+// source    - 源矩形或 null
+// rect      - 目标矩形
+// transform - 变换参数，可为 undefined
+// rotatedFrame - 帧本身是否旋转存储
+function drawTransformed(ctx, image, source, rect, transform, rotatedFrame) {
+  var angle = 0;            // 弧度
+  var flipX = false;
+  var flipY = false;
+  var scale = 1;
+  var safe = transform || {};
+
+  // 角度：度 → 弧度
+  if (safe.rotate) angle = safe.rotate * Math.PI / 180;
+
+  // 帧本身被转过 90°：再补一个 -90° 把它转回来
+  if (rotatedFrame) angle += -Math.PI / 2;
+
+  if (safe.flipX) flipX = true;
+  if (safe.flipY) flipY = true;
+  if (safe.scale > 0) scale = safe.scale;
+
+  var centerX = rect.x + rect.w / 2;
+  var centerY = rect.y + rect.h / 2;
+
   ctx.save();
 
-  // 绕目标中心转：转完再画，画出来的就是正的
-  ctx.translate(dest.x + dest.w / 2, dest.y + dest.h / 2);
+  // 移到目标中心：后面所有变换都绕这里
+  ctx.translate(centerX, centerY);
 
-  // 存的时候是顺时针转的，逆时针转回来（画布的 y 朝下，负角 = 逆时针）
-  ctx.rotate(-Math.PI / 2);
+  // 旋转
+  if (angle) ctx.rotate(angle);
 
-  // 源区域横竖反着取；转过来之后，局部的宽对应屏幕的高，所以目标宽高也要反着给
-  ctx.drawImage(
-    img,
-    f.x, f.y, f.h, f.w,                        // 源：宽高对调
-    -dest.h / 2, -dest.w / 2, dest.h, dest.w   // 目标：以中心为原点，宽高对调
-  );
+  // 镜像 + 缩放
+  ctx.scale(flipX ? -scale : scale, flipY ? -scale : scale);
+
+  // 在"以中心为原点"的坐标里画：局部宽高对调的情况由旋转帧处理
+  if (rotatedFrame) {
+    // 源是横竖反的：局部用 (h, w) 去对目标 (w, h)
+    drawPlain(ctx, image, source, {
+      x: -rect.h / 2,
+      y: -rect.w / 2,
+      w: rect.h,
+      h: rect.w,
+    });
+  } else {
+    drawPlain(ctx, image, source, {
+      x: -rect.w / 2,
+      y: -rect.h / 2,
+      w: rect.w,
+      h: rect.h,
+    });
+  }
 
   ctx.restore();
 }
