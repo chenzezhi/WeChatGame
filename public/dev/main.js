@@ -3,14 +3,15 @@
 /* ==================== 功能 ====================
  * 新链入口（临时）—— 只调"这次做完的工具"，别的什么都不碰。
  *
- * 屏幕要保持干净：清成深灰底 + 只画 dev/data.js 里那三样。
- * 第 1 层（drawFrame）就靠这一屏验证。
+ * 屏幕保持干净：深灰底 + 三样调试数据；左上角永远显示状态和最近几条日志。
+ * 第一帧立刻画，不等素材：否则微信会一直挂在启动图（头像那张）上。
  * ==============================================*/
 
 /* ==================== 约定 ====================
  * 复用框架层两步：2 统一坐标、3 建舞台（这两步永不改）
- * 不用 config/objects、不用 public/support 里的任何业务件
- * 尺寸算法先手写：只写宽时，高按帧的比例补（第 4 层会移进 place）
+ * 不用 config/objects、不用 public/support 里的业务件
+ * 任何异常都画到屏幕上，不允许"什么都没发生"
+ * 只写宽时，高按帧比例补（第 4 层会移进 place）
  * ==============================================*/
 
 var screen = require('../boot/2/setCoordinateBase.js');
@@ -20,30 +21,38 @@ var runtime = require('../support/runtime.js');
 var drawFrame = require('../support/drawFrame.js').drawFrame;
 var debugData = require('../../dev/data.js');
 
-// 第 3 步已经把画布和 ctx 登记好了，这里取出来用
 var ctx = runtime.get('ctx');
 
-// 底色：深灰，能看清红块和图集帧的边
 var BACKGROUND = '#1b1b1f';
+var TEXT_COLOR = '#9fe0a8';
+var ERROR_COLOR = '#ff8a7a';
 
-// 图对象：第 3 层（assets）做完之前，这里自己加载
-var atlasImage = null;
+var atlasImage = null;      // 图集对象
+var imageReady = false;     // 图集是否已加载完
+var statusText = '启动中';   // 屏幕左上角那行状态
+var logLines = [];          // 最近几条日志（上屏用，最多 6 条）
+
+// 记一条日志：控制台 + 屏幕各一份
+// text - 要显示的内容
+function log(text) {
+  logLines.push(String(text));
+  if (logLines.length > 6) logLines.shift();
+  console.log('[dev] ' + text);
+}
 
 // 比例 → 像素
-// ratio       - 0~1
-// axisIsY     - true 表示按屏幕高算
+// ratio    - 0~1
+// axisIsY  - true 表示按屏幕高算
 function toPixel(ratio, axisIsY) {
   return ratio * (axisIsY ? screen.screenH : screen.screenW);
 }
 
-// 只写宽时，按帧的比例补高
-// item - 数据项
-// widthPx - 已经算好的像素宽
+// 只写宽时，按帧比例补高
+// item     - 数据项
+// widthPx  - 已算好的像素宽
 function heightOf(item, widthPx) {
-  // 写死了高：直接用
   if (item.高 !== undefined) return toPixel(item.高, true);
 
-  // 没写高：拿帧的宽高比补
   var frame = debugData.帧[item.帧];
   if (!frame || !(frame.w > 0)) return widthPx;
 
@@ -53,7 +62,6 @@ function heightOf(item, widthPx) {
 // 画一个数据项
 // item - 数据项
 function paintItem(item) {
-  // 左上角 + 宽
   var x = toPixel(item.横坐标, false);
   var y = toPixel(item.纵坐标, true);
   var w = toPixel(item.宽, false);
@@ -65,42 +73,87 @@ function paintItem(item) {
     return;
   }
 
-  // 图集帧：图 + 帧表 + 目标矩形，交给第 1 层
-  var asset = { img: atlasImage, frames: debugData.帧 };
-  drawFrame(ctx, asset, item.帧, { x: x, y: y, w: w, h: heightOf(item, w) });
+  // 图集帧：图还没加载好就跳过（不清空画面，状态行会说明）
+  if (!imageReady) return;
+
+  drawFrame(ctx, { img: atlasImage, frames: debugData.帧 }, item.帧,
+    { x: x, y: y, w: w, h: heightOf(item, w) });
 }
 
-// 画一帧画面
+// 画左上角的状态和日志：任何时候都能看到"现在到哪一步了"
+function paintStatus() {
+  var size = Math.max(12, Math.round(screen.size(0.032)));
+
+  ctx.save();
+  ctx.font = size + 'px monospace';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+
+  // 状态行
+  ctx.fillStyle = statusText.indexOf('错误') === 0 ? ERROR_COLOR : TEXT_COLOR;
+  ctx.fillText(statusText, size * 0.6, size * 0.6);
+
+  // 日志行
+  for (var i = 0; i < logLines.length; i++) {
+    ctx.fillStyle = '#7f8f7f';
+    ctx.fillText(logLines[i], size * 0.6, size * 0.6 + size * (i + 1.4));
+  }
+
+  ctx.restore();
+}
+
+// 画一帧
 function draw() {
-  // 清屏：物理像素整块擦掉，再复位到逻辑坐标
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = BACKGROUND;
   ctx.fillRect(0, 0, screen.canvasW, screen.canvasH);
   ctx.restore();
 
-  // 每帧都把三样重画一遍：数据改了下一帧就生效
-  for (var i = 0; i < debugData.项目.length; i++) {
-    paintItem(debugData.项目[i]);
-  }
+  // 数据里的东西
+  for (var i = 0; i < debugData.项目.length; i++) paintItem(debugData.项目[i]);
+
+  // 状态 + 日志永远画在最上面
+  paintStatus();
 
   requestAnimationFrame(draw);
 }
 
-// 启动：先加载图，加载完再开画
+// 启动：先画一帧（把微信启动图顶掉），再去加载图集
 function start() {
-  atlasImage = wx.createImage();
+  try {
+    log('画布 ' + screen.canvasW + 'x' + screen.canvasH + ' dpr ' + screen.dpr);
+    statusText = '第一帧';
 
-  atlasImage.onload = function () {
-    console.log('[dev] 图集就绪，开始画 ' + debugData.项目.length + ' 项');
+    // 立刻画：不等任何素材
     draw();
-  };
+    log('首帧已出');
 
-  atlasImage.onerror = function () {
-    console.error('[dev] 图集加载失败：' + debugData.图片路径);
-  };
+    // 再去加载图集
+    statusText = '加载图集';
+    log('图集 ' + debugData.图片路径);
 
-  atlasImage.src = debugData.图片路径;
+    atlasImage = wx.createImage();
+
+    atlasImage.onload = function () {
+      imageReady = true;
+      statusText = '就绪';
+      log('图集加载完成 ' + atlasImage.width + 'x' + atlasImage.height);
+    };
+
+    atlasImage.onerror = function () {
+      statusText = '错误：图集加载失败';
+      log('图集加载失败：' + debugData.图片路径);
+    };
+
+    atlasImage.src = debugData.图片路径;
+  } catch (e) {
+    // 任何异常都上屏：不允许白屏无信息
+    statusText = '错误：' + ((e && e.message) || e);
+    log('异常 ' + ((e && e.message) || e));
+
+    try { draw(); } catch (e2) { /* 连画都失败就真没办法了 */ }
+  }
 }
 
 module.exports = { start: start };
