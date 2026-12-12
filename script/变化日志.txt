@@ -13,3 +13,12 @@
     /storage/emulated/0/AppProjects/MyGame2/game.js
     /storage/emulated/0/AppProjects/MyGame2/public/dev/app.js
 
+[2026-12-12 14:06:04] 1 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/scene.js
+
+[2026-12-12 14:11:44] 1 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/config/art.js
+
+[2026-12-12 14:13:16] 1 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/scene.js
+

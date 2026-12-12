@@ -19,60 +19,52 @@ var watch = require('../readyWatch.js');
  * 每一段都包 try/catch：回调是异步执行的，主文件的 try 接不住这里
  * ==============================================*/
 
-// 等分包下载完：文件可读之后再读清单、加载素材
+// 等分包下载完：文件可读之后再装场景
 watch.onReady('files', function () {
   try {
+    // ── 旧数据那一段：暂时注释掉，只换"数据"这一层
+    //    想回到旧版本：把下面这些注释去掉，并把 dev 那一行注释掉
+    //
     // 子步骤 1 读数据：所有表 → rows，图集 → frames
-    require('./1/readData.js');
-
+    // require('./1/readData.js');
+    //
     // 子步骤 2 创建素材对象：按清单加载，全部就绪才 mark('assets')
-    require('./2/createAssets.js');
-
+    // require('./2/createAssets.js');
+    //
     // 素材就绪后继续（整条装配链的第二个异步点）
-    watch.onReady('assets', function () {
-      try {
-        // 子步骤 3 创建游戏对象：造场景 + 报名渲染队列
-        require('./3/createObjects.js');
+    // watch.onReady('assets', function () {
+    //   try {
+    //     子步骤 3 创建游戏对象：造场景 + 报名渲染队列
+    //     require('./3/createObjects.js');
+    //     子步骤 4 接上事件：事件 → 表现 / 声音
+    //     require('./4/bindWire.js');
+    //     子步骤 5 接上触摸：手指 → 命中的是谁 → 事件
+    //     require('./5/bindTouch.js');
+    //     子步骤 6 装上商店玩法
+    //     require('./6/play.js');
+    //     子步骤 7 装上战斗
+    //     require('./7/wave.js');
+    //     子步骤 8 装上菜单
+    //     require('./8/menu.js');
+    //     子步骤 9 地图装饰
+    //     require('./9/scenery.js');
+    //     子步骤 10 HUD
+    //     require('./10/hud.js');
+    //     子步骤 11 宝箱抽奖
+    //     require('./11/chest.js');
+    //     子步骤 12 覆盖层
+    //     require('./12/overlay.js');
+    //     子步骤 13 声音
+    //     require('./13/sound.js');
+    //     子步骤 14 背景音乐
+    //     require('./14/bgm.js');
+    //   } catch (e) {
+    //     require('../drawError.js').show(e);
+    //   }
+    // });
 
-        // 子步骤 4 接上事件：事件 → 表现 / 声音
-        require('./4/bindWire.js');
-
-        // 子步骤 5 接上触摸：手指 → 命中的是谁 → 事件
-        require('./5/bindTouch.js');
-
-        // 子步骤 6 装上商店玩法：银币、刷新、卡牌、拖动、购买
-        require('./6/play.js');
-
-        // 子步骤 7 装上战斗：波次、怪物、发射、Boss 标题、整体缩放
-        require('./7/wave.js');
-
-        // 子步骤 8 装上菜单：暂停、音量、重新开始
-        require('./8/menu.js');
-
-        // 子步骤 9 地图装饰：沿边缘随机撒树
-        require('./9/scenery.js');
-
-        // 子步骤 10 HUD：波次 + 速度按钮
-        require('./10/hud.js');
-
-        // 子步骤 11 宝箱抽奖
-        require('./11/chest.js');
-
-        // 子步骤 12 覆盖层：失败提示 + 重新开始
-        require('./12/overlay.js');
-
-        // 子步骤 13 声音：事件 → 音效
-        require('./13/sound.js');
-
-        // 子步骤 14 背景音乐
-        require('./14/bgm.js');
-
-        // 通知外面：场景好了，可以启动循环
-        watch.mark('scene');
-      } catch (e) {
-        require('../drawError.js').show(e);
-      }
-    });
+    // ── 新数据那一段：只跑调试数据 + 新工具，屏幕干净
+    require('../../dev/6-scene.js');
   } catch (e) {
     require('../drawError.js').show(e);
   }
