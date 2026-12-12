@@ -119,7 +119,56 @@ function draw() {
   requestAnimationFrame(draw);
 }
 
-// 启动：先画一帧（把微信启动图顶掉），再去加载图集
+// 下载 assets 分包：里面的文件下载完才读得到
+// 名字和 game.json 里的 subpackages[0].name 对应
+function loadSubpackage() {
+  statusText = '下载分包';
+
+  if (!wx.loadSubpackage) {
+    log('没有 loadSubpackage，直接试读图集');
+    loadAtlas();
+    return;
+  }
+
+  wx.loadSubpackage({
+    name: 'assets',
+
+    success: function () {
+      log('分包就绪');
+      loadAtlas();
+    },
+
+    fail: function (e) {
+      var why = (e && (e.errMsg || e.message)) || '未知原因';
+      statusText = '错误：分包下载失败';
+      log('分包失败：' + why);
+    },
+  });
+}
+
+// 加载图集：失败时把 errMsg 一起打出来，不给"不知道为啥"
+function loadAtlas() {
+  statusText = '加载图集';
+  log('图集 ' + debugData.图片路径);
+
+  atlasImage = wx.createImage();
+
+  atlasImage.onload = function () {
+    imageReady = true;
+    statusText = '就绪';
+    log('图集加载完成 ' + atlasImage.width + 'x' + atlasImage.height);
+  };
+
+  atlasImage.onerror = function (e) {
+    var why = (e && (e.errMsg || e.message)) || '没有 errMsg（多半是文件不存在）';
+    statusText = '错误：图集加载失败';
+    log('图集失败：' + why);
+  };
+
+  atlasImage.src = debugData.图片路径;
+}
+
+// 启动：先画一帧（把微信启动图顶掉），再下分包、加载图集
 function start() {
   try {
     log('画布 ' + screen.canvasW + 'x' + screen.canvasH + ' dpr ' + screen.dpr);
@@ -129,24 +178,8 @@ function start() {
     draw();
     log('首帧已出');
 
-    // 再去加载图集
-    statusText = '加载图集';
-    log('图集 ' + debugData.图片路径);
-
-    atlasImage = wx.createImage();
-
-    atlasImage.onload = function () {
-      imageReady = true;
-      statusText = '就绪';
-      log('图集加载完成 ' + atlasImage.width + 'x' + atlasImage.height);
-    };
-
-    atlasImage.onerror = function () {
-      statusText = '错误：图集加载失败';
-      log('图集加载失败：' + debugData.图片路径);
-    };
-
-    atlasImage.src = debugData.图片路径;
+    // 图集在分包里：不先下分包，文件根本不存在
+    loadSubpackage();
   } catch (e) {
     // 任何异常都上屏：不允许白屏无信息
     statusText = '错误：' + ((e && e.message) || e);

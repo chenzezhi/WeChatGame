@@ -1,3 +1,6 @@
 [2026-12-12 13:52:24] 1 个文件变化
     /storage/emulated/0/AppProjects/MyGame2/config/art.js
 
+[2026-12-12 13:55:40] 1 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/public/dev/main.js
+
