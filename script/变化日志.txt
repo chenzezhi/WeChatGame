@@ -4,3 +4,8 @@
 [2026-12-12 13:55:40] 1 个文件变化
     /storage/emulated/0/AppProjects/MyGame2/public/dev/main.js
 
+[2026-12-12 13:57:33] 3 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/game.js
+    /storage/emulated/0/AppProjects/MyGame2/public/dev/6-scene.js
+    /storage/emulated/0/AppProjects/MyGame2/public/dev/app.js
+
