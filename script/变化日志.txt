@@ -22,3 +22,168 @@
 [2026-12-12 14:13:16] 1 个文件变化
     /storage/emulated/0/AppProjects/MyGame2/public/boot/6/scene.js
 
+[2026-12-12 14:15:22] 2 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/dev/backup/6-scene.js
+    /storage/emulated/0/AppProjects/MyGame2/public/dev/6-scene.js
+
+[2026-12-12 14:15:54] 1 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/scene.js
+
+[2026-12-13 18:34:10] 1 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/config/tables.txt
+
+[2026-12-13 22:31:06] 136 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/test/backup.sh
+    /storage/emulated/0/AppProjects/MyGame2/test/deploy-and-get.sh
+    /storage/emulated/0/AppProjects/MyGame2/test/docs/项目架构.md
+    /storage/emulated/0/AppProjects/MyGame2/test/game(Copy).js
+    /storage/emulated/0/AppProjects/MyGame2/test/game.js
+    /storage/emulated/0/AppProjects/MyGame2/test/game.json
+    /storage/emulated/0/AppProjects/MyGame2/test/get-qr.sh
+    /storage/emulated/0/AppProjects/MyGame2/test/libs/README.md
+    /storage/emulated/0/AppProjects/MyGame2/test/libs/cax.js
+    /storage/emulated/0/AppProjects/MyGame2/test/node-android-fix.js
+    /storage/emulated/0/AppProjects/MyGame2/test/package-lock.json
+    /storage/emulated/0/AppProjects/MyGame2/test/package.json
+    /storage/emulated/0/AppProjects/MyGame2/test/project.config.json
+    /storage/emulated/0/AppProjects/MyGame2/test/public/config/art.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/config/assets.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/config/bgm.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/config/board.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/config/combat.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/config/fire.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/config/icons.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/config/monster.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/config/player.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/config/render.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/config/rules/README.md
+    /storage/emulated/0/AppProjects/MyGame2/test/public/config/rules/atlas.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/config/rules/engines.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/config/shop.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/config/sound.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/core/anim-map.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/core/asset-manager.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/core/atlas.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/core/battle-view.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/core/battle.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/core/bgm.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/core/board-text.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/core/board.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/core/card-art.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/core/cocos-atlas.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/core/demo.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/core/fire.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/core/frames.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/core/icons.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/core/image-map.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/core/map-decor.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/core/mapper.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/core/monster-sheet.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/core/overlay.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/core/player-view.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/core/player.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/core/records.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/core/screen-log.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/core/shapes.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/core/shop.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/core/sound.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/core/speed.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/core/sprite-map.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/core/string-mapper.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/core/table-mapper.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/core/texture.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/core/ticker.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/core/tile.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/core/touch.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/core/ui-draw.js
+    /storage/emulated/0/AppProjects/MyGame2/test/public/core/world.js
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/boards.txt
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/game.js
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/mapBg/3e58b665-1e9f-4572-ba77-fe5ca3713a1a.0dbd8.jpg
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/mapBg/4285f0fd-10fc-49ac-a508-61c465df279f.e8f41.jpg
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/mapBg/428ccaaa-cd94-469b-9ad2-ac414d5b1b60.9df3c.jpg
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/mapBg/4f611dc0-8cc3-4618-95f8-4edf0b3e729c.7f688.jpg
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/mapBg/4f682d7a-d35e-4dbd-9fff-5e146688092e.aa759.jpg
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/mapBg/5ca1f609-c889-4ba1-9cce-74997afb19be.f1ba4.jpg
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/mapBg/61c663bc-a8ed-4789-b02e-8f6fbd1531b8.db16d.jpg
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/mapBg/65ebf2e5-558d-4d26-aec6-b227190bff93.3d3fc.jpg
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/mapBg/755dbf5d-4639-453e-9ec2-2aba937c9c04.8d91e.jpg
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/mapBg/9708538f-8aed-4dae-bc8c-6406ebc9fd48.83594.jpg
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/mapBg/a10765bc-db13-4376-9f78-a854b8297b87.fc9f9.jpg
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/mapBg/a3a12bae-325b-453c-aba2-ac6bf3706e98.3a074.jpg
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/mapBg/a6cc7f05-b607-44a9-9d5e-fb17dd6ea474.d842e.jpg
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/mapBg/c2714585-0536-44a9-a236-0ffc350a05ce.bfffe.jpg
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/mapBg/c5f4ffc1-6d93-4e8c-92d2-2bffeb856f50.c7d65.jpg
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/mapBg/d6eb64e1-4bf5-4a9d-bf23-82b1d471a917.97f55.jpg
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/mapBg/e6da7715-6471-4c0c-8ab8-d04ebb386053.6afb8.jpg
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/mapBg/f2b98834-5519-44bc-82b9-b2105b7d63c9.29c01.jpg
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/mapBg/f3a6dc47-2a6a-4332-8967-bfd01762fa28.53a17.jpg
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/mapBg/f4c95e35-7c8e-43be-b887-e642ccce4aa0.b93c9.jpg
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/mapBg/f56ee859-bd71-451c-af8e-7a3ff7771f6d.e9482.jpg
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/mapBg/mb1.jpg
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/music/bgm1.mp3
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/music/walk.mp3
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/music/卡牌放到格子.mp3
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/music/子弹击中.mp3
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/music/弓箭发射.mp3
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/music/怪物攻击篝火.mp3
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/music/怪物阵亡.mp3
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/music/游戏失败.mp3
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/music/走路音效.mp3
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/music/银币增加.mp3
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/roll.png
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/shopBg.png
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/叉1.png
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/叉2.png
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/合图/gameMap.json
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/合图/gameMap.png
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/合图/怪物精灵图.json
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/合图/怪物精灵图.png
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/合图/武器和格子底座.json
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/合图/武器和格子底座.png
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/合图/游戏地图素材包1.json
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/合图/游戏地图素材包1.png
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/小女孩.png
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/战斗.png
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/振动.png
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/武器1.png
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/游戏音乐.png
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/游戏音效.png
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/火精灵图.png
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/生命值.png
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/篝火精灵图.json
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/篝火精灵图.png
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/菜单背景图.png
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/角色1.png
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/角色2.png
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/返回.png
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/金币.png
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/银币.png
+    /storage/emulated/0/AppProjects/MyGame2/test/src/assets/齿轮.png
+    /storage/emulated/0/AppProjects/MyGame2/test/src/data/bgm.txt
+    /storage/emulated/0/AppProjects/MyGame2/test/src/data/monsters.txt
+    /storage/emulated/0/AppProjects/MyGame2/test/src/data/player.txt
+    /storage/emulated/0/AppProjects/MyGame2/test/src/data/waves.txt
+    /storage/emulated/0/AppProjects/MyGame2/test/src/data/weapons.txt
+    /storage/emulated/0/AppProjects/MyGame2/test/upload-proot.sh
+    /storage/emulated/0/AppProjects/MyGame2/test/upload.js
+    /storage/emulated/0/AppProjects/MyGame2/test/upload.sh
+    /storage/emulated/0/AppProjects/MyGame2/test/开发规则.md
+
+[2026-12-13 22:31:41] 1 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/6-scene.js
+
+[2026-12-13 22:32:57] 1 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/scene.js
+
+[2026-12-13 22:33:03] 2 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/6-scene.js
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/scene.js
+
+[2026-12-13 22:34:01] 2 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/dev/backup/6-scene.js
+    /storage/emulated/0/AppProjects/MyGame2/dev/data.js
+
+[2026-12-13 22:35:51] 1 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/public/dev/main.js
+
