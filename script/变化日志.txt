@@ -210,3 +210,9 @@
 [2026-12-23 22:08:08] 1 个文件变化
     /storage/emulated/0/AppProjects/MyGame2/script/模拟运行日志.txt
 
+[2026-12-23 22:11:25] 1 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/data/background.js
+
+[2026-12-23 22:12:31] 1 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/script/模拟运行日志.txt
+
