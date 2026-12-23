@@ -1,7 +1,7 @@
 [模拟] 屏幕 412x915 dpr2
 [模拟] 开始跑启动链
   [data] 1 rows
-  [scene] bg 60 cells, 82x82
+  [scene] bg 55 cells, 91x91
   [assets] 1 image(s)
-[模拟] 跑了 60 帧，绘制 3600 次
+[模拟] 跑了 60 帧，绘制 3300 次
 [模拟] ✅ 跑通

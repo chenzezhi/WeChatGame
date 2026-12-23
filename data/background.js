@@ -18,6 +18,6 @@ module.exports = [
     y: 0, 
     w: 1, 
     h: 1, 
-    imgW: 0.2
+    imgW: 0.22
   },
 ];
