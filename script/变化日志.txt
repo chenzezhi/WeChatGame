@@ -231,3 +231,6 @@
 [2026-12-23 22:23:41] 1 个文件变化
     /storage/emulated/0/AppProjects/MyGame2/script/模拟运行日志.txt
 
+[2026-12-23 22:33:08] 1 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/script/get-qr.sh
+

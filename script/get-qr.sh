@@ -126,9 +126,17 @@ DEADLINE=$(( $(date +%s) + WAIT_SECONDS ))
 # 命中的 run id，为空表示还没找到
 RUN_ID=""
 while : ; do
-  # 拉取 main 分支最近 20 条构建记录
-  RUNS_JSON="$(curl -s -H "$AUTH" \
-    "$API/actions/workflows/$WORKFLOW/runs?branch=main&per_page=20" 2>/dev/null || true)"
+  # 拉取 main 分支最近 20 条构建记录；响应体之外把 HTTP 状态码写在最后一行
+  RUNS_RAW="$(curl -s -w '\n%{http_code}' -H "$AUTH" \
+    "$API/actions/workflows/$WORKFLOW/runs?branch=main&per_page=20" 2>/dev/null || printf '\n000')"
+  RUNS_CODE="${RUNS_RAW##*$'\n'}"      # 最后一行是状态码
+  RUNS_JSON="${RUNS_RAW%$'\n'*}"        # 其余是响应体
+
+  # 非 200 多半是被限流或令牌失效：打出来，别让它看着像「还没构建完」
+  if [ "$RUNS_CODE" != "200" ]; then
+    echo "      [警告] 查询构建列表返回 HTTP $RUNS_CODE"
+  fi
+
   # 从中挑出本次 commit 的成功构建 id
   RUN_ID="$(printf '%s' "$RUNS_JSON" | json_pick_run "$EXPECT_SHA")"
   # 拿到了就结束等待
@@ -145,7 +153,8 @@ while : ; do
   if [ "$NOW" -ge "$DEADLINE" ]; then
     break
   fi
-  sleep 1
+  # 问得太密会撞 GitHub 的二级限流（403），构建要几分钟，3 秒一次够了
+  sleep 3
 done
 
 # 循环结束时仍没有 run id，说明超时或这次构建没成功
@@ -159,14 +168,32 @@ fi
 
 # ---------------------------------------------------------------- 2/4 取产物
 echo "[2/4] 正在获取该次构建的产物下载链接..."
-# 拉取该次构建的产物列表
-ART_JSON="$(curl -s -H "$AUTH" "$API/actions/runs/$RUN_ID/artifacts" 2>/dev/null || true)"
-# 从中挑出一个可下载的产物链接
-DOWNLOAD_URL="$(printf '%s' "$ART_JSON" | json_pick_artifact)"
+# 拉取产物列表；刚完成的 run 产物可能还差几秒才列得出来，非 200 也可能是限流
+# 所以要重试：最多 5 次，每次隔 2 秒，最后一次的结果留下来报错用
+ART_CODE="000"
+ART_JSON=""
+DOWNLOAD_URL=""
 
-# 没有可用产物就退出
+for TRY in 1 2 3 4 5 ; do
+  ART_RAW="$(curl -s -w '\n%{http_code}' -H "$AUTH" \
+    "$API/actions/runs/$RUN_ID/artifacts" 2>/dev/null || printf '\n000')"
+  ART_CODE="${ART_RAW##*$'\n'}"
+  ART_JSON="${ART_RAW%$'\n'*}"
+  DOWNLOAD_URL="$(printf '%s' "$ART_JSON" | json_pick_artifact)"
+
+  # 挑到链接就结束重试
+  if [ -n "$DOWNLOAD_URL" ]; then
+    break
+  fi
+
+  echo "      [重试 $TRY/5] 还没拿到产物（HTTP $ART_CODE），2 秒后再试..."
+  sleep 2
+done
+
+# 重试完还是没有：把状态码和原始返回带出来，一眼分出是限流还是真没有
 if [ -z "$DOWNLOAD_URL" ]; then
-  echo "[错误] 该次构建没有可用产物（artifact 可能已过期）。" >&2
+  echo "[错误] 取产物失败（HTTP $ART_CODE）：这次构建没有可下载的产物。" >&2
+  echo "       接口原始返回：$(printf '%s' "$ART_JSON" | head -c 300)" >&2
   exit 1
 fi
 
