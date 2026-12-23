@@ -6,11 +6,18 @@
  * 怎么用：public/boot/6/1/readData.js 读进来，变成对象数组。
  * 字段：name 名字 / image 素材路径
  *       x y w h 平铺区域（左上角 + 宽高，屏幕比例）
- *       cell 每格宽（屏幕比例）；不写 = 原图像素宽
- *       gap  格子间距（占每格的比例）；不写 = 0
- * 约定：每格高按原图比例算，不变形；键名一律英文。
+ *       imgW imgH 图片缩放后的宽高（相对屏幕宽 / 高）；不写 = 原图像素，只写一边另一边按原图比例
+ * 约定：键名一律英文。
  * ==============================================*/
 
 module.exports = [
-  { name: 'bg', image: 'public/assets/mapBg/mb1.jpg', x: 0, y: 0, w: 1, h: 1, cell: 0.25, gap: 0 },
+  { 
+    name: 'bg', 
+    image: 'public/assets/mapBg/mb1.jpg', 
+    x: 0, 
+    y: 0, 
+    w: 1, 
+    h: 1, 
+    imgW: 0.25 
+  },
 ];

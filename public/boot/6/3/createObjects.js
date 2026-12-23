@@ -4,7 +4,7 @@
  * 第 6 步 3 建对象 —— 按数据算出矩形，登记进渲染队列，交出场景对象。
  *
  * 怎么用：assets 就绪后 require 一次；场景登记在 runtime 的 'scene'，形状 { update(dt) }。
- * 约定：位置一律写屏幕比例，换像素在这里做一次；
+ * 约定：坐标一律写屏幕比例，换像素在这里做一次；
  *       怎么铺由 tileGrid 算，画只走出口工具（drawFrame）。
  * ==============================================*/
 
@@ -42,6 +42,20 @@ function areaOf(row) {
   };
 }
 
+// 图片缩放后的尺寸（像素）
+// row - 数据行，imgW 对屏宽、imgH 对屏高；两边都不写就用原图像素
+// img - 原图，拿原始宽高补没写的那一边
+function imageSize(row, img) {
+  var w = row.imgW ? row.imgW * screen.screenW : NaN;
+  var h = row.imgH ? row.imgH * screen.screenH : NaN;
+
+  if (isNaN(w) && isNaN(h)) return { w: img.width, h: img.height };
+  if (isNaN(w)) w = h * img.width / img.height;
+  if (isNaN(h)) h = w * img.height / img.width;
+
+  return { w: w, h: h };
+}
+
 // 报名：数据里写了 image 的行，一行一项
 for (var i = 0; i < data.rows.length; i++) {
   var row = data.rows[i];
@@ -59,16 +73,13 @@ for (var i = 0; i < data.rows.length; i++) {
     continue;
   }
 
-  // 每格宽：写了 cell 就按屏宽缩放，没写就用原图像素宽；每格高按原图比例
-  var cellW = row.cell ? row.cell * screen.screenW : asset.img.width;
-  var cellH = cellW * asset.img.height / asset.img.width;
-
-  var rects = tileGrid.fill(areaOf(row), cellW, cellH, row.gap);
+  var size = imageSize(row, asset.img);
+  var rects = tileGrid.fill(areaOf(row), size.w, size.h);
 
   queue.add({ layer: queue.LAYER.bg, draw: makeDraw(asset, rects) });
 
   console.log('[scene] ' + row.name + ' ' + rects.length + ' cells, ' +
-    Math.round(cellW) + 'x' + Math.round(cellH));
+    Math.round(size.w) + 'x' + Math.round(size.h));
 }
 
 /* ==================== 屏幕日志 ====================
