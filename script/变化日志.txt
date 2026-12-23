@@ -194,3 +194,6 @@
     /storage/emulated/0/AppProjects/MyGame2/dev/backup/renderQueue.js
     /storage/emulated/0/AppProjects/MyGame2/public/support/renderQueue.js
 
+[2026-12-23 18:08:46] 1 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/script/模拟运行日志.txt
+
