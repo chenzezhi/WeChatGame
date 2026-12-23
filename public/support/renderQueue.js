@@ -9,7 +9,7 @@
  * var queue = require('./renderQueue.js');
  *
  * 报名（层号取 LAYER，不写裸数字）
- *     var item = { 层: queue.LAYER.board, draw: function (ctx) { ... } };
+ *     var item = { layer: queue.LAYER.board, draw: function (ctx) { ... } };
  *     queue.add(item);
  *
  * 退场（怪物死了、卡牌用了）。要留着手里的 item 才能退
@@ -20,8 +20,8 @@
  * ==============================================*/
 
 /* ==================== 约定 ====================
- * 项的形状固定：{ 层, draw(ctx) }
- * 层号一律用 LAYER 常量，中间留空档方便以后插层
+ * 项的形状固定：{ layer, draw(ctx) }
+ * layer 一律用 LAYER 常量，中间留空档方便以后插层
  * 同层按加入先后，后加入的盖在上面
  * add 时插到正确位置，list 不排序（每帧零排序成本）
  * remove 按引用认项，不按层号也不按下标（下标会变）
@@ -43,14 +43,14 @@ var LAYER = {
 var items = [];
 
 // 加入一项，插到它该在的位置
-// item - { 层: 数字, draw: function (ctx) {} }
+// item - { layer: 数字, draw: function (ctx) {} }
 function add(item) {
   if (!item || typeof item.draw !== 'function') return;
 
   // 找到第一个比它靠上的，插在它前面；找不到就放最后
   var at = items.length;
   for (var i = 0; i < items.length; i++) {
-    if (item.层 < items[i].层) {
+    if (item.layer < items[i].layer) {
       at = i;
       break;
     }
