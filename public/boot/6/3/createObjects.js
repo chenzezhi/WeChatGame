@@ -33,18 +33,20 @@ function makeDraw(asset, rects) {
 
 // 平铺区域：数据里的比例 → 像素矩形
 // row - 数据行，必须有 x / y / w / h
+// 取整：小数像素会让 drawImage 抗锯齿，格与格之间露出 1px 缝
 function areaOf(row) {
   return {
-    x: row.x * screen.screenW,
-    y: row.y * screen.screenH,
-    w: row.w * screen.screenW,
-    h: row.h * screen.screenH,
+    x: Math.round(row.x * screen.screenW),
+    y: Math.round(row.y * screen.screenH),
+    w: Math.round(row.w * screen.screenW),
+    h: Math.round(row.h * screen.screenH),
   };
 }
 
 // 图片缩放后的尺寸（像素）
 // row - 数据行，imgW 对屏宽、imgH 对屏高；两边都不写就用原图像素
 // img - 原图，拿原始宽高补没写的那一边
+// 取整同 areaOf：格子尺寸是小数时，平铺出来会有 1px 缝
 function imageSize(row, img) {
   var w = row.imgW ? row.imgW * screen.screenW : NaN;
   var h = row.imgH ? row.imgH * screen.screenH : NaN;
@@ -53,7 +55,7 @@ function imageSize(row, img) {
   if (isNaN(w)) w = h * img.width / img.height;
   if (isNaN(h)) h = w * img.height / img.width;
 
-  return { w: w, h: h };
+  return { w: Math.round(w), h: Math.round(h) };
 }
 
 // 报名：数据里写了 image 的行，一行一项
