@@ -1,17 +1,16 @@
 'use strict';
 
 /* ==================== 功能 ====================
- * 第 6 步 3 建对象 —— 按数据算出像素矩形，登记进渲染队列，交出场景对象。
+ * 第 6 步 3 建对象 —— 按数据算出矩形，登记进渲染队列，交出场景对象。
  *
  * 怎么用：assets 就绪后 require 一次；场景登记在 runtime 的 'scene'，形状 { update(dt) }。
- * 约定：位置一律写屏幕比例，换像素只在 place 里做一次；
- *       画只走出口工具（drawFrame），这里不出现 ctx.drawImage。
+ * 约定：位置一律写屏幕比例，换像素在这里做一次；
+ *       怎么铺由 tileGrid 算，画只走出口工具（drawFrame）。
  * ==============================================*/
 
 var runtime = require('../../../support/runtime.js');
 var queue = require('../../../support/renderQueue.js');
-var place = require('../../../support/place.js');
-var tables = require('../../../support/tables.js');
+var tileGrid = require('../../../support/tileGrid.js');
 var screen = require('../../2/setCoordinateBase.js');
 var screenLog = require('../../1/enableScreenLog.js');
 var drawFrame = require('../../../support/drawFrame.js').drawFrame;
@@ -22,31 +21,37 @@ var assets = runtime.get('assets');
 if (!data) throw new Error('[scene] no data: readData did not run');
 if (!assets) throw new Error('[scene] no assets: createAssets did not run');
 
-// 原图尺寸：只写一边尺寸时，另一边按它补
-// row - 数据行
-// 返回 { w, h } 原图像素尺寸；图没载进来返回 null
-function aspectOf(row) {
-  var asset = assets[row.image];
-  if (!asset) return null;
-  return { w: asset.img.width, h: asset.img.height };
-}
-
-// 算矩形：比例 → 像素，键名从表来，工具里不写死
-place.build(tables.get('布局'), data.rows, aspectOf);
-
-// 一项的 draw：图 + 矩形，画多大多小都由矩形决定
-// asset - { img, frames }；rect - 像素矩形
-function makeDraw(asset, rect) {
+// 一项的 draw：矩形数组 → 每个矩形画一次图
+// asset - { img, frames }；rects - 矩形数组，像素
+function makeDraw(asset, rects) {
   return function (ctx) {
-    drawFrame(ctx, asset, 'default', rect);
+    for (var i = 0; i < rects.length; i++) {
+      drawFrame(ctx, asset, 'default', rects[i]);
+    }
   };
 }
 
-// 报名：数据里写了 image 的行，一行一项，画在底图层
+// 平铺区域：数据里的比例 → 像素矩形
+// row - 数据行，必须有 x / y / w / h
+function areaOf(row) {
+  return {
+    x: row.x * screen.screenW,
+    y: row.y * screen.screenH,
+    w: row.w * screen.screenW,
+    h: row.h * screen.screenH,
+  };
+}
+
+// 报名：数据里写了 image 的行，一行一项
 for (var i = 0; i < data.rows.length; i++) {
   var row = data.rows[i];
 
   if (!row.image) continue;
+
+  // 区域必须写全四个数，缺了就说清是谁缺
+  if (row.x === undefined || row.y === undefined || row.w === undefined || row.h === undefined) {
+    throw new Error('[scene] ' + row.name + ' missing x / y / w / h');
+  }
 
   var asset = assets[row.image];
   if (!asset) {
@@ -54,9 +59,16 @@ for (var i = 0; i < data.rows.length; i++) {
     continue;
   }
 
-  if (!row.rect) continue;   // 位置算不出来：place 已经报过错
+  // 每格宽：写了 cell 就按屏宽缩放，没写就用原图像素宽；每格高按原图比例
+  var cellW = row.cell ? row.cell * screen.screenW : asset.img.width;
+  var cellH = cellW * asset.img.height / asset.img.width;
 
-  queue.add({ 层: queue.LAYER.bg, draw: makeDraw(asset, row.rect) });
+  var rects = tileGrid.fill(areaOf(row), cellW, cellH, row.gap);
+
+  queue.add({ layer: queue.LAYER.bg, draw: makeDraw(asset, rects) });
+
+  console.log('[scene] ' + row.name + ' ' + rects.length + ' cells, ' +
+    Math.round(cellW) + 'x' + Math.round(cellH));
 }
 
 /* ==================== 屏幕日志 ====================
@@ -96,7 +108,7 @@ function drawLog(ctx) {
 }
 
 // 报名：日志层，永远最上（注释掉这一项就是关掉屏幕日志）
-queue.add({ 层: queue.LAYER.log, draw: drawLog });
+queue.add({ layer: queue.LAYER.log, draw: drawLog });
 
 // 场景对象：对外只给 update，第 7 步每帧调它
 runtime.set('scene', {
