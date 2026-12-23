@@ -20,10 +20,10 @@
 # 想换成 left / top / width / height，只改右边
 
 @布局
-  x: 横坐标
-  y: 纵坐标
-  w: 宽
-  h: 高
+  x: x
+  y: y
+  w: w
+  h: h
 
 @动画
   帧: 帧

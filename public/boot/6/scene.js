@@ -1,9 +1,10 @@
 'use strict';
 
-/* ==================== 备份 ====================
- * 这是 public/boot/6/scene.js 的旧版本（原样复制）。
- * 新版本已经写进 public/boot/6/scene.js，同一位置同名替换。
- * 想回旧版本：把这份内容覆盖回去即可。
+/* ==================== 功能 ====================
+ * 第 6 步 场景 —— 把数据、素材、对象装成能跑的场景。
+ *
+ * 只做三小步：读数据 → 造素材 → 建对象，最后 mark('scene') 放行第 7 步。
+ * 编排文件：只出现引入的顺序，不出现实现。
  * ==============================================*/
 
 var watch = require('../readyWatch.js');
@@ -16,18 +17,6 @@ watch.onReady('files', function () {
     watch.onReady('assets', function () {
       try {
         require('./3/createObjects.js');
-        require('./4/bindWire.js');
-        require('./5/bindTouch.js');
-        require('./6/play.js');
-        require('./7/wave.js');
-        require('./8/menu.js');
-        require('./9/scenery.js');
-        require('./10/hud.js');
-        require('./11/chest.js');
-        require('./12/overlay.js');
-        require('./13/sound.js');
-        require('./14/bgm.js');
-
         watch.mark('scene');
       } catch (e) {
         require('../drawError.js').show(e);
