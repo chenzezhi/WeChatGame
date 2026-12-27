@@ -302,3 +302,10 @@
 [2026-12-27 14:57:08] 1 个文件变化
     /storage/emulated/0/AppProjects/MyGame2/data/player.js
 
+[2026-12-27 15:11:31] 5 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/data/sound.js
+    /storage/emulated/0/AppProjects/MyGame2/data/wire.js
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/1/readData.js
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/3/wireEvents.js
+    /storage/emulated/0/AppProjects/MyGame2/public/support/playAudio.js
+
