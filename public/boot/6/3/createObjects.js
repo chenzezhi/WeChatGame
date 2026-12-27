@@ -5,15 +5,16 @@
  *
  * 怎么用：assets 就绪后 require 一次；场景登记在 runtime 的 'scene'，形状 { update(dt) }。
  * 约定：坐标一律写屏幕比例，换像素在 toPixels 里做；
- *       铺法由 tileGrid / layout 算，画只走出口工具（drawFrame）。
- *       行里写了 layout 就是字符图（棋盘），没写就是平铺（背景）。
+ *       铺法由 tileGrid / buildCells 算，画只走出口工具（drawFrame）。
+ *       行里写 layout 是棋盘，写 cell 是人物，只有 image 是平铺。
  * ==============================================*/
 
 var runtime = require('../../../support/runtime.js');
 var queue = require('../../../support/renderQueue.js');
 var tileGrid = require('../../../support/tileGrid.js');
-var layoutGrid = require('../../../support/layout.js');
 var drawFrame = require('../../../support/drawFrame.js').drawFrame;
+var buildCells = require('./buildCells.js');
+var placePlayer = require('./placePlayer.js');
 var toPixels = require('./toPixels.js');
 
 var data = runtime.get('data');
@@ -32,70 +33,72 @@ function makeDraw(asset, list) {
   };
 }
 
-// 棋盘：字符图 → 行列 → 等分格子 → 每格按字符查帧名
-// row - 数据行；layout 每项一行，cells 是 字符 → 帧名
-// 返回 [{ rect, frame }]，字符在 cells 里查不到的格子不进去（空位）
-function boardCells(row) {
-  var rows = row.layout.length;
-  var cols = 0;
-  var r;
-
-  for (r = 0; r < rows; r++) {
-    if (row.layout[r].length > cols) cols = row.layout[r].length;
-  }
-
-  var rects = layoutGrid.grid(toPixels.areaOf(row), rows, cols, row.gap);
-  var out = [];
-
-  for (var i = 0; i < rects.length; i++) {
-    var line = row.layout[Math.floor(i / cols)] || '';
-    var frame = row.cells ? row.cells[line.charAt(i % cols)] : null;
-
-    if (!frame) continue;
-
-    out.push({ rect: toPixels.snap(rects[i]), frame: frame });
-  }
-
-  return out;
-}
-
-// 按行登记项：一行数据 → 队列里一项
-for (var i = 0; i < data.rows.length; i++) {
-  var row = data.rows[i];
-
-  if (!row.image) continue;
-
-  // 区域必须写全四个数，缺了就说清是谁缺
+// 每行都要区域四个数，缺了就说清是谁缺
+function checkArea(row) {
   if (row.x === undefined || row.y === undefined || row.w === undefined || row.h === undefined) {
     throw new Error('[scene] ' + row.name + ' missing x / y / w / h');
   }
+}
 
+// 取素材：没载进来就报错，不画
+function assetOf(row) {
   var asset = assets[row.image];
-  if (!asset) {
-    console.error('[scene] image not loaded: ' + row.image);
+  if (!asset) throw new Error('[scene] ' + row.name + ': image not loaded: ' + row.image);
+  return asset;
+}
+
+var rows = data.rows;
+var cells = null;   // 棋盘格子：人物、以后走路和吸附都靠它
+var i;
+
+// 第一趟 棋盘：先把格子算出来，后面的东西要按它定位
+for (i = 0; i < rows.length; i++) {
+  var board = rows[i];
+  if (!board.layout) continue;
+
+  checkArea(board);
+
+  cells = buildCells.build(board);
+  runtime.set('cells', cells);
+
+  var drawn = [];
+  for (var c = 0; c < cells.length; c++) {
+    if (cells[c].frame) drawn.push(cells[c]);   // 空位不画
+  }
+
+  queue.add({ layer: queue.LAYER.board, draw: makeDraw(assetOf(board), drawn) });
+
+  console.log('[scene] ' + board.name + ' ' + cells.length + ' cells, ' + drawn.length + ' drawn');
+}
+
+// 第二趟 人物和平铺
+for (i = 0; i < rows.length; i++) {
+  var row = rows[i];
+  if (!row.image || row.layout) continue;
+
+  var asset = assetOf(row);
+  var frame = row.frame || 'default';
+
+  if (row.cell !== undefined) {
+    // 人物：站在某一格上（位置由格子算出来，不写 x / y / w / h）
+    var rect = placePlayer.rectOf(row, asset.img, cells);
+    queue.add({ layer: queue.LAYER.player, draw: makeDraw(asset, [{ rect: rect, frame: frame }]) });
+    console.log('[scene] ' + row.name + ' on cell ' + row.cell);
     continue;
   }
 
-  var list;
+  // 平铺：图片尺寸 → 铺满区域
+  checkArea(row);
 
-  if (row.layout) {
-    // 棋盘：字符图等分
-    list = boardCells(row);
-    queue.add({ layer: queue.LAYER.board, draw: makeDraw(asset, list) });
-  } else {
-    // 平铺：图片尺寸 → 铺满区域
-    var size = toPixels.imageSize(row, asset.img);
-    var rects = tileGrid.fill(toPixels.areaOf(row), size.w, size.h);
-    var frame = row.frame || 'default';
+  var size = toPixels.imageSize(row, asset.img);
+  var tiles = tileGrid.fill(toPixels.areaOf(row), size.w, size.h);
+  var list = [];
 
-    list = [];
-    for (var k = 0; k < rects.length; k++) {
-      list.push({ rect: toPixels.snap(rects[k]), frame: frame });
-    }
-
-    queue.add({ layer: queue.LAYER.bg, draw: makeDraw(asset, list) });
+  for (var t = 0; t < tiles.length; t++) {
+    list.push({ rect: toPixels.snap(tiles[t]), frame: frame });
   }
 
+  queue.add({ layer: queue.LAYER.bg, draw: makeDraw(asset, list) });
   console.log('[scene] ' + row.name + ' ' + list.length + ' rects');
 }
 

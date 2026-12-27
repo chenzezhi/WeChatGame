@@ -13,6 +13,7 @@ var runtime = require('../../../support/runtime.js');
 var FILES = [
   require('../../../../data/background.js'),
   require('../../../../data/board.js'),
+  require('../../../../data/player.js'),
 ];
 
 // 一份接一份铺平成同一个数组
