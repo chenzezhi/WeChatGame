@@ -15,7 +15,7 @@ var tileGrid = require('../../../support/tileGrid.js');
 var drawFrame = require('../../../support/drawFrame.js').drawFrame;
 var buildCells = require('./buildCells.js');
 var placePlayer = require('./placePlayer.js');
-var walkPlayer = require('./walkPlayer.js');
+var moveAlongPath = require('./moveAlongPath.js');
 var toPixels = require('./toPixels.js');
 
 var data = runtime.get('data');
@@ -88,7 +88,7 @@ for (i = 0; i < rows.length; i++) {
     queue.add({ layer: queue.LAYER.player, draw: makeDraw(asset, [{ rect: row.rect, frame: frame }]) });
 
     // 写了路线才会走
-    if (row.path) walkers.push(walkPlayer.create(row, cells, row.rect));
+    if (row.path) walkers.push(moveAlongPath.create(row, cells, row.rect));
 
     console.log('[scene] ' + row.name + ' cell ' + row.cell + ' ' + Math.round(row.rect.x) + ',' + Math.round(row.rect.y));
     continue;
