@@ -2,7 +2,7 @@
 [模拟] 开始跑启动链
   [data] 2 rows
   [scene] bg 55 rects
-  [scene] board 11 rects
+  [scene] board 8 rects
   [assets] 2 image(s)
-[模拟] 跑了 60 帧，绘制 3960 次
+[模拟] 跑了 60 帧，绘制 3780 次
 [模拟] ✅ 跑通
