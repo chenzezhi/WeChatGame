@@ -240,3 +240,6 @@
 [2026-12-27 13:31:41] 1 个文件变化
     /storage/emulated/0/AppProjects/MyGame2/public/boot/6/3/createObjects.js
 
+[2026-12-27 13:36:04] 1 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/script/autorun.sh
+

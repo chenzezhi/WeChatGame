@@ -18,7 +18,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 RUN_SCRIPT="$SCRIPT_DIR/check-and-deploy.sh"
 CHANGE_LOG="$SCRIPT_DIR/变化日志.txt"
-DELAY_SECONDS="${1:-2}"
+DELAY_SECONDS="${1:-5}"
 
 cd "$PROJECT_DIR" || { echo "[错误] 无法进入项目目录：$PROJECT_DIR" >&2; exit 1; }
 
