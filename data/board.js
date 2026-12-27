@@ -23,7 +23,7 @@ module.exports = [
     w: 0.75,
     h: 0.345,
     gap: 0.12,
-    layout: ['ggg', 'g.g', 'ggg'],
+    layout: ['gggg', 'gg.g', 'gggg'],
     cells: { g: 'gridBg1' },
   },
 ];
