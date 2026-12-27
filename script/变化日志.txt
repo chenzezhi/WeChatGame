@@ -264,3 +264,6 @@
     /storage/emulated/0/AppProjects/MyGame2/script/v2/get-qr.sh
     /storage/emulated/0/AppProjects/MyGame2/script/v2/notify.sh
 
+[2026-12-27 14:05:48] 1 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/data/background.js
+
