@@ -58,6 +58,20 @@ function imageSize(row, img) {
   return { w: Math.round(w), h: Math.round(h) };
 }
 
+// 把矩形的四条边吸到物理像素上
+// 逻辑像素取整还不够：dpr 是 2.75 这种时，98 逻辑 = 269.5 物理，
+// 落在半个像素上会拗锯齿，格子之间露出发丝缝
+// rect - 像素矩形；返回吸过的矩形
+function snap(rect) {
+  var d = screen.dpr;
+  var x1 = Math.round(rect.x * d);
+  var y1 = Math.round(rect.y * d);
+  var x2 = Math.round((rect.x + rect.w) * d);
+  var y2 = Math.round((rect.y + rect.h) * d);
+
+  return { x: x1 / d, y: y1 / d, w: (x2 - x1) / d, h: (y2 - y1) / d };
+}
+
 // 报名：数据里写了 image 的行，一行一项
 for (var i = 0; i < data.rows.length; i++) {
   var row = data.rows[i];
@@ -77,6 +91,9 @@ for (var i = 0; i < data.rows.length; i++) {
 
   var size = imageSize(row, asset.img);
   var rects = tileGrid.fill(areaOf(row), size.w, size.h);
+
+  // 每格吸到设备像素：相邻两格共享同一条边，不留缝
+  for (var k = 0; k < rects.length; k++) rects[k] = snap(rects[k]);
 
   queue.add({ layer: queue.LAYER.bg, draw: makeDraw(asset, rects) });
 

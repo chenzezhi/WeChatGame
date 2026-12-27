@@ -237,3 +237,6 @@
 [2026-12-27 13:28:16] 1 个文件变化
     /storage/emulated/0/AppProjects/MyGame2/data/background.js
 
+[2026-12-27 13:31:41] 1 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/3/createObjects.js
+
