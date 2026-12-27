@@ -34,16 +34,23 @@ var tables = {};   // 图片路径 → 帧表
 
 for (var i = 0; i < data.rows.length; i++) {
   var row = data.rows[i];
-  var path = row.image;
+  var isAudio = !!row.audio;
+  var path = isAudio ? row.audio : row.image;
 
   if (!path) continue;
 
+  // 图集帧表只属于图片
   if (row.frames) tables[path] = frameTable(row.frames);
 
   if (seen[path]) continue;
   seen[path] = true;
 
-  list.push({ name: path, type: 'image', path: path });
+  // 图片按路径取（对象表里写的就是路径），音频按数据里的名字取
+  list.push({
+    name: isAudio ? row.name : path,
+    type: isAudio ? 'audio' : 'image',
+    path: path,
+  });
 }
 
 // 加载结束后一次性登记，再报就绪

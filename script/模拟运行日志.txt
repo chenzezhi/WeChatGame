@@ -4,6 +4,7 @@
   [scene] board 9 cells, 8 drawn
   [scene] bg 55 rects
   [scene] player cell 1 76,244
-  [assets] 3 image(s)
+  [wire] 1 rule(s)
+  [assets] 4 image(s)
 [模拟] 跑了 60 帧，绘制 3840 次
 [模拟] ✅ 跑通

@@ -13,6 +13,7 @@ var runtime = require('../../../support/runtime.js');
 var queue = require('../../../support/renderQueue.js');
 var tileGrid = require('../../../support/tileGrid.js');
 var drawFrame = require('../../../support/drawFrame.js').drawFrame;
+var wireEvents = require('./wireEvents.js');
 var buildCells = require('./buildCells.js');
 var placePlayer = require('./placePlayer.js');
 var moveAlongPath = require('./moveAlongPath.js');
@@ -108,6 +109,13 @@ for (i = 0; i < rows.length; i++) {
   queue.add({ layer: queue.LAYER.bg, draw: makeDraw(asset, list) });
   console.log('[scene] ' + row.name + ' ' + list.length + ' rects');
 }
+
+// 接线：事件 → 动作（接线表的行写成 { on, do, ... }）
+var rules = [];
+for (i = 0; i < rows.length; i++) {
+  if (rows[i].on) rules.push(rows[i]);
+}
+wireEvents.wire(rules, assets);
 
 // 屏幕日志的绘制（队列 log 层）
 require('./addLog.js');
