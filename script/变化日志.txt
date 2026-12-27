@@ -309,3 +309,6 @@
     /storage/emulated/0/AppProjects/MyGame2/public/boot/6/3/wireEvents.js
     /storage/emulated/0/AppProjects/MyGame2/public/support/playAudio.js
 
+[2026-12-27 15:19:23] 1 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/script/模拟运行日志.txt
+
