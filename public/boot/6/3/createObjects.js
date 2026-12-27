@@ -15,6 +15,7 @@ var tileGrid = require('../../../support/tileGrid.js');
 var drawFrame = require('../../../support/drawFrame.js').drawFrame;
 var buildCells = require('./buildCells.js');
 var placePlayer = require('./placePlayer.js');
+var walkPlayer = require('./walkPlayer.js');
 var toPixels = require('./toPixels.js');
 
 var data = runtime.get('data');
@@ -48,7 +49,8 @@ function assetOf(row) {
 }
 
 var rows = data.rows;
-var cells = null;   // 棋盘格子：人物、以后走路和吸附都靠它
+var cells = null;    // 棋盘格子：人物、以后走路和吸附都靠它
+var walkers = [];    // 每帧要推进的东西
 var i;
 
 // 第一趟 棋盘：先把格子算出来，后面的东西要按它定位
@@ -79,19 +81,24 @@ for (i = 0; i < rows.length; i++) {
   var asset = assetOf(row);
   var frame = row.frame || 'default';
 
+  // 补 rect：人物由格子算，其余（背景）由数据写的区域算
   if (row.cell !== undefined) {
-    // 人物：站在某一格上（位置由格子算出来，不写 x / y / w / h）
-    var rect = placePlayer.rectOf(row, asset.img, cells);
-    queue.add({ layer: queue.LAYER.player, draw: makeDraw(asset, [{ rect: rect, frame: frame }]) });
-    console.log('[scene] ' + row.name + ' on cell ' + row.cell);
+    row.rect = placePlayer.rectOf(row, asset.img, cells);
+
+    queue.add({ layer: queue.LAYER.player, draw: makeDraw(asset, [{ rect: row.rect, frame: frame }]) });
+
+    // 写了路线才会走
+    if (row.path) walkers.push(walkPlayer.create(row, cells, row.rect));
+
+    console.log('[scene] ' + row.name + ' cell ' + row.cell + ' ' + Math.round(row.rect.x) + ',' + Math.round(row.rect.y));
     continue;
   }
 
-  // 平铺：图片尺寸 → 铺满区域
   checkArea(row);
+  row.rect = toPixels.areaOf(row);
 
   var size = toPixels.imageSize(row, asset.img);
-  var tiles = tileGrid.fill(toPixels.areaOf(row), size.w, size.h);
+  var tiles = tileGrid.fill(row.rect, size.w, size.h);
   var list = [];
 
   for (var t = 0; t < tiles.length; t++) {
@@ -107,5 +114,7 @@ require('./addLog.js');
 
 // 场景对象：对外只给 update，第 7 步每帧调它
 runtime.set('scene', {
-  update: function () {},
+  update: function (dt) {
+    for (var u = 0; u < walkers.length; u++) walkers[u].update(dt);
+  },
 });
