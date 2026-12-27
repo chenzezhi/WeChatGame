@@ -299,3 +299,6 @@
     /storage/emulated/0/AppProjects/MyGame2/public/support/followPath.js
     /storage/emulated/0/AppProjects/MyGame2/public/support/moveTo.js
 
+[2026-12-27 14:57:08] 1 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/data/player.js
+

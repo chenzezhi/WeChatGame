@@ -22,7 +22,7 @@ module.exports = [
     cell: 1,
     drop: 0.02,
     path: [1, 2, 3, 6, 9, 8, 7, 4],
-    speed: 2,
+    speed: 1.5,
     arrive: 'player.arrive',
   },
 ];
