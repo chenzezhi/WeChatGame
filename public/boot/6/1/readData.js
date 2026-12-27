@@ -12,6 +12,7 @@ var runtime = require('../../../support/runtime.js');
 // 数据文件清单：加一份数据就加一行
 var FILES = [
   require('../../../../data/background.js'),
+  require('../../../../data/board.js'),
 ];
 
 // 一份接一份铺平成同一个数组

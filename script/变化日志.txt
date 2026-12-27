@@ -243,3 +243,14 @@
 [2026-12-27 13:36:04] 1 个文件变化
     /storage/emulated/0/AppProjects/MyGame2/script/autorun.sh
 
+[2026-12-27 13:54:42] 6 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/data/board.js
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/1/readData.js
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/2/createAssets.js
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/3/addLog.js
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/3/createObjects.js
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/3/toPixels.js
+
+[2026-12-27 13:58:14] 1 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/3/createObjects.js
+
