@@ -26,7 +26,7 @@ REPO="${WX_QR_REPO:-chenzezhi/WeChatGame}"
 # GitHub 个人访问令牌，调用需要鉴权的 API 时使用
 TOKEN="${GITHUB_TOKEN:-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}"
 # 等待构建完成的最长时间，单位秒
-WAIT_SECONDS="${WX_QR_WAIT:-420}"
+WAIT_SECONDS="${WX_QR_WAIT:-900}"
 # 二维码 jpg 的保存目录，默认是相册截图目录
 TARGET_DIR="${WX_QR_DIR:-/storage/emulated/0/DCIM/Screenshots}"
 # workflow 文件名，位于 .github/workflows/ 下
@@ -124,18 +124,52 @@ else
   echo "      目标 commit: （未指定，取最新一次成功构建）"
 fi
 
+# 响应头落在这个文件里，限流时要从里面读 X-RateLimit-Reset
+HDR_FILE="${TMPDIR:-$HOME}/.wxqr-headers.txt"
+
+# 被限流时等到配额重置：读 X-RateLimit-Reset（Unix 秒），最多睡 10 分钟
+# 没有这个头或时间已过 → 保守等 60 秒
+wait_reset() {
+  local reset now wait
+
+  reset="$(grep -i '^x-ratelimit-reset:' "$HDR_FILE" 2>/dev/null | tr -d '\r' | awk '{print $2}')"
+  now="$(date +%s)"
+
+  if [ -z "$reset" ] || [ "$reset" -le "$now" ] 2>/dev/null; then
+    wait=60
+  else
+    wait=$(( reset - now + 5 ))
+  fi
+
+  if [ "$wait" -gt 600 ]; then wait=600; fi
+
+  echo "      [限流] 配额要到 $(date -d "@$(( now + wait ))" +'%H:%M:%S') 才恢复，先睡 ${wait}s"
+  sleep "$wait"
+}
+
 # 等待截止的时间戳，单位秒
 DEADLINE=$(( $(date +%s) + WAIT_SECONDS ))
 # 命中的 run id，为空表示还没找到
 RUN_ID=""
+
+# 构建至少要一两分钟：先等一会儿再问第一次，别空转烧配额
+sleep 60
+
 while : ; do
   # 拉取 main 分支最近 20 条构建记录；响应体之外把 HTTP 状态码写在最后一行
-  RUNS_RAW="$(curl -s -w '\n%{http_code}' -H "$AUTH" \
+  RUNS_RAW="$(curl -s -D "$HDR_FILE" -w '\n%{http_code}' -H "$AUTH" \
     "$API/actions/workflows/$WORKFLOW/runs?branch=main&per_page=20" 2>/dev/null || printf '\n000')"
   RUNS_CODE="${RUNS_RAW##*$'\n'}"      # 最后一行是状态码
   RUNS_JSON="${RUNS_RAW%$'\n'*}"        # 其余是响应体
 
-  # 非 200 多半是被限流或令牌失效：打出来，别让它看着像「还没构建完」
+  # 403 = 配额用完或令牌失效：等配额恢复再继续（并顺延截止时间）
+  if [ "$RUNS_CODE" = "403" ]; then
+    wait_reset
+    DEADLINE=$(( $(date +%s) + WAIT_SECONDS ))
+    continue
+  fi
+
+  # 其它非 200：打出来，别让它看着像「还没构建完」
   if [ "$RUNS_CODE" != "200" ]; then
     echo "      [警告] 查询构建列表返回 HTTP $RUNS_CODE"
   fi
@@ -157,8 +191,8 @@ while : ; do
   if [ "$NOW" -ge "$DEADLINE" ]; then
     break
   fi
-  # 问得太密会撞 GitHub 的二级限流（403），构建要几分钟，3 秒一次够了
-  sleep 3
+  # 构建要几分钟，60 秒问一次就够（一次构建只花十几个请求）
+  sleep 60
 done
 
 # 循环结束时仍没有 run id，说明超时或这次构建没成功
@@ -180,7 +214,7 @@ ART_JSON=""
 DOWNLOAD_URL=""
 
 for TRY in 1 2 3 4 5 ; do
-  ART_RAW="$(curl -s -w '\n%{http_code}' -H "$AUTH" \
+  ART_RAW="$(curl -s -D "$HDR_FILE" -w '\n%{http_code}' -H "$AUTH" \
     "$API/actions/runs/$RUN_ID/artifacts" 2>/dev/null || printf '\n000')"
   ART_CODE="${ART_RAW##*$'\n'}"
   ART_JSON="${ART_RAW%$'\n'*}"
@@ -191,8 +225,13 @@ for TRY in 1 2 3 4 5 ; do
     break
   fi
 
-  echo "      [重试 $TRY/5] 还没拿到产物（HTTP $ART_CODE），2 秒后再试..."
-  sleep 2
+  # 403 = 配额用完：等重置再算下一次；其它情况短等一下再试
+  if [ "$ART_CODE" = "403" ]; then
+    wait_reset
+  else
+    echo "      [重试 $TRY/5] 还没拿到产物（HTTP $ART_CODE），2 秒后再试..."
+    sleep 2
+  fi
 done
 
 # 重试完还是没有：把状态码和原始返回带出来，一眼分出是限流还是真没有
