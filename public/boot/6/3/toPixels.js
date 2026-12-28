@@ -5,11 +5,21 @@
  *
  * 怎么用：public/boot/6/3/createObjects.js 里 require 一次。
  * 约定：换算一律走 ratioToPx（后缀 h 相对屏高）；位置按轴（x→宽、y→高）；
+ *       图的比例取帧的尺寸（没有帧表才用整图）；
  *       两级取整：先取整逻辑像素，再把四条边吸到设备像素上。
  * ==============================================*/
 
 var screen = require('../../2/setCoordinateBase.js');
 var ratioToPx = require('../../../support/ratioToPx.js');
+
+// 一帧的原始尺寸：有帧表就用那一帧的，没有就用整图
+// asset - { img, frames }；frameName - 帧名（可省，默认 default）
+function frameSize(asset, frameName) {
+  var f = asset.frames && asset.frames[frameName || 'default'];
+  if (f) return { w: f.w, h: f.h };
+
+  return { w: asset.img.width, h: asset.img.height };
+}
 
 // 区域：数据里的比例 → 像素矩形
 // row - 数据行，必须有 x / y / w / h
@@ -23,21 +33,45 @@ function areaOf(row) {
 }
 
 // 图片缩放后的尺寸（像素）
-// row - 数据行，imgW / imgH 可带 h / w 后缀；两边都不写就用原图像素
-// img - 原图，拿原始宽高补没写的那一边
-function imageSize(row, img) {
+// row - 数据行，imgW / imgH 可带 h / w 后缀；两边都不写就用帧的原尺寸
+// asset / frameName - 拿这一帧的原始尺寸补没写的那一边
+function imageSize(row, asset, frameName) {
+  var f = frameSize(asset, frameName);
   var hasW = row.imgW !== undefined && row.imgW !== '';
   var hasH = row.imgH !== undefined && row.imgH !== '';
 
-  if (!hasW && !hasH) return { w: img.width, h: img.height };
+  if (!hasW && !hasH) return { w: f.w, h: f.h };
 
   var w = hasW ? ratioToPx.px(row.imgW, 'x') : NaN;
   var h = hasH ? ratioToPx.px(row.imgH, 'y') : NaN;
 
-  if (isNaN(w)) w = h * img.width / img.height;
-  if (isNaN(h)) h = w * img.height / img.width;
+  if (isNaN(w)) w = h * f.w / f.h;
+  if (isNaN(h)) h = w * f.h / f.w;
 
   return { w: Math.round(w), h: Math.round(h) };
+}
+
+// 单个图的矩形：x / y 必写，w / h 写一个就够，另一个按帧的比例补
+// row - 数据行；asset / frameName - 同上
+function singleRect(row, asset, frameName) {
+  var f = frameSize(asset, frameName);
+  var hasW = row.w !== undefined && row.w !== '';
+  var hasH = row.h !== undefined && row.h !== '';
+
+  if (!hasW && !hasH) throw new Error('[scene] ' + row.name + ' missing w / h');
+
+  var w = hasW ? ratioToPx.px(row.w, 'x') : NaN;
+  var h = hasH ? ratioToPx.px(row.h, 'y') : NaN;
+
+  if (isNaN(w)) w = h * f.w / f.h;
+  if (isNaN(h)) h = w * f.h / f.w;
+
+  return {
+    x: Math.round(ratioToPx.px(row.x, 'x')),
+    y: Math.round(ratioToPx.px(row.y, 'y')),
+    w: Math.round(w),
+    h: Math.round(h),
+  };
 }
 
 // 字号：数据里的比例（默认屏宽，可带 h 后缀）→ 像素
@@ -62,6 +96,7 @@ function snap(rect) {
 module.exports = {
   areaOf: areaOf,
   imageSize: imageSize,
+  singleRect: singleRect,
   fontSize: fontSize,
   snap: snap,
 };

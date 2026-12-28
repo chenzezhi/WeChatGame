@@ -125,6 +125,7 @@ fi
 DEADLINE=$(( $(date +%s) + WAIT_SECONDS ))
 # 命中的 run id，为空表示还没找到
 RUN_ID=""
+echo "等待60秒后再尝试获取二维码"
 sleep 60
 while : ; do
   # 拉取 main 分支最近 20 条构建记录；响应体之外把 HTTP 状态码写在最后一行

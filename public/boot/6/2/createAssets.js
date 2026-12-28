@@ -13,6 +13,7 @@ var runtime = require('../../../support/runtime.js');
 var watch = require('../../readyWatch.js');
 var loadAssets = require('../../../support/loadAssets.js');
 var splitAtlas = require('../../../support/splitAtlas.js');
+var readText = require('../../../support/readText.js');
 var ATLAS = require('../../../../config/atlas/index.js');
 
 var data = runtime.get('data');
@@ -23,7 +24,9 @@ if (!data) throw new Error('[assets] no data: readData did not run');
 function frameTable(name) {
   var src = ATLAS[name];
   if (!src) throw new Error('[assets] unknown frames: ' + name);
-  if (typeof src === 'string') throw new Error('[assets] frames must be a module, not a json path: ' + name);
+  // 字符串 = 图集 json 的路径：读文本再 JSON.parse
+  if (typeof src === 'string') return splitAtlas.parse(JSON.parse(readText.load(src)));
+
   return splitAtlas.parse(src);
 }
 

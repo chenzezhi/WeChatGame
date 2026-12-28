@@ -4,16 +4,19 @@
  * 第 6 步 1 读数据 —— 把数据文件读成对象数组，登记到 data。
  *
  * 怎么用：scene.js 里 require 一次；行放在 runtime 的 'data' 下（{ rows }）。
- * 约定：数据文件导出对象数组；这里只读进来，不认识任何字段的含义。
+ * 约定：数据文件可以是数组，也可以是"公共 + 差异"的组（展开交给 expandCommon）；
+ *       这里只读进来，不认识任何字段的含义。
  * ==============================================*/
 
 var runtime = require('../../../support/runtime.js');
+var expandCommon = require('../../../support/expandCommon.js');
 
 // 数据文件清单：加一份数据就加一行
 var FILES = [
   require('../../../../data/background.js'),
   require('../../../../data/board.js'),
   require('../../../../data/shop.js'),
+  require('../../../../data/cards.js'),
   require('../../../../data/player.js'),
   require('../../../../data/sound.js'),
   require('../../../../data/wire.js'),
@@ -23,14 +26,9 @@ var FILES = [
 var rows = [];
 
 for (var i = 0; i < FILES.length; i++) {
-  var list = FILES[i];
+  var part = expandCommon.expand(FILES[i]);
 
-  if (!list || !list.length) {
-    console.error('[data] file ' + i + ' has no rows');
-    continue;
-  }
-
-  for (var k = 0; k < list.length; k++) rows.push(list[k]);
+  for (var k = 0; k < part.length; k++) rows.push(part[k]);
 }
 
 runtime.set('data', { rows: rows });

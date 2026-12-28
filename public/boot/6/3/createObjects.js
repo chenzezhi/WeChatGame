@@ -131,11 +131,10 @@ for (i = 0; i < rows.length; i++) {
     continue;
   }
 
-  checkArea(row);
-  row.rect = toPixels.areaOf(row);
-
-  // 单图：整张图缩放进区域（没写 tile 就是这种）
+  // 单图：整张图放在区域里（没写 tile 就是这种）；w / h 写一个就够
   if (!row.tile) {
+    row.rect = toPixels.singleRect(row, asset, frame);
+
     queue.add({
       layer: layerOf(row, queue.LAYER.ui),
       draw: makeDraw(asset, [{ rect: toPixels.snap(row.rect), frame: frame }]),
@@ -144,8 +143,11 @@ for (i = 0; i < rows.length; i++) {
     continue;
   }
 
+  checkArea(row);
+  row.rect = toPixels.areaOf(row);
+
   // 平铺：图片尺寸 → 铺满区域
-  var size = toPixels.imageSize(row, asset.img);
+  var size = toPixels.imageSize(row, asset, frame);
   var tiles = tileGrid.fill(row.rect, size.w, size.h);
   var list = [];
 

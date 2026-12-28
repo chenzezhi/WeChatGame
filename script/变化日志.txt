@@ -361,3 +361,17 @@
 [2026-12-28 11:24:04] 1 个文件变化
     /storage/emulated/0/AppProjects/MyGame2/script/v2/get-qr.sh
 
+[2026-12-28 11:40:12] 1 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/data/shop.js
+
+[2026-12-28 11:43:39] 1 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/data/shop.js
+
+[2026-12-28 12:03:33] 6 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/data/cards.js
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/1/readData.js
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/2/createAssets.js
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/3/createObjects.js
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/3/toPixels.js
+    /storage/emulated/0/AppProjects/MyGame2/public/support/expandCommon.js
+
