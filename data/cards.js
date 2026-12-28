@@ -36,8 +36,8 @@ module.exports = {
     {
       common: {
         image: 'public/assets/银币.png',
-        y: 0.837,
-        w: 0.028,
+        y: 0.85,
+        w: 0.035,
       },
       rows: [
         { name: 'coin1', x: 0.183 },
