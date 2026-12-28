@@ -24,7 +24,7 @@ REPO="${WX_QR_REPO:-chenzezhi/WeChatGame}"
 # GitHub 个人访问令牌，调用需要鉴权的 API 时使用
 TOKEN="${GITHUB_TOKEN:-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}"
 # 等待构建完成的最长时间，单位秒
-WAIT_SECONDS="${WX_QR_WAIT:-420}"
+WAIT_SECONDS="${WX_QR_WAIT:-900}"
 # 二维码 jpg 的保存目录，默认是相册截图目录
 TARGET_DIR="${WX_QR_DIR:-/storage/emulated/0/DCIM/Screenshots}"
 # workflow 文件名，位于 .github/workflows/ 下
@@ -125,6 +125,7 @@ fi
 DEADLINE=$(( $(date +%s) + WAIT_SECONDS ))
 # 命中的 run id，为空表示还没找到
 RUN_ID=""
+sleep 60
 while : ; do
   # 拉取 main 分支最近 20 条构建记录；响应体之外把 HTTP 状态码写在最后一行
   RUNS_RAW="$(curl -s -w '\n%{http_code}' -H "$AUTH" \
@@ -154,7 +155,7 @@ while : ; do
     break
   fi
   # 问得太密会撞 GitHub 的二级限流（403），构建要几分钟，3 秒一次够了
-  sleep 3
+  sleep 10
 done
 
 # 循环结束时仍没有 run id，说明超时或这次构建没成功
