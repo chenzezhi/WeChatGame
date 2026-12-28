@@ -21,9 +21,9 @@ module.exports = [
   {
     name: 'shopTitle',
     text: '商店',
-    x: 0.46,
+    x: 0.43,
     y: 0.685,
-    w: 0.20,
+    w: 0.25,
     h: 0.045,
     size: 0.060,
     color: '#ffffff',

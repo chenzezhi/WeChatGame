@@ -21,12 +21,24 @@ function frameSize(asset, frameName) {
   return { w: asset.img.width, h: asset.img.height };
 }
 
+// 位置：x / y 加上偏移 dx / dy（都是比例，同一个轴相加）
+// row - 数据行；dx / dy 可不写
+function leftOf(row) {
+  var dx = row.dx === undefined ? 0 : ratioToPx.px(row.dx, 'x');
+  return ratioToPx.px(row.x, 'x') + dx;
+}
+
+function topOf(row) {
+  var dy = row.dy === undefined ? 0 : ratioToPx.px(row.dy, 'y');
+  return ratioToPx.px(row.y, 'y') + dy;
+}
+
 // 区域：数据里的比例 → 像素矩形
 // row - 数据行，必须有 x / y / w / h
 function areaOf(row) {
   return {
-    x: Math.round(ratioToPx.px(row.x, 'x')),
-    y: Math.round(ratioToPx.px(row.y, 'y')),
+    x: Math.round(leftOf(row)),
+    y: Math.round(topOf(row)),
     w: Math.round(ratioToPx.px(row.w, 'x')),
     h: Math.round(ratioToPx.px(row.h, 'y')),
   };
@@ -67,8 +79,8 @@ function singleRect(row, asset, frameName) {
   if (isNaN(h)) h = w * f.h / f.w;
 
   return {
-    x: Math.round(ratioToPx.px(row.x, 'x')),
-    y: Math.round(ratioToPx.px(row.y, 'y')),
+    x: Math.round(leftOf(row)),
+    y: Math.round(topOf(row)),
     w: Math.round(w),
     h: Math.round(h),
   };
@@ -94,6 +106,8 @@ function snap(rect) {
 }
 
 module.exports = {
+  leftOf: leftOf,
+  topOf: topOf,
   areaOf: areaOf,
   imageSize: imageSize,
   singleRect: singleRect,
