@@ -388,3 +388,10 @@
     /storage/emulated/0/AppProjects/MyGame2/data/cards.js
     /storage/emulated/0/AppProjects/MyGame2/public/boot/6/3/createObjects.js
 
+[2026-12-28 14:17:13] 5 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/data/cards.js
+    /storage/emulated/0/AppProjects/MyGame2/data/hud.js
+    /storage/emulated/0/AppProjects/MyGame2/data/wire.js
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/3/createObjects.js
+    /storage/emulated/0/AppProjects/MyGame2/public/support/pickCell.js
+

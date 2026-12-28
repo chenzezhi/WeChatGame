@@ -21,6 +21,7 @@ var moveAlongPath = require('./moveAlongPath.js');
 var bindTouch = require('./bindTouch.js');
 var toPixels = require('./toPixels.js');
 var dragItem = require('../../../support/dragItem.js');
+var pickCell = require('../../../support/pickCell.js');
 var ratioToPx = require('../../../support/ratioToPx.js');
 var screen = require('../../2/setCoordinateBase.js');
 
@@ -40,11 +41,12 @@ function makeDraw(asset, list) {
   };
 }
 
-// 一项的 draw：画一段文字（文字和矩形都不变）
-// text / rect / style - 见 drawText
-function makeTextDraw(text, rect, style) {
+// 一项的 draw：画一段文字
+// row  - 数据行；每次画都读 row.text（扣钱、刷新这类改动才生效）
+// rect / style - 见 drawText
+function makeTextDraw(row, rect, style) {
   return function (ctx) {
-    drawText.draw(ctx, text, rect, style);
+    drawText.draw(ctx, String(row.text), rect, style);
   };
 }
 
@@ -114,7 +116,7 @@ for (i = 0; i < rows.length; i++) {
     var style = { size: toPixels.fontSize(row), color: row.color };
     itemsByName[row.name] = queue.add({
       layer: layerOf(row, queue.LAYER.ui),
-      draw: makeTextDraw(row.text, row.rect, style),
+      draw: makeTextDraw(row, row.rect, style),
     });
 
     console.log('[scene] ' + row.name + ' text');
@@ -173,10 +175,21 @@ for (i = 0; i < rows.length; i++) {
  * 命中区按比例矩形登记，坐标是像素的换算回来。
  * ==============================================*/
 
+var rowOf = {};         // 行名字 → 行
+var bySlotNames = {};   // slot → [名字]（同 slot 的行：置顶和买下清空都按它）
 var dragGroups = {};    // slot → [rect]
-var bySlotNames = {};   // slot → [名字]（置顶用）
 var dragOf = {};        // 行名字 → slot
 var spots = [];         // 命中区（比例）
+
+for (i = 0; i < rows.length; i++) {
+  var srow = rows[i];
+
+  if (srow.name) rowOf[srow.name] = srow;
+  if (srow.slot === undefined) continue;
+
+  if (!bySlotNames[srow.slot]) bySlotNames[srow.slot] = [];
+  bySlotNames[srow.slot].push(srow.name);
+}
 
 for (i = 0; i < rows.length; i++) {
   var drow = rows[i];
@@ -184,13 +197,9 @@ for (i = 0; i < rows.length; i++) {
 
   var slot = drow.slot !== undefined ? drow.slot : drow.name;
 
-  if (!dragGroups[slot]) {
-    dragGroups[slot] = [];
-    bySlotNames[slot] = [];
-  }
+  if (!dragGroups[slot]) dragGroups[slot] = [];
 
   dragGroups[slot].push(drow.rect);
-  bySlotNames[slot].push(drow.name);
   dragOf[drow.name] = slot;
 
   spots.push({
@@ -202,6 +211,53 @@ for (i = 0; i < rows.length; i++) {
       h: drow.rect.h / screen.screenH,
     },
   });
+}
+
+// 按 role 找一行（role 是数据里写的标记，代码里不出现具体名字）
+// role - 角色名，比如 'wallet'
+function roleRow(role) {
+  for (var n = 0; n < rows.length; n++) {
+    if (rows[n].role === role) return rows[n];
+  }
+
+  throw new Error('[scene] no row with role: ' + role);
+}
+
+// 买下：扣钱 → 格子上留武器图 → 卡位清空
+// slot - 卡位号；cell - 落到的格子（cells 里那一项）
+function buy(slot, cell) {
+  var names = bySlotNames[slot] || [];
+  var price = null;
+  var icon = null;
+  var n;
+
+  for (n = 0; n < names.length; n++) {
+    var r = rowOf[names[n]];
+
+    if (r.role === 'price') price = r;
+    if (r.role === 'icon') icon = r;
+  }
+
+  if (!price) throw new Error('[scene] slot ' + slot + ' has no row with role: price');
+
+  var wallet = roleRow('wallet');
+  wallet.text = String(Number(wallet.text) - Number(price.text));
+
+  // 格子上留下武器图（画在棋盘层，后加在上）
+  if (icon) {
+    queue.add({
+      layer: queue.LAYER.board,
+      draw: makeDraw(assetOf(icon), [{ rect: cell.rect, frame: icon.frame || 'default' }]),
+    });
+  }
+
+  // 卡位清空：底座 / 卡牌 / 角标 / 银币 / 价格
+  for (n = 0; n < names.length; n++) {
+    var item = itemsByName[names[n]];
+    if (item) queue.remove(item);
+  }
+
+  console.log('[scene] bought slot ' + slot + ', wallet ' + wallet.text);
 }
 
 var drags = {};        // slot → dragItem
@@ -238,6 +294,24 @@ var actions = {
     };
   },
 
+  // 松手：落在格子上就买下，否则回原位
+  place: function () {
+    return function (arg) {
+      if (!dragging) return;
+
+      var s = dragging;
+      dragging = null;
+
+      var point = { x: ratioToPx.px(arg.x, 'x'), y: ratioToPx.px(arg.y, 'y') };
+      var cell = pickCell.at(point, cells);
+
+      if (cell) buy(s, cell);
+
+      drags[s].end();
+    };
+  },
+
+  // 松手直接回原位（不买）
   drop: function () {
     return function () {
       if (!dragging) return;

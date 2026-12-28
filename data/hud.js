@@ -39,7 +39,7 @@ module.exports = {
         color: '#ffffff',
       },
       rows: [
-        { name: 'walletText', text: '0' },
+        { name: 'walletText', text: '100', role: 'wallet' },
       ],
     },
   ],

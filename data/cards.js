@@ -46,9 +46,9 @@ module.exports = {
         drag: true,
       },
       rows: [
-        { name: 'card1', x: 0.138, frame: 'prop_icon_281', slot: 1 },
-        { name: 'card2', x: 0.364, frame: 'prop_icon_252', slot: 2 },
-        { name: 'card3', x: 0.592, frame: 'prop_icon_132', slot: 3 },
+        { name: 'card1', x: 0.138, frame: 'prop_icon_281', slot: 1, role: 'icon' },
+        { name: 'card2', x: 0.364, frame: 'prop_icon_252', slot: 2, role: 'icon' },
+        { name: 'card3', x: 0.592, frame: 'prop_icon_132', slot: 3, role: 'icon' },
       ],
     },
 
@@ -77,9 +77,9 @@ module.exports = {
         w: 0.045,
       },
       rows: [
-        { name: 'coin1', x: 0.183 },
-        { name: 'coin2', x: 0.409 },
-        { name: 'coin3', x: 0.637 },
+        { name: 'coin1', x: 0.183, slot: 1 },
+        { name: 'coin2', x: 0.409, slot: 2 },
+        { name: 'coin3', x: 0.637, slot: 3 },
       ],
     },
 
@@ -92,9 +92,9 @@ module.exports = {
         size: 0.032,
       },
       rows: [
-        { name: 'price1', text: '15', x: 0.215 },
-        { name: 'price2', text: '25', x: 0.441 },
-        { name: 'price3', text: '35', x: 0.669 },
+        { name: 'price1', text: '15', x: 0.215, slot: 1, role: 'price' },
+        { name: 'price2', text: '25', x: 0.441, slot: 2, role: 'price' },
+        { name: 'price3', text: '35', x: 0.669, slot: 3, role: 'price' },
       ],
     },
   ],
