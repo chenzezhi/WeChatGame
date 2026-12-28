@@ -8,7 +8,7 @@
  *       站格子的（人物）和走格子的（走动）都用这一个点，不再各自算一遍。
  * ==============================================*/
 
-var screen = require('../../2/setCoordinateBase.js');
+var ratioToPx = require('../../../support/ratioToPx.js');
 
 // 算落点
 // rect - 格子矩形（像素）
@@ -17,7 +17,7 @@ var screen = require('../../2/setCoordinateBase.js');
 function of(rect, drop) {
   return {
     x: rect.x + rect.w / 2,
-    y: rect.y + rect.h / 2 + (drop ? drop * screen.screenH : 0),
+    y: rect.y + rect.h / 2 + (drop ? ratioToPx.px(drop, 'y') : 0),
   };
 }
 

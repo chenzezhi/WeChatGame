@@ -4,31 +4,36 @@
  * 比例 → 像素 —— 数据里的屏幕比例，换成画图用的像素矩形。
  *
  * 怎么用：public/boot/6/3/createObjects.js 里 require 一次。
- * 约定：两级取整：先取整逻辑像素，再把四条边吸到设备像素上；
- *       dpr 不是整数时只取整逻辑像素会落在半物理像素上，格子之间露缝。
+ * 约定：换算一律走 ratioToPx（后缀 h 相对屏高）；位置按轴（x→宽、y→高）；
+ *       两级取整：先取整逻辑像素，再把四条边吸到设备像素上。
  * ==============================================*/
 
 var screen = require('../../2/setCoordinateBase.js');
+var ratioToPx = require('../../../support/ratioToPx.js');
 
 // 区域：数据里的比例 → 像素矩形
 // row - 数据行，必须有 x / y / w / h
 function areaOf(row) {
   return {
-    x: Math.round(row.x * screen.screenW),
-    y: Math.round(row.y * screen.screenH),
-    w: Math.round(row.w * screen.screenW),
-    h: Math.round(row.h * screen.screenH),
+    x: Math.round(ratioToPx.px(row.x, 'x')),
+    y: Math.round(ratioToPx.px(row.y, 'y')),
+    w: Math.round(ratioToPx.px(row.w, 'x')),
+    h: Math.round(ratioToPx.px(row.h, 'y')),
   };
 }
 
 // 图片缩放后的尺寸（像素）
-// row - 数据行，imgW 对屏宽、imgH 对屏高；两边都不写就用原图像素
+// row - 数据行，imgW / imgH 可带 h / w 后缀；两边都不写就用原图像素
 // img - 原图，拿原始宽高补没写的那一边
 function imageSize(row, img) {
-  var w = row.imgW ? row.imgW * screen.screenW : NaN;
-  var h = row.imgH ? row.imgH * screen.screenH : NaN;
+  var hasW = row.imgW !== undefined && row.imgW !== '';
+  var hasH = row.imgH !== undefined && row.imgH !== '';
 
-  if (isNaN(w) && isNaN(h)) return { w: img.width, h: img.height };
+  if (!hasW && !hasH) return { w: img.width, h: img.height };
+
+  var w = hasW ? ratioToPx.px(row.imgW, 'x') : NaN;
+  var h = hasH ? ratioToPx.px(row.imgH, 'y') : NaN;
+
   if (isNaN(w)) w = h * img.width / img.height;
   if (isNaN(h)) h = w * img.height / img.width;
 
