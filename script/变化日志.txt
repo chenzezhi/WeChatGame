@@ -375,3 +375,9 @@
     /storage/emulated/0/AppProjects/MyGame2/public/boot/6/3/toPixels.js
     /storage/emulated/0/AppProjects/MyGame2/public/support/expandCommon.js
 
+[2026-12-28 12:07:57] 1 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/data/shop.js
+
+[2026-12-28 12:09:01] 1 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/data/shop.js
+
