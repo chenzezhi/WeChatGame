@@ -25,7 +25,7 @@ module.exports = {
       common: {
         image: 'public/assets/合图/武器和格子底座.png',
         frames: 'prop',
-        y: 0.74,
+        y: 0.8,
         w: 0.19,
         h: 0.088,
         drag: true,
@@ -78,7 +78,7 @@ module.exports = {
         name: 'coin*',
         image: 'public/assets/银币.png',
         y: 0.85,
-        w: 0.035,
+        w: 0.06,
         x: '=slot.x + 0.045',
       },
       rows: [{}, {}, {}],
@@ -89,7 +89,7 @@ module.exports = {
       common: {
         name: 'price*',
         y: 0.835,
-        w: 0.06,
+        w: 0.08,
         h: 0.03,
         size: 0.032,
         role: 'price',
