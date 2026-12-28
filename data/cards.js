@@ -1,11 +1,12 @@
 'use strict';
 
 /* ==================== 功能 ====================
- * 卡位数据 —— 三张卡牌（武器图标）+ 三个银币图标 + 三个价格。
+ * 卡位数据 —— 三张卡（底座 + 武器图标 + 数量角标）+ 银币图标 + 价格。
  *
  * 怎么用：public/boot/6/1/readData.js 读进来（公共字段由 expandCommon 展开）。
  * 写法：最外层 common 是全局（所有组都吃），每组 common 只归本组，rows 只写不一样的键。
  *       dx / dy 是整体偏移（比例）：整块偏了改这两处就行，不用逐行改。
+ *       底座和图标必须给同样的 x / y / w / h，否则两张图会错位/被拉变形。
  * 约定：键名一律英文。
  * ==============================================*/
 
@@ -17,18 +18,50 @@ module.exports = {
   },
 
   groups: [
-    // 三张卡牌
+    // 三个卡牌底座（在图标下面，先画）
     {
       common: {
         image: 'public/assets/合图/武器和格子底座.png',
         frames: 'prop',
         y: 0.74,
         w: 0.19,
+        h: 0.088,
+      },
+      rows: [
+        { name: 'base1', x: 0.138, frame: 'prop_bg_2' },
+        { name: 'base2', x: 0.364, frame: 'prop_bg_1' },
+        { name: 'base3', x: 0.592, frame: 'prop_bg_3' },
+      ],
+    },
+
+    // 三张卡牌的武器图标
+    {
+      common: {
+        image: 'public/assets/合图/武器和格子底座.png',
+        frames: 'prop',
+        y: 0.74,
+        w: 0.19,
+        h: 0.088,
       },
       rows: [
         { name: 'card1', x: 0.138, frame: 'prop_icon_281' },
         { name: 'card2', x: 0.364, frame: 'prop_icon_252' },
         { name: 'card3', x: 0.592, frame: 'prop_icon_132' },
+      ],
+    },
+
+    // 三个数量角标（卡牌右下角：×1 先占位，以后换成等级对应的数量）
+    {
+      common: {
+        y: 0.798,
+        w: 0.05,
+        h: 0.03,
+        size: 0.04,
+      },
+      rows: [
+        { name: 'count1', text: '×1', x: 0.278 },
+        { name: 'count2', text: '×1', x: 0.504 },
+        { name: 'count3', text: '×1', x: 0.732 },
       ],
     },
 
