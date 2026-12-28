@@ -12,7 +12,7 @@ var screen = require('../../2/setCoordinateBase.js');
 var screenLog = require('../../1/enableScreenLog.js');
 
 // 屏幕日志开关：true 显示在屏幕上 / false 只在控制台
-var ON = true;
+var ON = false;
 
 // 日志层的排版参数
 var LOG_LINE_H = 14;   // 行高，单位逻辑像素

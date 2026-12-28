@@ -178,6 +178,7 @@ for (i = 0; i < rows.length; i++) {
 var rowOf = {};         // 行名字 → 行
 var bySlotNames = {};   // slot → [名字]（同 slot 的行：置顶和买下清空都按它）
 var dragGroups = {};    // slot → [rect]
+var dragNames = {};     // slot → [名字]（拖动带走的那些行：底座 / 图 / 角标）
 var dragOf = {};        // 行名字 → slot
 var spots = [];         // 命中区（比例）
 
@@ -197,9 +198,13 @@ for (i = 0; i < rows.length; i++) {
 
   var slot = drow.slot !== undefined ? drow.slot : drow.name;
 
-  if (!dragGroups[slot]) dragGroups[slot] = [];
+  if (!dragGroups[slot]) {
+    dragGroups[slot] = [];
+    dragNames[slot] = [];
+  }
 
   dragGroups[slot].push(drow.rect);
+  dragNames[slot].push(drow.name);
   dragOf[drow.name] = slot;
 
   spots.push({
@@ -223,7 +228,18 @@ function roleRow(role) {
   throw new Error('[scene] no row with role: ' + role);
 }
 
-// 买下：扣钱 → 格子上留武器图 → 卡位清空
+// 一块矩形按它在卡片里的相对位置，换算进目标矩形（卡片 → 格子）
+// rect - 要换算的矩形；from - 卡片矩形；to - 格子的矩形
+function relativeRect(rect, from, to) {
+  return {
+    x: to.x + (rect.x - from.x) / from.w * to.w,
+    y: to.y + (rect.y - from.y) / from.h * to.h,
+    w: rect.w / from.w * to.w,
+    h: rect.h / from.h * to.h,
+  };
+}
+
+// 买下：扣钱 → 整张卡（底座 / 图 / 角标）落到格子上 → 卡位清空
 // slot - 卡位号；cell - 落到的格子（cells 里那一项）
 function buy(slot, cell) {
   var names = bySlotNames[slot] || [];
@@ -243,11 +259,36 @@ function buy(slot, cell) {
   var wallet = roleRow('wallet');
   wallet.text = String(Number(wallet.text) - Number(price.text));
 
-  // 格子上留下武器图（画在棋盘层，后加在上）
+  // 格子上落下整张卡：拖动时带着什么，这里就落什么（底座 / 图 / 角标）
   if (icon) {
+    var names2 = dragNames[slot] || [];
+    var pieces = [];
+    var q;
+
+    for (q = 0; q < names2.length; q++) {
+      var part = rowOf[names2[q]];
+      var rect = toPixels.snap(relativeRect(part.rect, icon.rect, cell.rect));
+
+      pieces.push({
+        row: part,
+        rect: rect,
+        size: part.text !== undefined ? toPixels.fontSize(part) : 0,
+      });
+    }
+
     queue.add({
       layer: queue.LAYER.board,
-      draw: makeDraw(assetOf(icon), [{ rect: cell.rect, frame: icon.frame || 'default' }]),
+      draw: function (ctx) {
+        for (var p = 0; p < pieces.length; p++) {
+          var one = pieces[p];
+
+          if (one.row.text !== undefined) {
+            drawText.draw(ctx, String(one.row.text), one.rect, { size: one.size, color: one.row.color });
+          } else {
+            drawFrame(ctx, assetOf(one.row), one.row.frame || 'default', one.rect);
+          }
+        }
+      },
     });
   }
 
@@ -302,12 +343,13 @@ var actions = {
       var s = dragging;
       dragging = null;
 
+      // 先复位（buy 要按原来的位置算相对关系），再决定买不买
+      drags[s].end();
+
       var point = { x: ratioToPx.px(arg.x, 'x'), y: ratioToPx.px(arg.y, 'y') };
       var cell = pickCell.at(point, cells);
 
       if (cell) buy(s, cell);
-
-      drags[s].end();
     };
   },
 
