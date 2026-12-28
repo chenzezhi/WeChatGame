@@ -14,7 +14,7 @@ module.exports = {
   common: {
     color: '#ffffff',
     dx: 0.05,
-    dy: 0.1,
+    dy: 0.07,
   },
 
   groups: [
@@ -69,7 +69,7 @@ module.exports = {
     {
       common: {
         image: 'public/assets/银币.png',
-        y: 0.82,
+        y: 0.84,
         w: 0.035,
       },
       rows: [
