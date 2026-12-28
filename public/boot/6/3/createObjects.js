@@ -297,7 +297,7 @@ function putCard(id, cellIndex, cell) {
 
   layout(card, cell.rect);
 
-  queue.add({
+  card.item = queue.add({
     layer: queue.LAYER.board,
     draw: function (ctx) {
       for (var p = 0; p < card.parts.length; p++) {
@@ -381,14 +381,24 @@ var actions = {
       dragging = s;
       drags[s].start(ratioToPx.px(arg.x, 'x'), ratioToPx.px(arg.y, 'y'));
 
-      // 置顶：同组的项挪到本层末尾（后加入的盖在上面）
-      var names = bySlotNames[s];
-      for (var n = 0; n < names.length; n++) {
-        var item = itemsByName[names[n]];
-        if (!item) continue;
+      // 置顶：挪到本层末尾（后加入的盖在上面）
+      if (kindOf[s] === 'cell') {
+        // 格子上的卡：整张卡就是一项
+        var card = cardById[s];
+        if (card && card.item) {
+          queue.remove(card.item);
+          queue.add(card.item);
+        }
+      } else {
+        // 商店卡：同 slot 的每一项都要挪
+        var names = bySlotNames[s];
+        for (var n = 0; n < names.length; n++) {
+          var item = itemsByName[names[n]];
+          if (!item) continue;
 
-        queue.remove(item);
-        queue.add(item);
+          queue.remove(item);
+          queue.add(item);
+        }
       }
     };
   },
