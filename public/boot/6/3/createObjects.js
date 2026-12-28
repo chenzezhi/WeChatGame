@@ -13,6 +13,7 @@ var runtime = require('../../../support/runtime.js');
 var queue = require('../../../support/renderQueue.js');
 var tileGrid = require('../../../support/tileGrid.js');
 var drawFrame = require('../../../support/drawFrame.js').drawFrame;
+var drawText = require('../../../support/drawText.js');
 var wireEvents = require('./wireEvents.js');
 var buildCells = require('./buildCells.js');
 var placePlayer = require('./placePlayer.js');
@@ -33,6 +34,25 @@ function makeDraw(asset, list) {
       drawFrame(ctx, asset, list[i].frame, list[i].rect);
     }
   };
+}
+
+// 一项的 draw：画一段文字（文字和矩形都不变）
+// text / rect / style - 见 drawText
+function makeTextDraw(text, rect, style) {
+  return function (ctx) {
+    drawText.draw(ctx, text, rect, style);
+  };
+}
+
+// 层号：数据里写 layer（名字，取 queue.LAYER 的键），没写就用给的默认层
+// row - 数据行；def - 默认层号
+function layerOf(row, def) {
+  if (!row.layer) return def;
+
+  var n = queue.LAYER[row.layer];
+  if (n === undefined) throw new Error('[scene] ' + row.name + ' unknown layer: ' + row.layer);
+
+  return n;
 }
 
 // 每行都要区域四个数，缺了就说清是谁缺
@@ -74,10 +94,26 @@ for (i = 0; i < rows.length; i++) {
   console.log('[scene] ' + board.name + ' ' + cells.length + ' cells, ' + drawn.length + ' drawn');
 }
 
-// 第二趟 人物和平铺
+// 第二趟 人物 / 文字 / 图（平铺或单图）
 for (i = 0; i < rows.length; i++) {
   var row = rows[i];
-  if (!row.image || row.layout) continue;
+  if (row.layout) continue;
+
+  // 文字行：只写字，不画图
+  if (row.text !== undefined) {
+    checkArea(row);
+    row.rect = toPixels.areaOf(row);
+
+    if (!row.color) throw new Error('[scene] ' + row.name + ' missing color');
+
+    var style = { size: toPixels.fontSize(row), color: row.color };
+    queue.add({ layer: layerOf(row, queue.LAYER.ui), draw: makeTextDraw(row.text, row.rect, style) });
+
+    console.log('[scene] ' + row.name + ' text');
+    continue;
+  }
+
+  if (!row.image) continue;
 
   var asset = assetOf(row);
   var frame = row.frame || 'default';
@@ -98,6 +134,17 @@ for (i = 0; i < rows.length; i++) {
   checkArea(row);
   row.rect = toPixels.areaOf(row);
 
+  // 单图：整张图缩放进区域（没写 tile 就是这种）
+  if (!row.tile) {
+    queue.add({
+      layer: layerOf(row, queue.LAYER.ui),
+      draw: makeDraw(asset, [{ rect: toPixels.snap(row.rect), frame: frame }]),
+    });
+    console.log('[scene] ' + row.name + ' single');
+    continue;
+  }
+
+  // 平铺：图片尺寸 → 铺满区域
   var size = toPixels.imageSize(row, asset.img);
   var tiles = tileGrid.fill(row.rect, size.w, size.h);
   var list = [];
@@ -106,7 +153,7 @@ for (i = 0; i < rows.length; i++) {
     list.push({ rect: toPixels.snap(tiles[t]), frame: frame });
   }
 
-  queue.add({ layer: queue.LAYER.bg, draw: makeDraw(asset, list) });
+  queue.add({ layer: layerOf(row, queue.LAYER.bg), draw: makeDraw(asset, list) });
   console.log('[scene] ' + row.name + ' ' + list.length + ' rects');
 }
 

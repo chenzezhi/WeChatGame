@@ -341,3 +341,14 @@
 [2026-12-28 11:05:58] 1 个文件变化
     /storage/emulated/0/AppProjects/MyGame2/public/support/ratioToPx.js
 
+[2026-12-28 11:09:45] 6 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/data/background.js
+    /storage/emulated/0/AppProjects/MyGame2/data/shop.js
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/1/readData.js
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/3/createObjects.js
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/3/toPixels.js
+    /storage/emulated/0/AppProjects/MyGame2/public/support/drawText.js
+
+[2026-12-28 11:11:51] 1 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/public/support/drawText.js
+

@@ -40,6 +40,13 @@ function imageSize(row, img) {
   return { w: Math.round(w), h: Math.round(h) };
 }
 
+// 字号：数据里的比例（默认屏宽，可带 h 后缀）→ 像素
+// row - 数据行，必须有 size；缺了报错，不猜
+function fontSize(row) {
+  if (row.size === undefined || row.size === '') throw new Error('[scene] ' + row.name + ' missing size');
+  return Math.round(ratioToPx.px(row.size, 'x'));
+}
+
 // 矩形四条边吸到物理像素上
 // rect - 像素矩形；返回吸过的矩形
 function snap(rect) {
@@ -55,5 +62,6 @@ function snap(rect) {
 module.exports = {
   areaOf: areaOf,
   imageSize: imageSize,
+  fontSize: fontSize,
   snap: snap,
 };

@@ -13,6 +13,7 @@ var runtime = require('../../../support/runtime.js');
 var FILES = [
   require('../../../../data/background.js'),
   require('../../../../data/board.js'),
+  require('../../../../data/shop.js'),
   require('../../../../data/player.js'),
   require('../../../../data/sound.js'),
   require('../../../../data/wire.js'),
