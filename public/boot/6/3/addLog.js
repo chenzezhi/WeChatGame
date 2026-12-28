@@ -11,6 +11,9 @@ var queue = require('../../../support/renderQueue.js');
 var screen = require('../../2/setCoordinateBase.js');
 var screenLog = require('../../1/enableScreenLog.js');
 
+// 屏幕日志开关：true 显示在屏幕上 / false 只在控制台
+var ON = false;
+
 // 日志层的排版参数
 var LOG_LINE_H = 14;   // 行高，单位逻辑像素
 var LOG_PAD = 6;       // 底条内边距
@@ -43,5 +46,5 @@ function drawLog(ctx) {
   ctx.restore();
 }
 
-// 报名：日志层，永远最上（注释掉这一行就是关掉屏幕日志）
-queue.add({ layer: queue.LAYER.log, draw: drawLog });
+// 报名：日志层，永远最上（开关是上面的 ON）
+if (ON) queue.add({ layer: queue.LAYER.log, draw: drawLog });
