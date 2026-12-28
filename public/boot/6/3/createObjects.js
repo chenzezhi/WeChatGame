@@ -297,8 +297,9 @@ function putCard(id, cellIndex, cell) {
 
   layout(card, cell.rect);
 
+  // 画在 card 层：买下来的卡拖动时要压在商店面板上面
   card.item = queue.add({
-    layer: queue.LAYER.board,
+    layer: queue.LAYER.card,
     draw: function (ctx) {
       for (var p = 0; p < card.parts.length; p++) {
         var part = card.parts[p];

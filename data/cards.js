@@ -16,6 +16,7 @@ module.exports = {
     dx: 0,
     dy: 0,
     slot: '*',
+    layer: 'card',
   },
 
   // 底座和图标共用这一套（名字匹配上的行才吃）
@@ -26,7 +27,7 @@ module.exports = {
         image: 'public/assets/合图/武器和格子底座.png',
         frames: 'prop',
         y: 0.8,
-        w: 0.19,
+        w: 0.23,
         h: 0.088,
         drag: true,
         x: '=0.138 + (n - 1) * (self.w + 0.037)',
