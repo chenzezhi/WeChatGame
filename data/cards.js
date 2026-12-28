@@ -26,11 +26,12 @@ module.exports = {
         y: 0.74,
         w: 0.19,
         h: 0.088,
+        drag: true,
       },
       rows: [
-        { name: 'base1', x: 0.138, frame: 'prop_bg_2' },
-        { name: 'base2', x: 0.364, frame: 'prop_bg_1' },
-        { name: 'base3', x: 0.592, frame: 'prop_bg_3' },
+        { name: 'base1', x: 0.138, frame: 'prop_bg_2', slot: 1 },
+        { name: 'base2', x: 0.364, frame: 'prop_bg_1', slot: 2 },
+        { name: 'base3', x: 0.592, frame: 'prop_bg_3', slot: 3 },
       ],
     },
 
@@ -42,11 +43,12 @@ module.exports = {
         y: 0.74,
         w: 0.19,
         h: 0.088,
+        drag: true,
       },
       rows: [
-        { name: 'card1', x: 0.138, frame: 'prop_icon_281' },
-        { name: 'card2', x: 0.364, frame: 'prop_icon_252' },
-        { name: 'card3', x: 0.592, frame: 'prop_icon_132' },
+        { name: 'card1', x: 0.138, frame: 'prop_icon_281', slot: 1 },
+        { name: 'card2', x: 0.364, frame: 'prop_icon_252', slot: 2 },
+        { name: 'card3', x: 0.592, frame: 'prop_icon_132', slot: 3 },
       ],
     },
 

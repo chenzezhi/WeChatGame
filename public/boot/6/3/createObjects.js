@@ -18,7 +18,11 @@ var wireEvents = require('./wireEvents.js');
 var buildCells = require('./buildCells.js');
 var placePlayer = require('./placePlayer.js');
 var moveAlongPath = require('./moveAlongPath.js');
+var bindTouch = require('./bindTouch.js');
 var toPixels = require('./toPixels.js');
+var dragItem = require('../../../support/dragItem.js');
+var ratioToPx = require('../../../support/ratioToPx.js');
+var screen = require('../../2/setCoordinateBase.js');
 
 var data = runtime.get('data');
 var assets = runtime.get('assets');
@@ -70,8 +74,9 @@ function assetOf(row) {
 }
 
 var rows = data.rows;
-var cells = null;    // 棋盘格子：人物、以后走路和吸附都靠它
-var walkers = [];    // 每帧要推进的东西
+var cells = null;          // 棋盘格子：人物、以后走路和吸附都靠它
+var walkers = [];          // 每帧要推进的东西
+var itemsByName = {};      // 行名字 → 队列项（拖动置顶要用）
 var i;
 
 // 第一趟 棋盘：先把格子算出来，后面的东西要按它定位
@@ -135,7 +140,7 @@ for (i = 0; i < rows.length; i++) {
   if (!row.tile) {
     row.rect = toPixels.singleRect(row, asset, frame);
 
-    queue.add({
+    itemsByName[row.name] = queue.add({
       layer: layerOf(row, queue.LAYER.ui),
       draw: makeDraw(asset, [{ rect: toPixels.snap(row.rect), frame: frame }]),
     });
@@ -159,12 +164,94 @@ for (i = 0; i < rows.length; i++) {
   console.log('[scene] ' + row.name + ' ' + list.length + ' rects');
 }
 
+/* ==================== 拖动 ====================
+ * 写了 drag 的行可以拖；同一个 slot 的行一起动（卡牌 + 它的底座）。
+ * 命中区按比例矩形登记，坐标是像素的换算回来。
+ * ==============================================*/
+
+var dragGroups = {};    // slot → [rect]
+var bySlotNames = {};   // slot → [名字]（置顶用）
+var dragOf = {};        // 行名字 → slot
+var spots = [];         // 命中区（比例）
+
+for (i = 0; i < rows.length; i++) {
+  var drow = rows[i];
+  if (!drow.drag || !drow.rect) continue;
+
+  var slot = drow.slot !== undefined ? drow.slot : drow.name;
+
+  if (!dragGroups[slot]) {
+    dragGroups[slot] = [];
+    bySlotNames[slot] = [];
+  }
+
+  dragGroups[slot].push(drow.rect);
+  bySlotNames[slot].push(drow.name);
+  dragOf[drow.name] = slot;
+
+  spots.push({
+    name: drow.name,
+    rect: {
+      x: drow.rect.x / screen.screenW,
+      y: drow.rect.y / screen.screenH,
+      w: drow.rect.w / screen.screenW,
+      h: drow.rect.h / screen.screenH,
+    },
+  });
+}
+
+var drags = {};        // slot → dragItem
+var dragging = null;   // 正在拖的 slot
+
+for (var slotKey in dragGroups) drags[slotKey] = dragItem.create(dragGroups[slotKey]);
+
+// 拖动的三个动作：接线表里 do 写 grab / follow / drop
+var actions = {
+  grab: function () {
+    return function (arg) {
+      var s = dragOf[arg.name];
+      if (!s) return;
+
+      dragging = s;
+      drags[s].start(ratioToPx.px(arg.x, 'x'), ratioToPx.px(arg.y, 'y'));
+
+      // 置顶：同组的项挪到本层末尾（后加入的盖在上面）
+      var names = bySlotNames[s];
+      for (var n = 0; n < names.length; n++) {
+        var item = itemsByName[names[n]];
+        if (!item) continue;
+
+        queue.remove(item);
+        queue.add(item);
+      }
+    };
+  },
+
+  follow: function () {
+    return function (arg) {
+      if (!dragging) return;
+      drags[dragging].move(ratioToPx.px(arg.x, 'x'), ratioToPx.px(arg.y, 'y'));
+    };
+  },
+
+  drop: function () {
+    return function () {
+      if (!dragging) return;
+
+      drags[dragging].end();
+      dragging = null;
+    };
+  },
+};
+
+bindTouch.bind(spots);
+
 // 接线：事件 → 动作（接线表的行写成 { on, do, ... }）
 var rules = [];
 for (i = 0; i < rows.length; i++) {
   if (rows[i].on) rules.push(rows[i]);
 }
-wireEvents.wire(rules, assets);
+wireEvents.wire(rules, { assets: assets, actions: actions });
 
 // 屏幕日志的绘制（队列 log 层）
 require('./addLog.js');

@@ -16,4 +16,9 @@ module.exports = [
     do: 'play',
     sound: 'step',
   },
+
+  // 触摸：按下 → 抓起来；拖动 → 跟手；抬起 → 松手（回原位）
+  { on: 'touch.down', do: 'grab' },
+  { on: 'touch.move', do: 'follow' },
+  { on: 'touch.up', do: 'drop' },
 ];
