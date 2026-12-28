@@ -112,7 +112,10 @@ for (i = 0; i < rows.length; i++) {
     if (!row.color) throw new Error('[scene] ' + row.name + ' missing color');
 
     var style = { size: toPixels.fontSize(row), color: row.color };
-    queue.add({ layer: layerOf(row, queue.LAYER.ui), draw: makeTextDraw(row.text, row.rect, style) });
+    itemsByName[row.name] = queue.add({
+      layer: layerOf(row, queue.LAYER.ui),
+      draw: makeTextDraw(row.text, row.rect, style),
+    });
 
     console.log('[scene] ' + row.name + ' text');
     continue;
@@ -138,11 +141,12 @@ for (i = 0; i < rows.length; i++) {
 
   // 单图：整张图放在区域里（没写 tile 就是这种）；w / h 写一个就够
   if (!row.tile) {
-    row.rect = toPixels.singleRect(row, asset, frame);
+    // 吸到设备像素后写回 row.rect：画的和拖动改的是同一个对象
+    row.rect = toPixels.snap(toPixels.singleRect(row, asset, frame));
 
     itemsByName[row.name] = queue.add({
       layer: layerOf(row, queue.LAYER.ui),
-      draw: makeDraw(asset, [{ rect: toPixels.snap(row.rect), frame: frame }]),
+      draw: makeDraw(asset, [{ rect: row.rect, frame: frame }]),
     });
     console.log('[scene] ' + row.name + ' single');
     continue;

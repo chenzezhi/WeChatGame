@@ -53,17 +53,19 @@ module.exports = {
     },
 
     // 三个数量角标（卡牌右下角：×1 先占位，以后换成等级对应的数量）
+    // 它算卡的一部分 → 也跟着拖
     {
       common: {
         y: 0.798,
         w: 0.05,
         h: 0.03,
         size: 0.04,
+        drag: true,
       },
       rows: [
-        { name: 'count1', text: '×1', x: 0.278 },
-        { name: 'count2', text: '×1', x: 0.504 },
-        { name: 'count3', text: '×1', x: 0.732 },
+        { name: 'count1', text: '×1', x: 0.278, slot: 1 },
+        { name: 'count2', text: '×1', x: 0.504, slot: 2 },
+        { name: 'count3', text: '×1', x: 0.732, slot: 3 },
       ],
     },
 
