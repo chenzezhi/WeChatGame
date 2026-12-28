@@ -352,3 +352,6 @@
 [2026-12-28 11:11:51] 1 个文件变化
     /storage/emulated/0/AppProjects/MyGame2/public/support/drawText.js
 
+[2026-12-28 11:13:26] 1 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/script/模拟运行日志.txt
+
