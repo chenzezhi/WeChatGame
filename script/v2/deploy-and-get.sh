@@ -11,6 +11,9 @@ PROJECT_DIR="$(cd "$SCRIPTS_DIR/.." && pwd)"
 NOTIFY="$SCRIPT_DIR/notify.sh"
 cd "$PROJECT_DIR" || { echo "[错误] 无法进入项目目录：$PROJECT_DIR" >&2; exit 1; }
 
+# 记下推之前的 HEAD：推完还一样 = 没有新提交 = 云端不会构建
+HEAD_BEFORE="$(git rev-parse HEAD 2>/dev/null || true)"
+
 REPO="chenzezhi/WeChatGame"
 TOKEN="${GITHUB_TOKEN:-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}"
 
@@ -33,7 +36,7 @@ echo "================================================================"
 git add .
 
 if git diff-index --quiet HEAD --; then
-  echo "提示：当前没有检测到新的代码改动，将直接尝试拉取最新预览二维码..."
+  echo "提示：当前没有检测到新的代码改动（不会触发新构建）"
 else
   # echo "请输入本次提交的说明 (Commit message，直接回车默认用 'auto: 自动提交更新'):"
   # read -r commit_msg
@@ -57,8 +60,15 @@ echo "================================================================"
 echo "[3/5] 推送代码到 GitHub 远程仓库..."
 echo "================================================================"
 git push origin main
+
+# 没有新提交：不查接口、不取二维码（省 GitHub API 配额）
+if [ "$(git rev-parse HEAD 2>/dev/null || true)" = "$HEAD_BEFORE" ]; then
+  echo "提示：HEAD 没变，云端不会再构建，已跳过取二维码。"
+  echo "      要单独取某次构建：  bash script/v2/get-qr.sh <commit>"
+  exit 0
+fi
+
 echo "✨ 推送成功！GitHub Actions 正在云端为你编译并生成预览二维码..."
 bash "$NOTIFY" "🚀 已推送，云端开始构建"
-
 
 bash "$SCRIPT_DIR/get-qr.sh"

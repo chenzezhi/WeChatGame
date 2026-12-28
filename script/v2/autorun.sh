@@ -45,6 +45,7 @@ snapshot() {
     ! -path "*/node_modules/*" \
     ! -name '变化日志.txt' \
     ! -name '检查日志.txt' \
+    ! -name '模拟运行日志.txt' \
     -exec stat -c '%Y|%s|%n' {} + 2>/dev/null | sort -t'|' -k3
 }
 

@@ -179,6 +179,11 @@ while : ; do
   # 拿到了就结束等待
   if [ -n "$RUN_ID" ]; then
     echo "      ✅ 构建成功，run id: $RUN_ID"
+
+    # 顺手报一下还剩多少配额（一眼看出谁在烧）
+    REMAIN="$(grep -i '^x-ratelimit-remaining:' "$HDR_FILE" 2>/dev/null | tr -d '\r' | awk '{print $2}')"
+    echo "      GitHub 配额剩余: ${REMAIN:-?} / 5000"
+
     bash "$NOTIFY" "✅ 构建成功（run $RUN_ID），正在取二维码"
     break
   fi

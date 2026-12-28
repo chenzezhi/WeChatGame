@@ -121,6 +121,9 @@ else
   echo "      目标 commit: （未指定，取最新一次成功构建）"
 fi
 
+# 响应头落在这个文件里，用来读配额剩余（X-RateLimit-Remaining）
+HDR_FILE="${TMPDIR:-$HOME}/.wxqr-headers.txt"
+
 # 等待截止的时间戳，单位秒
 DEADLINE=$(( $(date +%s) + WAIT_SECONDS ))
 # 命中的 run id，为空表示还没找到
@@ -129,7 +132,7 @@ echo "等待60秒后再尝试获取二维码"
 sleep 60
 while : ; do
   # 拉取 main 分支最近 20 条构建记录；响应体之外把 HTTP 状态码写在最后一行
-  RUNS_RAW="$(curl -s -w '\n%{http_code}' -H "$AUTH" \
+  RUNS_RAW="$(curl -s -D "$HDR_FILE" -w '\n%{http_code}' -H "$AUTH" \
     "$API/actions/workflows/$WORKFLOW/runs?branch=main&per_page=20" 2>/dev/null || printf '\n000')"
   RUNS_CODE="${RUNS_RAW##*$'\n'}"      # 最后一行是状态码
   RUNS_JSON="${RUNS_RAW%$'\n'*}"        # 其余是响应体
@@ -144,6 +147,11 @@ while : ; do
   # 拿到了就结束等待
   if [ -n "$RUN_ID" ]; then
     echo "      ✅ 构建成功，run id: $RUN_ID"
+
+    # 顺手报一下还剩多少配额（一眼看出谁在烧）
+    REMAIN="$(grep -i '^x-ratelimit-remaining:' "$HDR_FILE" 2>/dev/null | tr -d '\r' | awk '{print $2}')"
+    echo "      GitHub 配额剩余: ${REMAIN:-?} / 5000"
+
     break
   fi
   # 当前时间戳，单位秒
