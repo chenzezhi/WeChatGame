@@ -13,12 +13,18 @@ var hitTest = require('../../../support/hitTest.js');
 var hooks = require('../../../support/hooks.js');
 var screen = require('../../2/setCoordinateBase.js');
 
-// 绑定触摸
+// 重新登记命中区（格子上的卡挪位置以后要刷新）
 // spots - 可点区域：[{ name, rect: { x, y, w, h } }]，比例坐标，后登记的在上面
-function bind(spots) {
+function refresh(spots) {
   hitTest.clear();
 
   for (var i = 0; i < spots.length; i++) hitTest.register(spots[i]);
+}
+
+// 绑定触摸（只调一次）
+// spots - 初始的可点区域
+function bind(spots) {
+  refresh(spots);
 
   touch.bind({ w: screen.screenW, h: screen.screenH }, function (t) {
     // 按下：命中谁就报谁
@@ -39,4 +45,5 @@ function bind(spots) {
 
 module.exports = {
   bind: bind,
+  refresh: refresh,
 };

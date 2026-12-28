@@ -17,6 +17,9 @@ module.exports = [
     sound: 'step',
   },
 
+  // 通用音效事件：参数就是音效名（以后加音效只加 sound.js 一行）
+  { on: 'sound.play', do: 'sound' },
+
   // 触摸：按下 → 抓起来；拖动 → 跟手；抬起 → 松手（回原位）
   { on: 'touch.down', do: 'grab' },
   { on: 'touch.move', do: 'follow' },

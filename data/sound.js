@@ -13,4 +13,8 @@ module.exports = [
     name: 'step',
     audio: 'public/assets/music/walk.mp3',
   },
+  {
+    name: 'place',
+    audio: 'public/assets/music/卡牌放到格子.mp3',
+  },
 ];

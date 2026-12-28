@@ -23,6 +23,8 @@ var toPixels = require('./toPixels.js');
 var dragItem = require('../../../support/dragItem.js');
 var pickCell = require('../../../support/pickCell.js');
 var ratioToPx = require('../../../support/ratioToPx.js');
+var soundMixer = require('../../../support/soundMixer.js');
+var hooks = require('../../../support/hooks.js');
 var screen = require('../../2/setCoordinateBase.js');
 
 var data = runtime.get('data');
@@ -30,6 +32,9 @@ var assets = runtime.get('assets');
 
 if (!data) throw new Error('[scene] no data: readData did not run');
 if (!assets) throw new Error('[scene] no assets: createAssets did not run');
+
+// 音效管理器挂上素材仓库（名字 → 素材后就能播）
+soundMixer.use(assets);
 
 // 一项的 draw：一组 { rect, frame } → 逐个画
 // asset - { img, frames }；list - [{ rect, frame }]
@@ -179,8 +184,19 @@ var rowOf = {};         // 行名字 → 行
 var bySlotNames = {};   // slot → [名字]（同 slot 的行：置顶和买下清空都按它）
 var dragGroups = {};    // slot → [rect]
 var dragNames = {};     // slot → [名字]（拖动带走的那些行：底座 / 图 / 角标）
-var dragOf = {};        // 行名字 → slot
-var spots = [];         // 命中区（比例）
+var dragOf = {};        // 命中区名字 → 拖动 id
+var kindOf = {};        // 拖动 id → 'shop'（商店里的卡）/ 'cell'（格子上的卡）
+var spots = [];         // 商店卡的命中区（比例）
+
+// 像素矩形 → 比例矩形（命中区要用比例）
+function ratioRect(rect) {
+  return {
+    x: rect.x / screen.screenW,
+    y: rect.y / screen.screenH,
+    w: rect.w / screen.screenW,
+    h: rect.h / screen.screenH,
+  };
+}
 
 for (i = 0; i < rows.length; i++) {
   var srow = rows[i];
@@ -206,16 +222,9 @@ for (i = 0; i < rows.length; i++) {
   dragGroups[slot].push(drow.rect);
   dragNames[slot].push(drow.name);
   dragOf[drow.name] = slot;
+  kindOf[slot] = 'shop';
 
-  spots.push({
-    name: drow.name,
-    rect: {
-      x: drow.rect.x / screen.screenW,
-      y: drow.rect.y / screen.screenH,
-      w: drow.rect.w / screen.screenW,
-      h: drow.rect.h / screen.screenH,
-    },
-  });
+  spots.push({ name: drow.name, rect: ratioRect(drow.rect) });
 }
 
 // 按 role 找一行（role 是数据里写的标记，代码里不出现具体名字）
@@ -239,19 +248,95 @@ function relativeRect(rect, from, to) {
   };
 }
 
-// 买下：扣钱 → 整张卡（底座 / 图 / 角标）落到格子上 → 卡位清空
-// slot - 卡位号；cell - 落到的格子（cells 里那一项）
-function buy(slot, cell) {
+/* ==================== 格子上的卡 ==================== */
+
+var placed = {};       // 格子索引 → 卡
+var cardById = {};     // 拖动 id → 卡
+var cardSeq = 0;       // 给格子上的卡起拖动 id
+
+// 把卡按相对位置摆进一个格子的矩形
+// card - { parts, rects }；cellRect - 格子的像素矩形
+function layout(card, cellRect) {
+  for (var p = 0; p < card.parts.length; p++) {
+    var rel = card.parts[p].rel;
+    var r = card.rects[p];
+
+    r.x = Math.round(cellRect.x + rel.x * cellRect.w);
+    r.y = Math.round(cellRect.y + rel.y * cellRect.h);
+    r.w = Math.round(rel.w * cellRect.w);
+    r.h = Math.round(rel.h * cellRect.h);
+  }
+}
+
+// 造一张落在格子上的卡：记相对位置 + 画出来（可拖）
+// id - 拖动 id（商店卡的 slot）；cellIndex - 格子索引；cell - cells 里那一项
+function putCard(id, cellIndex, cell) {
+  var names = dragNames[id] || [];
+  var anchor = null;
+  var unit = { x: 0, y: 0, w: 1, h: 1 };
+  var n;
+
+  // 卡片盒子 = 有 role: icon 的那一行
+  for (n = 0; n < names.length; n++) {
+    if (rowOf[names[n]].role === 'icon') anchor = rowOf[names[n]].rect;
+  }
+  if (!anchor) anchor = rowOf[names[0]].rect;
+
+  var card = { id: id, cellIndex: cellIndex, parts: [], rects: [] };
+
+  for (n = 0; n < names.length; n++) {
+    var row = rowOf[names[n]];
+
+    card.parts.push({
+      row: row,
+      rel: relativeRect(row.rect, anchor, unit),
+      size: row.text !== undefined ? toPixels.fontSize(row) : 0,
+    });
+    card.rects.push({ x: 0, y: 0, w: 0, h: 0 });
+  }
+
+  layout(card, cell.rect);
+
+  queue.add({
+    layer: queue.LAYER.board,
+    draw: function (ctx) {
+      for (var p = 0; p < card.parts.length; p++) {
+        var part = card.parts[p];
+
+        if (part.row.text !== undefined) {
+          drawText.draw(ctx, String(part.row.text), card.rects[p], { size: part.size, color: part.row.color });
+        } else {
+          drawFrame(ctx, assetOf(part.row), part.row.frame || 'default', card.rects[p]);
+        }
+      }
+    },
+  });
+
+  return card;
+}
+
+// 命中区 = 商店卡 + 格子上的卡（格子上的后登记，在上面）
+function refreshSpots() {
+  var list = spots.slice();
+  var k;
+
+  for (k in placed) {
+    dragOf['cell:' + k] = placed[k].dragId;
+    list.push({ name: 'cell:' + k, rect: ratioRect(cells[k].rect) });
+  }
+
+  bindTouch.refresh(list);
+}
+
+// 买下：扣钱 → 整张卡落到格子上 → 卡位清空
+// slot - 卡位号；cellIndex - 格子索引
+function buy(slot, cellIndex) {
   var names = bySlotNames[slot] || [];
   var price = null;
-  var icon = null;
   var n;
 
   for (n = 0; n < names.length; n++) {
-    var r = rowOf[names[n]];
-
-    if (r.role === 'price') price = r;
-    if (r.role === 'icon') icon = r;
+    if (rowOf[names[n]].role === 'price') price = rowOf[names[n]];
   }
 
   if (!price) throw new Error('[scene] slot ' + slot + ' has no row with role: price');
@@ -259,38 +344,15 @@ function buy(slot, cell) {
   var wallet = roleRow('wallet');
   wallet.text = String(Number(wallet.text) - Number(price.text));
 
-  // 格子上落下整张卡：拖动时带着什么，这里就落什么（底座 / 图 / 角标）
-  if (icon) {
-    var names2 = dragNames[slot] || [];
-    var pieces = [];
-    var q;
+  // 卡落到格子上（拖动时带着什么就落什么：底座 / 图 / 角标）
+  var card = putCard(slot, cellIndex, cells[cellIndex]);
 
-    for (q = 0; q < names2.length; q++) {
-      var part = rowOf[names2[q]];
-      var rect = toPixels.snap(relativeRect(part.rect, icon.rect, cell.rect));
-
-      pieces.push({
-        row: part,
-        rect: rect,
-        size: part.text !== undefined ? toPixels.fontSize(part) : 0,
-      });
-    }
-
-    queue.add({
-      layer: queue.LAYER.board,
-      draw: function (ctx) {
-        for (var p = 0; p < pieces.length; p++) {
-          var one = pieces[p];
-
-          if (one.row.text !== undefined) {
-            drawText.draw(ctx, String(one.row.text), one.rect, { size: one.size, color: one.row.color });
-          } else {
-            drawFrame(ctx, assetOf(one.row), one.row.frame || 'default', one.rect);
-          }
-        }
-      },
-    });
-  }
+  cardSeq++;
+  card.dragId = 'card' + cardSeq;
+  drags[card.dragId] = dragItem.create(card.rects);
+  kindOf[card.dragId] = 'cell';
+  cardById[card.dragId] = card;
+  placed[cellIndex] = card;
 
   // 卡位清空：底座 / 卡牌 / 角标 / 银币 / 价格
   for (n = 0; n < names.length; n++) {
@@ -298,7 +360,10 @@ function buy(slot, cell) {
     if (item) queue.remove(item);
   }
 
-  console.log('[scene] bought slot ' + slot + ', wallet ' + wallet.text);
+  refreshSpots();
+  hooks.emit('sound.play', 'place');
+
+  console.log('[scene] bought slot ' + slot + ' -> cell ' + cellIndex + ', wallet ' + wallet.text);
 }
 
 var drags = {};        // slot → dragItem
@@ -335,7 +400,7 @@ var actions = {
     };
   },
 
-  // 松手：落在格子上就买下，否则回原位
+  // 松手：落点决定结果（商店卡买下 / 格子上的卡移动或互换 / 外面回原位）
   place: function () {
     return function (arg) {
       if (!dragging) return;
@@ -343,13 +408,49 @@ var actions = {
       var s = dragging;
       dragging = null;
 
-      // 先复位（buy 要按原来的位置算相对关系），再决定买不买
+      // 先复位：后面按原样算相对位置和落点
       drags[s].end();
 
       var point = { x: ratioToPx.px(arg.x, 'x'), y: ratioToPx.px(arg.y, 'y') };
       var cell = pickCell.at(point, cells);
+      if (!cell) return;
 
-      if (cell) buy(s, cell);
+      var idx = cells.indexOf(cell);
+      if (idx < 0) return;
+
+      // 来源是商店卡：格子空着才能买
+      if (kindOf[s] === 'shop') {
+        if (placed[idx]) return;
+        buy(s, idx);
+        return;
+      }
+
+      // 来源是格子上的卡：空格移过去 / 有卡互换 / 放回原格
+      var card = cardById[s];
+      var src = card.cellIndex;
+      var other = placed[idx] || null;
+
+      if (idx === src) {
+        layout(card, cell.rect);
+        return;
+      }
+
+      if (other) {
+        placed[idx] = card;
+        placed[src] = other;
+        card.cellIndex = idx;
+        other.cellIndex = src;
+        layout(card, cells[idx].rect);
+        layout(other, cells[src].rect);
+      } else {
+        delete placed[src];
+        placed[idx] = card;
+        card.cellIndex = idx;
+        layout(card, cell.rect);
+      }
+
+      refreshSpots();
+      hooks.emit('sound.play', 'place');
     };
   },
 

@@ -11,6 +11,7 @@
 
 var hooks = require('../../../support/hooks.js');
 var playAudio = require('../../../support/playAudio.js');
+var soundMixer = require('../../../support/soundMixer.js');
 
 // 动作 play：把 sound 指定的音频播一次
 // rule - 接线表的一行（sound 素材名、minGap 可选）
@@ -24,9 +25,21 @@ function makePlay(rule, ctx) {
   };
 }
 
+// 动作 sound：音效名从事件参数来（参数是名字字符串，或 { name, loop, volume }）
+// rule - 接线表那一行（这里不用）
+function makeSound(rule) {
+  return function (arg) {
+    var name = typeof arg === 'string' ? arg : (arg && arg.name);
+    var opt = (arg && typeof arg === 'object') ? arg : null;
+
+    soundMixer.play(name, opt);
+  };
+}
+
 // 内置动作名 → 制造函数
 var DO = {
   play: makePlay,
+  sound: makeSound,
 };
 
 // 把一张接线表挂到事件上
