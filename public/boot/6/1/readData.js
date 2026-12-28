@@ -17,6 +17,7 @@ var FILES = [
   require('../../../../data/board.js'),
   require('../../../../data/shop.js'),
   require('../../../../data/cards.js'),
+  require('../../../../data/hud.js'),
   require('../../../../data/player.js'),
   require('../../../../data/sound.js'),
   require('../../../../data/wire.js'),

@@ -70,7 +70,7 @@ module.exports = {
       common: {
         image: 'public/assets/银币.png',
         y: 0.84,
-        w: 0.035,
+        w: 0.045,
       },
       rows: [
         { name: 'coin1', x: 0.183 },
