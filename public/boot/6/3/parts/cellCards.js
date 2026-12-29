@@ -45,7 +45,7 @@ function layout(card, cellRect) {
   }
 }
 
-// 造一张落在格子上的卡：记相对位置 + 画出来
+// 造一张落在格子上的卡：记相对位置 + 画出来（角标那一块记下来，合成时要改它）
 // id - 拖动 id（商店卡的 slot）；cellIndex - 格子索引；cell - cells 里那一项
 function putCard(id, cellIndex, cell) {
   var names = state.dragNames[id] || [];
@@ -87,11 +87,14 @@ function putCard(id, cellIndex, cell) {
 
     // 文字只记相对位置（左上角那个点）；图记相对矩形
     if (row.text !== undefined) {
-      card.parts.push({
+      var textPart = {
         row: snap,
         relPoint: { x: (row.point.x - anchor.x) / anchor.w, y: (row.point.y - anchor.y) / anchor.h },
         size: toPixels.fontSize(row),
-      });
+      };
+
+      card.parts.push(textPart);
+      if (row.role === 'count') card.countPart = textPart;
       card.rects.push({ x: 0, y: 0 });
       continue;
     }

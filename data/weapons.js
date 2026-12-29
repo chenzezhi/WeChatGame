@@ -5,7 +5,8 @@
  *
  * 怎么用：卡牌行写 weapon + level，开火时按这两个查这里的 damage / speed / gap…
  * 字段：name 武器名 / level 等级（1~5，用 * 自动补）/ icon 图标帧 / damage 每次命中扣血 /
- *       shots 一次打几发 / gap 两次发射间隔 ms / speed 弹速（每秒飞多少个屏宽）/ price 价格
+ *       shots 一次打几发 / shotGap 一轮里两发之间的间隔 ms / gap 两次发射间隔 ms /
+ *       speed 弹速（每秒飞多少个屏宽）/ price 价格
  * 写法：一把武器一组；整组一样的（name / icon / gap / speed）写进 common，
  *       level 是文件级 common 写一次（* 按每组行号补 1~5），组里不用重复；
  *       gap / speed 是一次函数就写算式（n = 这一组的第几行 = 等级）。
@@ -15,6 +16,7 @@ module.exports = {
   common: {
     weapon: true,
     level: '*',
+    shotGap: 70,
   },
 
   groups: [

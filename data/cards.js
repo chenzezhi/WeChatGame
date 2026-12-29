@@ -3,6 +3,9 @@
 /* ==================== 功能 ====================
  * 卡位数据 —— 三张卡（底座 + 武器图标 + 数量角标）+ 银币图标 + 价格。
  *
+ * 卡牌行只写 weapon + level：图标（icon）和角标文字（×这一级的 shots）
+ * 都由 6/3/parts/cardStats.js 去武器表查出来补上，卡位里不重复写。
+ *
  * 怎么用：public/boot/6/1/readData.js 读进来（公共字段由 expandCommon 展开）。
  * 写法：common 全局 → shared 按名字匹配 → 组 → 行；后者覆盖前者。
  *       name 里的 * 按这一组第几行补序号（card* → card1 / card2 / card3）。
@@ -52,20 +55,20 @@ module.exports = {
         role: 'icon',
       },
       rows: [
-        { frame: 'prop_icon_281', weapon: 'blade', level: 1 },
-        { frame: 'prop_icon_252', weapon: 'arrow', level: 1 },
-        { frame: 'prop_icon_132', weapon: 'axe', level: 1 },
+        { weapon: 'blade', level: 1 },
+        { weapon: 'arrow', level: 1 },
+        { weapon: 'axe', level: 1 },
       ],
     },
 
-    // 三个数量角标（卡牌右下角：×1 先占位，以后换成等级对应的数量）
+    // 三个数量角标（卡牌右下角：文字 = 这一级武器表里的 shots，由 cardStats 补）
     {
       common: {
         name: 'count*',
+        role: 'count',
         y: 0.82,
         size: 0.055,
         drag: true,
-        text: '×1',
         x: '=slot.x + 0.15',
       },
       rows: [{}, {}, {}],

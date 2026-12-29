@@ -574,3 +574,17 @@
 [2026-12-29 16:15:48] 1 个文件变化
     /storage/emulated/0/AppProjects/MyGame2/data/weapons.js
 
+[2026-12-29 16:24:24] 3 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/data/cards.js
+    /storage/emulated/0/AppProjects/MyGame2/data/pool.js
+    /storage/emulated/0/AppProjects/MyGame2/data/weapons.js
+
+[2026-12-29 16:26:07] 3 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/3/parts/cardStats.js
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/3/parts/cellCards.js
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/3/parts/mergeCards.js
+
+[2026-12-29 16:26:40] 2 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/3/createObjects.js
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/3/parts/actions.js
+

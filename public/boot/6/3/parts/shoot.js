@@ -4,7 +4,8 @@
  * 开火 —— 人物到格：那格有武器就打一发追最近的怪；命中扣血、死了掉银币。
  *
  * 怎么用：shoot.fire(格子编号);   （接线表里 player.arrive 接到这里）
- * 约定：伤害 / 弹速从武器表查（卡上带的 weapon + level）；
+ * 约定：伤害 / 弹速 / 发数 / 发间隔从武器表查（卡上带的 weapon + level）；
+ *       一次打 shots 发：第一发立刻，后面每 shotGap 毫秒一发；
  *       子弹每帧朝目标怪当前位置飞（怪死了子弹就消失）；没怪就不打。
  * ==============================================*/
 
@@ -15,16 +16,7 @@ var moveTo = require('../../../../support/moveTo.js');
 var ratioToPx = require('../../../../support/ratioToPx.js');
 var rowUtil = require('./rowUtil.js');
 var drawItems = require('./drawItems.js');
-
-// 武器行（名字 + 等级）
-function weaponRow(name, level) {
-  for (var i = 0; i < state.rows.length; i++) {
-    var r = state.rows[i];
-    if (r.weapon && r.name === name && r.level === level) return r;
-  }
-
-  throw new Error('[shoot] no weapon: ' + name + ' lv' + level);
-}
+var cardStats = require('./cardStats.js');
 
 // 子弹模板行（bullet: true 那行）
 function bulletRow() {
@@ -72,16 +64,9 @@ function hit(m, damage) {
   console.log('[scene] monster dead, wallet ' + wallet.text);
 }
 
-// 开火：格子编号（1 开始）
-function fire(cellNo) {
-  var cell = state.cells[cellNo - 1];
-  if (!cell) return;
-
-  var card = state.placed[cellNo - 1];
-  if (!card) return;                        // 那格没武器
-
-  var w = weaponRow(card.weapon, card.level);
-  var from = { x: cell.rect.x + cell.rect.w / 2, y: cell.rect.y + cell.rect.h / 2 };
+// 发一发：找最近的活怪 → 造子弹 → 每帧朝它飞，到了就结算
+// w - 武器行；from - 从哪打出去（像素）
+function launch(w, from) {
   var target = nearest(from);
   if (!target) return;                      // 没怪就不打
 
@@ -126,6 +111,45 @@ function fire(cellNo) {
         queue.remove(item);
         hit(target, w.damage);
       }
+    },
+  });
+}
+
+// 开火：格子编号（1 开始）
+function fire(cellNo) {
+  var cell = state.cells[cellNo - 1];
+  if (!cell) return;
+
+  var card = state.placed[cellNo - 1];
+  if (!card) return;                        // 那格没武器
+
+  var w = cardStats.weaponRow(card.weapon, card.level);
+  if (!w.shots) return;                     // 一次打 0 发（补耐久 / 加速）就不发
+
+  if (w.shotGap === undefined) {
+    throw new Error('[shoot] ' + w.name + ' lv' + w.level + ' missing shotGap');
+  }
+
+  var from = { x: cell.rect.x + cell.rect.w / 2, y: cell.rect.y + cell.rect.h / 2 };
+
+  // 连发：第一发立刻，后面每 shotGap 毫秒一发
+  var left = w.shots;
+  var wait = 0;
+  var done = false;
+
+  state.walkers.push({
+    update: function (dt) {
+      if (done) return;
+
+      wait -= dt;
+
+      while (left > 0 && wait <= 0) {
+        left--;
+        wait += w.shotGap;
+        launch(w, from);
+      }
+
+      if (left === 0) done = true;
     },
   });
 }

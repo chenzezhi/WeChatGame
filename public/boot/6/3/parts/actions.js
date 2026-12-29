@@ -1,7 +1,7 @@
 'use strict';
 
 /* ==================== 功能 ====================
- * 动作表 —— 接线表里 do 写到的那些事（grab / follow / place / tap / refresh / battleStart）。
+ * 动作表 —— 接线表里 do 写到的那些事（grab / follow / place / tap / shoot / refresh / battleStart）。
  *
  * 怎么用：wireEvents.wire(rules, { assets, actions: require('./parts/actions.js') })
  * 约定：每个动作 = function (rule, ctx) → 收到事件时跑的 function (arg)；
@@ -16,6 +16,8 @@ var pickCell = require('../../../../support/pickCell.js');
 var viewZoom = require('../../../../support/viewZoom.js');
 var rowUtil = require('./rowUtil.js');
 var cellCards = require('./cellCards.js');
+var cardStats = require('./cardStats.js');
+var mergeCards = require('./mergeCards.js');
 var monsters = require('./monsters.js');
 var shoot = require('./shoot.js');
 var dragCards = require('./dragCards.js');
@@ -76,6 +78,13 @@ module.exports = {
       }
 
       if (other) {
+        // 同名同级 → 合成升一级（合不了就互换）
+        if (mergeCards.tryMerge(card, other)) {
+          dragCards.refreshSpots();
+          hooks.emit('sound.play', 'place');
+          return;
+        }
+
         state.placed[idx] = card;
         state.placed[src] = other;
         card.cellIndex = idx;
@@ -130,7 +139,7 @@ module.exports = {
       var n;
 
       for (n = 0; n < rows.length; n++) {
-        if (rows[n].pool && rows[n].frame) pool.push(rows[n].frame);
+        if (rows[n].pool && rows[n].weapon) pool.push(rows[n].weapon);
         if (rows[n].role === 'icon') cards.push(rows[n]);
       }
 
@@ -139,8 +148,11 @@ module.exports = {
       wallet.text = String(Number(wallet.text) - Number(price.text));
       price.text = String(Number(price.text) + 1);
 
+      // 三张卡换新：抽一个武器名 → 回到 1 级 → 图标和角标按武器表补
       for (n = 0; n < cards.length; n++) {
-        cards[n].frame = pool[Math.floor(Math.random() * pool.length)];
+        cards[n].weapon = pool[Math.floor(Math.random() * pool.length)];
+        cards[n].level = 1;
+        cardStats.sync(cards[n].slot);
       }
 
       // 被买空的卡位：把整组（底座 / 卡 / 角标 / 银币 / 价格）放回队列

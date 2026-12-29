@@ -10,6 +10,10 @@
  *         parts/drawItems.js  画法（各种一项怎么画 + 战场缩放）
  *         parts/dragCards.js  拖动（命中区、拖动分组）
  *         parts/cellCards.js  格子上的卡（布局 / 造卡 / 买下）
+ *         parts/cardStats.js  卡牌数值（weapon + level → 图标 / 角标 / 下一级）
+ *         parts/mergeCards.js 合成（同名同级并成一张升一级）
+ *         parts/monsters.js   怪物（波次 / 出生 / 朝篝火走）
+ *         parts/shoot.js      开火（连发 / 子弹 / 命中）
  *         parts/actions.js    动作表（接线表 do 指到这里）
  * ==============================================*/
 
@@ -23,6 +27,7 @@ var state = require('./parts/state.js');
 var rowUtil = require('./parts/rowUtil.js');
 var drawItems = require('./parts/drawItems.js');
 var dragCards = require('./parts/dragCards.js');
+var cardStats = require('./parts/cardStats.js');
 var actions = require('./parts/actions.js');
 
 var wireEvents = require('./wireEvents.js');
@@ -45,6 +50,9 @@ state.rows = data.rows;
 
 var rows = state.rows;
 var i;
+
+// 卡位上的图标和角标：按 weapon + level 去武器表补（数据里不重复写）
+cardStats.fillAll();
 
 // 第一趟 棋盘：先把格子算出来，后面的东西要按它定位
 for (i = 0; i < rows.length; i++) {
