@@ -1,7 +1,7 @@
 'use strict';
 
 /* ==================== 功能 ====================
- * 动作表 —— 接线表里 do 写到的那些事（grab / follow / place / tap / shoot / refresh / battleStart）。
+ * 动作表 —— 接线表里 do 写到的那些事（grab / follow / place / shoot / refresh / battleStart / waveClear）。
  *
  * 怎么用：wireEvents.wire(rules, { assets, actions: require('./parts/actions.js') })
  * 约定：每个动作 = function (rule, ctx) → 收到事件时跑的 function (arg)；
@@ -17,6 +17,8 @@ var viewZoom = require('../../../../support/viewZoom.js');
 var rowUtil = require('./rowUtil.js');
 var cellCards = require('./cellCards.js');
 var cardStats = require('./cardStats.js');
+var dragInfo = require('./dragInfo.js');
+var sellCard = require('./sellCard.js');
 var mergeCards = require('./mergeCards.js');
 var monsters = require('./monsters.js');
 var shoot = require('./shoot.js');
@@ -70,6 +72,9 @@ module.exports = {
 
       state.dragging = s;
       state.drags[s].start(ratioToPx.px(arg.x, 'x'), ratioToPx.px(arg.y, 'y'));
+
+      dragCards.raise(s);
+      dragInfo.show(s);
     };
   },
 
@@ -91,8 +96,17 @@ module.exports = {
 
       // 先复位：后面按原样算相对位置和落点
       state.drags[s].end();
+      dragCards.lower(s);
+      dragInfo.hide();
 
       var point = { x: ratioToPx.px(arg.x, 'x'), y: ratioToPx.px(arg.y, 'y') };
+
+      // 落到垃圾桶：格子上的卡卖掉（商店卡不管）
+      if (sellCard.hit(point)) {
+        if (state.kindOf[s] === 'cell') sellCard.sell(state.cardById[s]);
+        return;
+      }
+
       var cell = pickCell.at(point, state.cells);
       if (!cell) return;
 
@@ -240,8 +254,12 @@ module.exports = {
     return function () {
       if (!state.dragging) return;
 
-      state.drags[state.dragging].end();
+      var s = state.dragging;
       state.dragging = null;
+
+      state.drags[s].end();
+      dragCards.lower(s);
+      dragInfo.hide();
     };
   },
 };

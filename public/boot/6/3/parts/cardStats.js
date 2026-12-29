@@ -90,7 +90,9 @@ function sync(slot) {
     if (row.slot !== slot) continue;
 
     if (row.role === 'base') row.frame = base;
-    if (row.role === 'count') row.text = '×' + w.shots;
+
+    // 一次打 0 发（补耐久 / 加速）就不显示角标
+    if (row.role === 'count') row.text = w.shots ? '×' + w.shots : '';
   }
 
   return w;

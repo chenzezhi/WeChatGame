@@ -22,7 +22,7 @@ function tryMerge(src, dst) {
   if (!next) return false;
 
   dst.level = next.level;
-  if (dst.countPart) dst.countPart.row.text = '×' + next.shots;
+  if (dst.countPart) dst.countPart.row.text = next.shots ? '×' + next.shots : '';
   if (dst.basePart) dst.basePart.row.frame = cardStats.baseRow(next.level).frame;
 
   queue.remove(src.item);

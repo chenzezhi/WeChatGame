@@ -12,6 +12,8 @@
  *         parts/cellCards.js  格子上的卡（布局 / 造卡 / 买下）
  *         parts/cardStats.js  卡牌数值（weapon + level → 图标 / 角标 / 下一级）
  *         parts/mergeCards.js 合成（同名同级并成一张升一级）
+ *         parts/sellCard.js   卖掉（拖到垃圾桶返还原价 × 比例）
+ *         parts/dragInfo.js   拖动提示（屏幕正上方那行武器属性）
  *         parts/monsters.js   怪物（波次 / 出生 / 朝篝火走）
  *         parts/shoot.js      开火（连发 / 子弹 / 命中）
  *         parts/actions.js    动作表（接线表 do 指到这里）

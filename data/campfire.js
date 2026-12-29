@@ -39,9 +39,9 @@ module.exports = {
           name: 'fire',
           image: 'public/assets/火精灵图.png',
           grid: { col: 1, row: 8, name: '火*' },
-          x: 0.37,
+          x: 0.36,
           y: 0.35,
-          w: 0.27,
+          w: 0.29,
           rotate: -90,        // 火精灵图是横着的，逆时针转 90° 立起来
           fps: 8,
         },
