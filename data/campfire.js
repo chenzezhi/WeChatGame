@@ -12,6 +12,7 @@
 module.exports = {
   common: {
     layer: 35,
+    part: 'field',
   },
 
   groups: [

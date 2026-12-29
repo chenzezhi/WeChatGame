@@ -14,6 +14,7 @@ module.exports = {
     dx: 0,
     dy: 0,
     layer: 50,
+    part: 'shop',
   },
 
   groups: [
@@ -62,6 +63,22 @@ module.exports = {
     {
       rows: [
         { name: 'refreshCoin', image: 'public/assets/银币.png', x: 0.240, y: 0.923, w: 0.057 },
+      ],
+    },
+
+    // 开始战斗按钮
+    {
+      rows: [
+        {
+          name: 'battleBtn',
+          image: 'public/assets/战斗.png',
+          x: 0.66,
+          y: 0.895,
+          w: 0.22,
+          tap: 'battle.start',
+          role: 'battle',
+          zoom: 0.8,
+        },
       ],
     },
 

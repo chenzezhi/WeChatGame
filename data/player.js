@@ -24,5 +24,6 @@ module.exports = [
     path: [1, 2, 3, 6, 9, 8, 7, 4],
     speed: 1.5,
     arrive: 'player.arrive',
+    part: 'field',
   },
 ];

@@ -17,6 +17,7 @@ module.exports = {
     dy: 0.02,
     slot: '*',
     layer: 20,
+    part: 'shop',
   },
 
   // 底座和图标共用这一套（名字匹配上的行才吃）
