@@ -1,6 +1,6 @@
 [模拟] 屏幕 412x915 dpr2
 [模拟] 开始跑启动链
-  [data] 49 rows
+  [data] 50 rows
   [scene] board 9 cells, 8 drawn
   [scene] bg 55 rects
   [scene] shopBox single
@@ -9,7 +9,8 @@
   [scene] refreshLabel text
   [scene] refreshCoin single
   [scene] refreshPrice text
-  [scene] fireBase single
+  [scene] fireBase1 single
+  [scene] fireBase2 single
   [scene] fire single
   [scene] base1 single
   [scene] base2 single
@@ -31,5 +32,5 @@
   [scene] player cell 1 76,240
   [wire] 7 rule(s)
   [assets] 10 image(s)
-[模拟] 跑了 60 帧，绘制 4740 次
+[模拟] 跑了 60 帧，绘制 4800 次
 [模拟] ✅ 跑通
