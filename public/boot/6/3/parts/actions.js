@@ -22,6 +22,45 @@ var monsters = require('./monsters.js');
 var shoot = require('./shoot.js');
 var dragCards = require('./dragCards.js');
 
+// 抽三张新卡：抽武器名 → 回到 1 级 → 图标 / 底座 / 角标按表补（不扣钱）
+function rerollCards() {
+  var rows = state.rows;
+  var pool = [];
+  var cards = [];
+  var n;
+
+  for (n = 0; n < rows.length; n++) {
+    if (rows[n].pool && rows[n].weapon) pool.push(rows[n].weapon);
+    if (rows[n].role === 'icon') cards.push(rows[n]);
+  }
+
+  if (!pool.length) throw new Error('[scene] pool is empty');
+
+  for (n = 0; n < cards.length; n++) {
+    cards[n].weapon = pool[Math.floor(Math.random() * pool.length)];
+    cards[n].level = 1;
+    cardStats.sync(cards[n].slot);
+  }
+}
+
+// 商店整块放回队列（战后回到战前界面用）；已经在队列里的不重复加
+function restoreShop() {
+  var items = queue.list();
+  var n;
+
+  for (n = 0; n < state.rows.length; n++) {
+    var row = state.rows[n];
+    if (row.part !== 'shop' || !row.name) continue;
+
+    var item = state.itemsByName[row.name];
+    if (!item || items.indexOf(item) >= 0) continue;
+
+    queue.add(item);
+  }
+
+  for (var s in state.clearedSlots) state.clearedSlots[s] = false;
+}
+
 module.exports = {
   // 按下：抓住这一组（开始拖）
   grab: function () {
@@ -133,34 +172,18 @@ module.exports = {
     return function () {
       var wallet = rowUtil.roleRow('wallet');
       var price = rowUtil.roleRow('refreshPrice');
-      var rows = state.rows;
-      var pool = [];
-      var cards = [];
-      var n;
-
-      for (n = 0; n < rows.length; n++) {
-        if (rows[n].pool && rows[n].weapon) pool.push(rows[n].weapon);
-        if (rows[n].role === 'icon') cards.push(rows[n]);
-      }
-
-      if (!pool.length) throw new Error('[scene] pool is empty');
 
       wallet.text = String(Number(wallet.text) - Number(price.text));
       price.text = String(Number(price.text) + 1);
 
-      // 三张卡换新：抽一个武器名 → 回到 1 级 → 图标和角标按武器表补
-      for (n = 0; n < cards.length; n++) {
-        cards[n].weapon = pool[Math.floor(Math.random() * pool.length)];
-        cards[n].level = 1;
-        cardStats.sync(cards[n].slot);
-      }
+      rerollCards();
 
       // 被买空的卡位：把整组（底座 / 卡 / 角标 / 银币 / 价格）放回队列
       for (var s in state.clearedSlots) {
         if (!state.clearedSlots[s]) continue;
 
         var names = state.bySlotNames[s] || [];
-        for (n = 0; n < names.length; n++) {
+        for (var n = 0; n < names.length; n++) {
           var item = state.itemsByName[names[n]];
           if (item) queue.add(item);
         }
@@ -189,9 +212,26 @@ module.exports = {
         if (item) queue.remove(item);
       }
 
+      // 记下波次文字的原文（清波后改回去）
+      if (state.waveLabel === null) state.waveLabel = rowUtil.roleRow('wave').text;
+
       monsters.startWave(1);
 
       console.log('[scene] battle start, zoom ' + viewZoom.get());
+    };
+  },
+
+  // 清完一波：缩回原样 → 商店整块回来 → 三张卡换新（免费）
+  waveClear: function () {
+    return function () {
+      viewZoom.reset();
+      restoreShop();
+      rerollCards();
+      rowUtil.roleRow('wave').text = state.waveLabel;
+
+      hooks.emit('sound.play', 'place');
+
+      console.log('[scene] wave clear -> shop back, zoom ' + viewZoom.get());
     };
   },
 

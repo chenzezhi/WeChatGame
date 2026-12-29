@@ -4,12 +4,14 @@
  * 怪物 —— 按波次生成、朝篝火走、带走路帧动画。
  *
  * 怎么用：monsters.startWave(1);  （点开始战斗时调）
+ *       本波全生成完、且一只不剩 → 发 wave.clear（接线表接动作）
  * 约定：怪的模板行写 monster: true；走路帧 = 图集里以 frame 开头的那些（排序后循环）；
  *       起点在屏幕外四边随机；每帧朝 role: 'target' 那行的中心走（复用 moveTo）。
  * ==============================================*/
 
 var state = require('./state.js');
 var queue = require('../../../../support/renderQueue.js');
+var hooks = require('../../../../support/hooks.js');
 var moveTo = require('../../../../support/moveTo.js');
 var frameAnim = require('../../../../support/frameAnim.js');
 var ratioToPx = require('../../../../support/ratioToPx.js');
@@ -121,6 +123,15 @@ function spawn(row) {
   return m;
 }
 
+// 还有活着的怪吗（state.monsters 里的旧怪也不算）
+function allDead() {
+  for (var i = 0; i < state.monsters.length; i++) {
+    if (!state.monsters[i].dead) return false;
+  }
+
+  return true;
+}
+
 // 开一波：每 gap 毫秒出一只，共 count 只
 function startWave(no) {
   var w = waveRow(no);
@@ -137,6 +148,19 @@ function startWave(no) {
       spawn(monsterRow(w.monster));
       left--;
       timer = w.gap;
+    },
+  });
+
+  // 清波判定：本波出完了、怪也全死了 → 发一次 wave.clear
+  var cleared = false;
+
+  state.walkers.push({
+    update: function () {
+      if (cleared || left > 0) return;
+      if (!allDead()) return;
+
+      cleared = true;
+      hooks.emit('wave.clear', no);
     },
   });
 

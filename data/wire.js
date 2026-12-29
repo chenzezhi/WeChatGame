@@ -32,4 +32,7 @@ module.exports = [
 
   // 人物到格 → 那格有武器就打一发
   { on: 'player.arrive', do: 'shoot' },
+
+  // 一波清完 → 缩回原样 + 商店回来 + 三张卡换新
+  { on: 'wave.clear', do: 'waveClear' },
 ];

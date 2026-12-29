@@ -1,6 +1,6 @@
 [模拟] 屏幕 412x915 dpr2
 [模拟] 开始跑启动链
-  [data] 103 rows
+  [data] 104 rows
   [scene] board 9 cells, 8 drawn
   [scene] bg 55 rects
   [scene] shopBox single
@@ -31,7 +31,7 @@
   [scene] walletText text
   [scene] waveText text
   [scene] player cell 1
-  [wire] 9 rule(s)
+  [wire] 10 rule(s)
   [assets] 19 image(s)
 [模拟] 跑了 60 帧，绘制 4800 次
 [模拟] ✅ 跑通

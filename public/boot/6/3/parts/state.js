@@ -32,4 +32,5 @@ module.exports = {
   cardById: {},        // 拖动 id → 卡
   cardSeq: 0,          // 给格子上的卡起拖动 id
   clearedSlots: {},    // 被买空的卡位（刷新时补回来）
+  waveLabel: null,     // 波次文字在开战前的原文（清波后改回去）
 };
