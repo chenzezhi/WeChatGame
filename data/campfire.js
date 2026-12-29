@@ -34,6 +34,7 @@ module.exports = {
           frames: 'fire',
           frame: '石圈',
         },
+        // 想要更多的底座件就往上面加：frame: '火球' / '火苗'（同一位置、同一大小）
       ],
     },
 
