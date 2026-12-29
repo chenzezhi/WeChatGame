@@ -40,7 +40,6 @@ module.exports = {
           x: 0.37,
           y: 0.37,
           w: 0.26,
-          anim: { frame: '火*', count: 8 },
           fps: 8,
         },
       ],

@@ -10,16 +10,21 @@
  * ==============================================*/
 
 // 建一个帧动画
-// opt - { frame: '火*', count: 12, fps: 8 }
+// opt - { frame: '火*', count: 12, fps: 8 }  或  { names: ['火1', …], fps: 8 }
 // 返回 { at(ms) → 帧名 }
 function create(opt) {
-  if (!opt || !opt.frame || !(opt.count > 0)) throw new Error('[frameAnim] bad frame/count');
-  if (!(opt.fps > 0)) throw new Error('[frameAnim] bad fps: ' + opt.fps);
+  if (!opt || !(opt.fps > 0)) throw new Error('[frameAnim] bad fps: ' + (opt && opt.fps));
 
   var names = [];
 
-  for (var i = 0; i < opt.count; i++) {
-    names.push(String(opt.frame).replace('*', i + 1));
+  if (opt.names && opt.names.length) {
+    names = opt.names.slice();
+  } else {
+    if (!opt.frame || !(opt.count > 0)) throw new Error('[frameAnim] bad frame/count');
+
+    for (var i = 0; i < opt.count; i++) {
+      names.push(String(opt.frame).replace('*', i + 1));
+    }
   }
 
   var fps = opt.fps;

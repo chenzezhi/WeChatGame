@@ -162,8 +162,12 @@ for (i = 0; i < rows.length; i++) {
     // 吸到设备像素后写回 row.rect：画的和拖动改的是同一个对象
     row.rect = toPixels.snap(toPixels.singleRect(row, asset, frame));
 
-    // 帧序列：行上有 anim 就按 fps 循环播
-    if (row.anim) row.animRun = frameAnim.create({ frame: row.anim.frame, count: row.anim.count, fps: row.fps });
+    // 帧序列：写了 anim 就按它播；只写了 grid + fps 就按切出来的帧顺序播
+    if (row.anim) {
+      row.animRun = frameAnim.create({ frame: row.anim.frame, count: row.anim.count, fps: row.fps });
+    } else if (row.grid && row.fps) {
+      row.animRun = frameAnim.create({ names: Object.keys(asset.frames), fps: row.fps });
+    }
 
     itemsByName[row.name] = queue.add({
       layer: layerOf(row, queue.LAYER.ui),

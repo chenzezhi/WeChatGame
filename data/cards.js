@@ -86,10 +86,10 @@ module.exports = {
     {
       common: {
         name: 'price*',
-        y: 0.86,
+        y: 0.87,
         size: 0.032,
         role: 'price',
-        x: '=slot.x + 0.077',
+        x: '=slot.x + 0.08',
       },
       rows: [
         { text: '15' },
