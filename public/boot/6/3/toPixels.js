@@ -86,18 +86,12 @@ function singleRect(row, asset, frameName) {
   };
 }
 
-// 文字行的矩形：x / y / w 必写，h 不写就按字号（高 = 字号）
-// row - 数据行
-function textRect(row) {
-  if (row.w === undefined || row.w === '') throw new Error('[scene] ' + row.name + ' missing w');
-
-  var h = row.h !== undefined && row.h !== '' ? ratioToPx.px(row.h, 'y') : fontSize(row);
-
+// 文字行的位置：文字左上角的像素点（文字不需要框，大小由字号定）
+// row - 数据行，必须有 x / y
+function textPoint(row) {
   return {
     x: Math.round(leftOf(row)),
     y: Math.round(topOf(row)),
-    w: Math.round(ratioToPx.px(row.w, 'x')),
-    h: Math.round(h),
   };
 }
 
@@ -124,7 +118,7 @@ module.exports = {
   leftOf: leftOf,
   topOf: topOf,
   areaOf: areaOf,
-  textRect: textRect,
+  textPoint: textPoint,
   imageSize: imageSize,
   singleRect: singleRect,
   fontSize: fontSize,

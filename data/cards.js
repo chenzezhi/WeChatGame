@@ -62,7 +62,6 @@ module.exports = {
       common: {
         name: 'count*',
         y: 0.82,
-        w: 0.07,
         size: 0.04,
         drag: true,
         text: '×1',
@@ -88,8 +87,6 @@ module.exports = {
       common: {
         name: 'price*',
         y: 0.86,
-        w: 0.08,
-        h: 0.03,
         size: 0.032,
         role: 'price',
         x: '=slot.x + 0.077',

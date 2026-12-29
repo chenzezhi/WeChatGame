@@ -35,7 +35,7 @@ module.exports = {
         text: '商店',
       },
       rows: [
-        { x: 0.43, y: 0.685, w: 0.35, size: 0.060 },
+        { x: 0.43, y: 0.685, size: 0.060 },
       ],
     },
 
@@ -54,7 +54,7 @@ module.exports = {
     // 按钮上的「刷新」两个字
     {
       rows: [
-        { name: 'refreshLabel', text: '刷新', x: 0.061, y: 0.918, w: 0.144, h: 0.046, size: 0.045 },
+        { name: 'refreshLabel', text: '刷新', x: 0.061, y: 0.918, size: 0.045 },
       ],
     },
 
@@ -68,7 +68,7 @@ module.exports = {
     // 按钮上的价格（点了 +1，标 role 好找）
     {
       rows: [
-        { name: 'refreshPrice', text: '15', role: 'refreshPrice', x: 0.305, y: 0.918, w: 0.079, h: 0.046, size: 0.045 },
+        { name: 'refreshPrice', text: '15', role: 'refreshPrice', x: 0.305, y: 0.918, size: 0.045 },
       ],
     },
   ],

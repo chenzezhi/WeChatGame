@@ -56,10 +56,10 @@ function makeDraw(asset, list) {
 
 // 一项的 draw：画一段文字
 // row  - 数据行；每次画都读 row.text（扣钱、刷新这类改动才生效）
-// rect / style - 见 drawText
-function makeTextDraw(row, rect, style) {
+// point / style - 见 drawText
+function makeTextDraw(row, point, style) {
   return function (ctx) {
-    drawText.draw(ctx, String(row.text), rect, style);
+    drawText.draw(ctx, String(row.text), point, style);
   };
 }
 
@@ -119,16 +119,16 @@ for (i = 0; i < rows.length; i++) {
   var row = rows[i];
   if (row.layout) continue;
 
-  // 文字行：只写字，不画图（h 不写就按字号定高）
+  // 文字行：只写字，不画图（左上角坐标，不需要宽高）
   if (row.text !== undefined) {
-    row.rect = toPixels.textRect(row);
+    row.point = toPixels.textPoint(row);
 
     if (!row.color) throw new Error('[scene] ' + row.name + ' missing color');
 
     var style = { size: toPixels.fontSize(row), color: row.color };
     itemsByName[row.name] = queue.add({
       layer: layerOf(row, queue.LAYER.ui),
-      draw: makeTextDraw(row, row.rect, style),
+      draw: makeTextDraw(row, row.point, style),
     });
 
     console.log('[scene] ' + row.name + ' text');
@@ -218,7 +218,7 @@ for (i = 0; i < rows.length; i++) {
 for (i = 0; i < rows.length; i++) {
   var drow = rows[i];
 
-  // 能拖的、能点的都要有命中区
+  // 能拖的、能点的，而且要有矩形（文字不登记命中区：它压在卡上，按卡算）
   if (!drow.rect || !(drow.drag || drow.tap)) continue;
 
   spots.push({ name: drow.name, rect: ratioRect(drow.rect) });
@@ -236,6 +236,23 @@ for (i = 0; i < rows.length; i++) {
   dragNames[slot].push(drow.name);
   dragOf[drow.name] = slot;
   kindOf[slot] = 'shop';
+}
+
+// 文字行也能被拖（角标跟着卡走）：它没有矩形，用左上角那个点
+for (i = 0; i < rows.length; i++) {
+  var trow = rows[i];
+
+  if (!trow.drag || trow.rect || !trow.point) continue;
+
+  var tslot = trow.slot !== undefined ? trow.slot : trow.name;
+
+  if (!dragGroups[tslot]) {
+    dragGroups[tslot] = [];
+    dragNames[tslot] = [];
+  }
+
+  dragGroups[tslot].push(trow.point);
+  dragNames[tslot].push(trow.name);
 }
 
 // 按 role 找一行（role 是数据里写的标记，代码里不出现具体名字）
@@ -270,8 +287,17 @@ var clearedSlots = {}; // 被买空的卡位（刷新时要把它们补回来）
 // card - { parts, rects }；cellRect - 格子的像素矩形
 function layout(card, cellRect) {
   for (var p = 0; p < card.parts.length; p++) {
-    var rel = card.parts[p].rel;
+    var part = card.parts[p];
     var r = card.rects[p];
+
+    // 文字：只有相对位置（左上角那个点）
+    if (part.relPoint) {
+      r.x = Math.round(cellRect.x + part.relPoint.x * cellRect.w);
+      r.y = Math.round(cellRect.y + part.relPoint.y * cellRect.h);
+      continue;
+    }
+
+    var rel = part.rel;
 
     r.x = Math.round(cellRect.x + rel.x * cellRect.w);
     r.y = Math.round(cellRect.y + rel.y * cellRect.h);
@@ -299,12 +325,21 @@ function putCard(id, cellIndex, cell) {
   for (n = 0; n < names.length; n++) {
     var row = rowOf[names[n]];
 
-    card.parts.push({
-      // 快照：格子上的卡不跟着商店刷新变
-      row: { image: row.image, frames: row.frames, frame: row.frame, text: row.text, color: row.color },
-      rel: relativeRect(row.rect, anchor, unit),
-      size: row.text !== undefined ? toPixels.fontSize(row) : 0,
-    });
+    // 快照：格子上的卡不跟着商店刷新变
+    var snap = { image: row.image, frames: row.frames, frame: row.frame, text: row.text, color: row.color };
+
+    // 文字只记相对位置（左上角那个点）；图记相对矩形
+    if (row.text !== undefined) {
+      card.parts.push({
+        row: snap,
+        relPoint: { x: (row.point.x - anchor.x) / anchor.w, y: (row.point.y - anchor.y) / anchor.h },
+        size: toPixels.fontSize(row),
+      });
+      card.rects.push({ x: 0, y: 0 });
+      continue;
+    }
+
+    card.parts.push({ row: snap, rel: relativeRect(row.rect, anchor, unit), size: 0 });
     card.rects.push({ x: 0, y: 0, w: 0, h: 0 });
   }
 
