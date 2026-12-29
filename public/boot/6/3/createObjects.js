@@ -16,7 +16,8 @@
  *         parts/dragInfo.js   拖动提示（屏幕正上方那行武器属性）
  *         parts/monsters.js   怪物（波次 / 出生 / 朝篝火走）
  *         parts/shoot.js      开火（连发 / 子弹 / 命中）
- *         parts/actions.js    动作表（接线表 do 指到这里）
+ *         parts/shopPanel.js  商店面板（换卡 / 藏起来 / 放回来）
+ *       events/               事件：一条事件一个文件（rules 接线 + actions 实现），events/index.js 编排
  * ==============================================*/
 
 var runtime = require('../../../support/runtime.js');
@@ -30,7 +31,7 @@ var rowUtil = require('./parts/rowUtil.js');
 var drawItems = require('./parts/drawItems.js');
 var dragCards = require('./parts/dragCards.js');
 var cardStats = require('./parts/cardStats.js');
-var actions = require('./parts/actions.js');
+var events = require('./events/index.js');
 
 var wireEvents = require('./wireEvents.js');
 var buildCells = require('./buildCells.js');
@@ -170,12 +171,8 @@ dragCards.build();
 
 bindTouch.bind(state.spots);
 
-// 接线：事件 → 动作（接线表的行写成 { on, do, ... }）
-var rules = [];
-for (i = 0; i < rows.length; i++) {
-  if (rows[i].on) rules.push(rows[i]);
-}
-wireEvents.wire(rules, { assets: assets, actions: actions });
+// 接线：事件 → 动作（事件都在 events/ 下，一条事件一个文件）
+wireEvents.wire(events.rules, { assets: assets, actions: events.actions });
 
 // 屏幕日志的绘制（队列 log 层）
 require('./addLog.js');

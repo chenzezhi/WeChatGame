@@ -616,3 +616,11 @@
 [2026-12-29 17:56:51] 1 个文件变化
     /storage/emulated/0/AppProjects/MyGame2/public/boot/6/3/parts/cardStats.js
 
+[2026-12-29 17:59:53] 6 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/data/wire.js
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/1/readData.js
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/3/createObjects.js
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/3/events/index.js
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/3/events/shopRefresh.js
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/3/parts/actions.js
+

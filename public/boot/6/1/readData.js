@@ -27,7 +27,6 @@ var FILES = [
   require('../../../../data/hud.js'),
   require('../../../../data/player.js'),
   require('../../../../data/sound.js'),
-  require('../../../../data/wire.js'),
 ];
 
 // 一份接一份铺平成同一个数组
