@@ -62,10 +62,10 @@ module.exports = {
       common: {
         name: 'count*',
         y: 0.82,
-        size: 0.04,
+        size: 0.055,
         drag: true,
         text: '×1',
-        x: '=slot.x + 0.14',
+        x: '=slot.x + 0.15',
       },
       rows: [{}, {}, {}],
     },
