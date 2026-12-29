@@ -265,6 +265,7 @@ function relativeRect(rect, from, to) {
 var placed = {};       // 格子索引 → 卡
 var cardById = {};     // 拖动 id → 卡
 var cardSeq = 0;       // 给格子上的卡起拖动 id
+var clearedSlots = {}; // 被买空的卡位（刷新时要把它们补回来）
 
 // 把卡按相对位置摆进一个格子的矩形
 // card - { parts, rects }；cellRect - 格子的像素矩形
@@ -373,6 +374,8 @@ function buy(slot, cellIndex) {
     var item = itemsByName[names[n]];
     if (item) queue.remove(item);
   }
+
+  clearedSlots[slot] = true;
 
   refreshSpots();
   hooks.emit('sound.play', 'place');
@@ -509,6 +512,19 @@ var actions = {
 
       for (n = 0; n < cards.length; n++) {
         cards[n].frame = pool[Math.floor(Math.random() * pool.length)];
+      }
+
+      // 被买空的卡位：把整组（底座 / 卡 / 角标 / 银币 / 价格）放回队列
+      for (var s in clearedSlots) {
+        if (!clearedSlots[s]) continue;
+
+        var names = bySlotNames[s] || [];
+        for (n = 0; n < names.length; n++) {
+          var item = itemsByName[names[n]];
+          if (item) queue.add(item);
+        }
+
+        clearedSlots[s] = false;
       }
 
       hooks.emit('sound.play', 'place');
