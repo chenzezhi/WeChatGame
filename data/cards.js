@@ -14,7 +14,7 @@ module.exports = {
   common: {
     color: '#ffffff',
     dx: 0,
-    dy: 0.05,
+    dy: 0.03,
     slot: '*',
     layer: 'card',
   },
@@ -61,7 +61,7 @@ module.exports = {
     {
       common: {
         name: 'count*',
-        y: 0.85,
+        y: 0.82,
         w: 0.07,
         size: 0.04,
         drag: true,
@@ -76,7 +76,7 @@ module.exports = {
       common: {
         name: 'coin*',
         image: 'public/assets/银币.png',
-        y: 0.87,
+        y: 0.86,
         w: 0.06,
         x: '=slot.x + 0.045',
       },
@@ -87,7 +87,7 @@ module.exports = {
     {
       common: {
         name: 'price*',
-        y: 0.87,
+        y: 0.86,
         w: 0.08,
         h: 0.03,
         size: 0.032,
