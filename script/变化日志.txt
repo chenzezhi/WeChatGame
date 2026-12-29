@@ -442,3 +442,7 @@
     /storage/emulated/0/AppProjects/MyGame2/public/boot/6/3/createObjects.js
     /storage/emulated/0/AppProjects/MyGame2/public/support/frameAnim.js
 
+[2026-12-29 13:11:03] 2 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/config/atlas/fire.js
+    /storage/emulated/0/AppProjects/MyGame2/data/campfire.js
+
