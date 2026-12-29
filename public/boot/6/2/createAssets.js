@@ -19,6 +19,31 @@ var ATLAS = require('../../../../config/atlas/index.js');
 var data = runtime.get('data');
 if (!data) throw new Error('[assets] no data: readData did not run');
 
+// 网格切图：按图的宽高平均切成 col × row 格，帧名用 name 模板（* 换成 1..N）
+// img  - 图（拿 width / height）
+// grid - { col, row, name }
+function gridFrames(img, grid) {
+  var out = {};
+  var w = img.width / grid.col;
+  var h = img.height / grid.row;
+  var n = 0;
+
+  for (var r = 0; r < grid.row; r++) {
+    for (var c = 0; c < grid.col; c++) {
+      n++;
+      out[String(grid.name).replace('*', n)] = {
+        x: Math.round(c * w),
+        y: Math.round(r * h),
+        w: Math.round(w),
+        h: Math.round(h),
+        rotated: false,
+      };
+    }
+  }
+
+  return out;
+}
+
 // 图集名 → 帧表（帧名 → 矩形）
 // name - config/atlas/index.js 里登记的名字
 function frameTable(name) {
@@ -33,7 +58,8 @@ function frameTable(name) {
 // 清单：数据里写了 image 的行，同一个路径只加载一次
 var list = [];
 var seen = {};
-var tables = {};   // 图片路径 → 帧表
+var tables = {};   // 图片路径 → 帧表（来自图集）
+var grids = {};    // 图片路径 → 网格切图规格（来自数据里的 grid）
 
 for (var i = 0; i < data.rows.length; i++) {
   var row = data.rows[i];
@@ -44,6 +70,7 @@ for (var i = 0; i < data.rows.length; i++) {
 
   // 图集帧表只属于图片
   if (row.frames) tables[path] = frameTable(row.frames);
+  if (row.grid) grids[path] = row.grid;
 
   if (seen[path]) continue;
   seen[path] = true;
@@ -65,6 +92,11 @@ loadAssets.load(list, function (err, assets) {
   // 图集的图：帧表换掉整图那一帧
   for (var p in tables) {
     if (out[p]) out[p].frames = tables[p];
+  }
+
+  // 网格切图：用图自己的宽高算每格
+  for (var g in grids) {
+    if (out[g]) out[g].frames = gridFrames(out[g].img, grids[g]);
   }
 
   runtime.set('assets', out);
