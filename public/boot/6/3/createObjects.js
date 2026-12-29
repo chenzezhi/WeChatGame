@@ -41,10 +41,13 @@ soundMixer.use(assets);
 // 行上有 animRun 就是帧动画：按当前时刻算该画哪一帧
 // asset - { img, frames }；row - 数据行；rect - 像素矩形
 function makeSingleDraw(asset, row, rect) {
+  // 数据写了 rotate（角度，正数顺时针）就传给出口：绕矩形中心转
+  var transform = row.rotate ? { rotate: row.rotate } : undefined;
+
   return function (ctx) {
     var name = row.animRun ? row.animRun.at(Date.now()) : (row.frame || 'default');
 
-    drawFrame(ctx, asset, name, rect);
+    drawFrame(ctx, asset, name, rect, transform);
   };
 }
 
