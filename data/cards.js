@@ -14,7 +14,7 @@ module.exports = {
   common: {
     color: '#ffffff',
     dx: 0,
-    dy: 0.03,
+    dy: 0.02,
     slot: '*',
     layer: 'card',
   },
@@ -27,7 +27,7 @@ module.exports = {
         image: 'public/assets/合图/武器和格子底座.png',
         frames: 'prop',
         y: 0.75,
-        w: 0.23,
+        w: 0.21,
         drag: true,
         x: '=0.138 + (n - 1) * (self.w + 0.037)',
       },
@@ -89,7 +89,7 @@ module.exports = {
         y: 0.87,
         size: 0.032,
         role: 'price',
-        x: '=slot.x + 0.08',
+        x: '=slot.x + 0.09',
       },
       rows: [
         { text: '15' },
