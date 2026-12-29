@@ -32,7 +32,7 @@ module.exports = {
     {
       common: {
         x: 0.13,
-        y: 0.03,
+        y: 0.038,
         size: 0.06,
         color: '#ffffff',
       },

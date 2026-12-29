@@ -75,7 +75,7 @@ module.exports = {
       common: {
         name: 'coin*',
         image: 'public/assets/银币.png',
-        y: 0.83,
+        y: 0.845,
         w: 0.06,
         x: '=slot.x + 0.045',
       },
@@ -86,8 +86,8 @@ module.exports = {
     {
       common: {
         name: 'price*',
-        y: 0.83,
-        size: 0.04,
+        y: 0.848,
+        size: 0.05,
         role: 'price',
         x: '=slot.x + 0.12',
       },
