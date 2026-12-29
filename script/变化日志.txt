@@ -464,3 +464,6 @@
 [2026-12-29 13:30:35] 1 个文件变化
     /storage/emulated/0/AppProjects/MyGame2/data/cards.js
 
+[2026-12-29 13:33:32] 1 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/data/campfire.js
+
