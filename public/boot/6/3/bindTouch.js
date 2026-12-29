@@ -26,10 +26,13 @@ function refresh(spots) {
 function bind(spots) {
   refresh(spots);
 
+  var downHit = null;   // 按下时命中的是谁（判断"点了一下"用）
+
   touch.bind({ w: screen.screenW, h: screen.screenH }, function (t) {
     // 按下：命中谁就报谁
     if (t.阶段 === '按下') {
       var hit = hitTest.at(t.x, t.y);
+      downHit = hit ? hit.name : null;
       if (hit) hooks.emit('touch.down', { name: hit.name, x: t.x, y: t.y });
       return;
     }
@@ -39,7 +42,16 @@ function bind(spots) {
       return;
     }
 
-    if (t.阶段 === '抬起' || t.阶段 === '取消') hooks.emit('touch.up', { x: t.x, y: t.y });
+    if (t.阶段 === '抬起' || t.阶段 === '取消') {
+      // 没拖动过、抬起还在同一块上 → 算点了一下
+      if (downHit && !t.拖动过 && t.阶段 === '抬起') {
+        var up = hitTest.at(t.x, t.y);
+        if (up && up.name === downHit) hooks.emit('touch.tap', { name: downHit, x: t.x, y: t.y });
+      }
+
+      downHit = null;
+      hooks.emit('touch.up', { x: t.x, y: t.y });
+    }
   });
 }
 

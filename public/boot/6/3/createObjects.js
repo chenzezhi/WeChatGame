@@ -36,6 +36,14 @@ if (!assets) throw new Error('[scene] no assets: createAssets did not run');
 // 音效管理器挂上素材仓库（名字 → 素材后就能播）
 soundMixer.use(assets);
 
+// 单图的一项：帧名每帧从行上读（刷新换卡才生效）
+// asset - { img, frames }；row - 数据行；rect - 像素矩形
+function makeSingleDraw(asset, row, rect) {
+  return function (ctx) {
+    drawFrame(ctx, asset, row.frame || 'default', rect);
+  };
+}
+
 // 一项的 draw：一组 { rect, frame } → 逐个画
 // asset - { img, frames }；list - [{ rect, frame }]
 function makeDraw(asset, list) {
@@ -153,7 +161,7 @@ for (i = 0; i < rows.length; i++) {
 
     itemsByName[row.name] = queue.add({
       layer: layerOf(row, queue.LAYER.ui),
-      draw: makeDraw(asset, [{ rect: row.rect, frame: frame }]),
+      draw: makeSingleDraw(asset, row, row.rect),
     });
     console.log('[scene] ' + row.name + ' single');
     continue;
@@ -210,7 +218,13 @@ for (i = 0; i < rows.length; i++) {
 
 for (i = 0; i < rows.length; i++) {
   var drow = rows[i];
-  if (!drow.drag || !drow.rect) continue;
+
+  // 能拖的、能点的都要有命中区
+  if (!drow.rect || !(drow.drag || drow.tap)) continue;
+
+  spots.push({ name: drow.name, rect: ratioRect(drow.rect) });
+
+  if (!drow.drag) continue;
 
   var slot = drow.slot !== undefined ? drow.slot : drow.name;
 
@@ -223,8 +237,6 @@ for (i = 0; i < rows.length; i++) {
   dragNames[slot].push(drow.name);
   dragOf[drow.name] = slot;
   kindOf[slot] = 'shop';
-
-  spots.push({ name: drow.name, rect: ratioRect(drow.rect) });
 }
 
 // 按 role 找一行（role 是数据里写的标记，代码里不出现具体名字）
@@ -288,7 +300,8 @@ function putCard(id, cellIndex, cell) {
     var row = rowOf[names[n]];
 
     card.parts.push({
-      row: row,
+      // 快照：格子上的卡不跟着商店刷新变
+      row: { image: row.image, frames: row.frames, frame: row.frame, text: row.text, color: row.color },
       rel: relativeRect(row.rect, anchor, unit),
       size: row.text !== undefined ? toPixels.fontSize(row) : 0,
     });
@@ -462,6 +475,45 @@ var actions = {
 
       refreshSpots();
       hooks.emit('sound.play', 'place');
+    };
+  },
+
+  // 点击：按命中项找到那一行，行里写了 tap 就把那个事件发出去
+  tap: function () {
+    return function (arg) {
+      var row = rowOf[arg && arg.name];
+      if (!row || !row.tap) return;
+
+      hooks.emit(row.tap, arg.name);
+    };
+  },
+
+  // 刷新：扣银币 → 刷新价 +1 → 三张卡换新（可重复）
+  refresh: function () {
+    return function () {
+      var wallet = roleRow('wallet');
+      var price = roleRow('refreshPrice');
+      var pool = [];
+      var cards = [];
+      var n;
+
+      for (n = 0; n < rows.length; n++) {
+        if (rows[n].pool && rows[n].frame) pool.push(rows[n].frame);
+        if (rows[n].role === 'icon') cards.push(rows[n]);
+      }
+
+      if (!pool.length) throw new Error('[scene] pool is empty');
+
+      wallet.text = String(Number(wallet.text) - Number(price.text));
+      price.text = String(Number(price.text) + 1);
+
+      for (n = 0; n < cards.length; n++) {
+        cards[n].frame = pool[Math.floor(Math.random() * pool.length)];
+      }
+
+      hooks.emit('sound.play', 'place');
+
+      console.log('[scene] refresh -> wallet ' + wallet.text + ', price ' + price.text);
     };
   },
 

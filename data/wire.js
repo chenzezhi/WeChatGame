@@ -24,4 +24,8 @@ module.exports = [
   { on: 'touch.down', do: 'grab' },
   { on: 'touch.move', do: 'follow' },
   { on: 'touch.up', do: 'place' },
+
+  // 点一下（没拖动）：转发成行里写的事件；再接到刷新逻辑
+  { on: 'touch.tap', do: 'tap' },
+  { on: 'shop.refresh', do: 'refresh' },
 ];

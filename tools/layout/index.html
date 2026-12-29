@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>布局模拟器（最小版）</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #111; color: #eee;
+    font: 14px/1.4 system-ui, sans-serif; overflow: hidden; -webkit-user-select: none; user-select: none; }
+  #stage { position: fixed; inset: 44px 0 96px 0; background: #222 center/contain no-repeat; overflow: hidden; }
+  #stage.grid { background-image: linear-gradient(#333 1px, transparent 1px), linear-gradient(90deg, #333 1px, transparent 1px); background-size: 10% 10%; }
+  .item { position: absolute; touch-action: none; }
+  .item img { width: 100%; height: 100%; display: block; pointer-events: none; }
+  .item.text { border: 1px dashed #6cf; color: #fff; display: flex; align-items: center; justify-content: center;
+    font-size: 16px; white-space: nowrap; }
+  .item.sel { outline: 1px solid #6cf; }
+  .item .handle { position: absolute; right: -8px; bottom: -8px; width: 18px; height: 18px; background: #6cf; border-radius: 3px; }
+  #bar { position: fixed; top: 0; left: 0; right: 0; height: 44px; display: flex; gap: 6px; align-items: center; padding: 0 8px; background: #1a1a1a; }
+  #bar button { flex: 0 0 auto; padding: 8px 10px; background: #2a2a2a; color: #eee; border: 0; border-radius: 4px; font-size: 13px; }
+  #out { position: fixed; left: 0; right: 0; bottom: 0; height: 96px; box-sizing: border-box; padding: 6px;
+    background: #000; color: #8f8; font: 11px/1.3 monospace; border: 0; resize: none; width: 100%; }
+  #hint { position: fixed; left: 8px; bottom: 100px; font-size: 11px; color: #888; }
+</style>
+</head>
+<body>
+
+<div id="bar">
+  <button id="addImg">加图片</button>
+  <button id="addText">加文字</button>
+  <button id="del">删</button>
+  <button id="grid">网格</button>
+  <button id="copy">复制坐标</button>
+  <input id="file" type="file" accept="image/*" multiple hidden>
+</div>
+
+<div id="stage"></div>
+<div id="hint">拖 = 移动；右下角方块 = 改大小；选中后可删。用手机浏览器打开（Acode 预览里选不了图）</div>
+<textarea id="out" readonly placeholder="坐标会出现在这里"></textarea>
+
+<script>
+'use strict';
+
+/* 布局模拟器（最小版）
+ * 做什么：把素材摆到屏幕比例上，导出 { name, x, y, w, h }（0~1 比例）
+ * 约定：x / w 对舞台宽，y / h 对舞台高（和第 2 步 setCoordinateBase 一致）
+ *      图片按原图比例自动定高：给 w 就够；文字占位先给一个框，自己拖大小
+ */
+
+var stage = document.getElementById('stage');
+var out = document.getElementById('out');
+var seq = 0;
+var items = [];     // { el, kind:'img'|'text', name, text?, w, h, x, y }
+var sel = null;
+
+// 屏幕逻辑宽高 = 舞台的宽高（所见即所得：你看到的就是一块屏幕）
+function size() {
+  return { w: stage.clientWidth, h: stage.clientHeight };
+}
+
+// 建一个元素
+function add(body, kind, name, text) {
+  var el = document.createElement('div');
+  el.className = 'item ' + kind;
+  el.appendChild(body);
+
+  var handle = document.createElement('div');
+  handle.className = 'handle';
+  el.appendChild(handle);
+
+  stage.appendChild(el);
+
+  var it = { el: el, kind: kind, name: name, text: text, w: 60, h: 60, x: 20 + (seq % 5) * 12, y: 20 + (seq % 5) * 12 };
+  items.push(it);
+
+  el.addEventListener('pointerdown', function (e) {
+    select(it);
+    if (e.target === handle) { startResize(it, e); return; }
+    startMove(it, e);
+  });
+
+  seq++;
+  place(it);
+  return it;
+}
+
+// 把 it 的位置尺寸写到元素上
+function place(it) {
+  var s = size();
+  it.el.style.left = (it.x / s.w * 100) + '%';
+  it.el.style.top = (it.y / s.h * 100) + '%';
+  it.el.style.width = (it.w / s.w * 100) + '%';
+  it.el.style.height = (it.h / s.h * 100) + '%';
+}
+
+function select(it) {
+  if (sel) sel.el.classList.remove('sel');
+  sel = it;
+  if (it) it.el.classList.add('sel');
+}
+
+// 拖动：改 x / y
+function startMove(it, e) {
+  var sx = e.clientX;
+  var sy = e.clientY;
+  var ox = it.x;
+  var oy = it.y;
+
+  function mv(ev) {
+    it.x = ox + (ev.clientX - sx);
+    it.y = oy + (ev.clientY - sy);
+    place(it);
+  }
+
+  function up() {
+    document.removeEventListener('pointermove', mv);
+    document.removeEventListener('pointerup', up);
+  }
+
+  document.addEventListener('pointermove', mv);
+  document.addEventListener('pointerup', up);
+}
+
+// 改大小：改 w / h（图片按比例跟着走）
+function startResize(it, e) {
+  e.stopPropagation();
+
+  var sx = e.clientX;
+  var sy = e.clientY;
+  var ow = it.w;
+  var oh = it.h;
+
+  function mv(ev) {
+    it.w = Math.max(10, ow + (ev.clientX - sx));
+    it.h = Math.max(10, oh + (ev.clientY - sy));
+    place(it);
+  }
+
+  function up() {
+    document.removeEventListener('pointermove', mv);
+    document.removeEventListener('pointerup', up);
+  }
+
+  document.addEventListener('pointermove', mv);
+  document.addEventListener('pointerup', up);
+}
+
+// 加图片：按原图比例定高（给 w 就够，不变形）
+document.getElementById('addImg').onclick = function () { document.getElementById('file').click(); };
+
+document.getElementById('file').onchange = function (e) {
+  var files = e.target.files;
+  var s = size();
+
+  for (var i = 0; i < files.length; i++) {
+    (function (f) {
+      var img = new Image();
+      var url = URL.createObjectURL(f);
+
+      img.onload = function () {
+        var it = add(img, 'img', f.name.replace(/\.[^.]+$/, ''), null);
+        it.h = it.w * img.naturalHeight / img.naturalWidth;   // 按原图比例定高
+        place(it);
+      };
+
+      // 读不出来也放个红框，好知道是哪张图没进来（而不是"什么都没发生"）
+      img.onerror = function () {
+        var box = document.createElement('div');
+        box.textContent = f.name;
+        box.style.cssText = 'width:100%;height:100%;box-sizing:border-box;border:1px dashed #f66;' +
+          'color:#f66;font-size:11px;display:flex;align-items:center;justify-content:center;overflow:hidden';
+        add(box, 'text', f.name.replace(/\.[^.]+$/, ''), f.name);
+      };
+
+      img.src = url;
+    })(files[i]);
+  }
+
+  e.target.value = '';
+};
+
+// 加文字占位：一个框，自己拖大小
+document.getElementById('addText').onclick = function () {
+  var t = prompt('文字内容', '文字');
+  if (t === null) return;
+
+  var box = document.createElement('div');
+  box.textContent = t;
+  box.style.width = '100%';
+  box.style.height = '100%';
+
+  var it = add(box, 'text', 'text' + seq, t);
+  it.w = Math.round(size().w * 0.2);
+  it.h = Math.round(it.w * 0.25);
+  place(it);
+};
+
+document.getElementById('del').onclick = function () {
+  if (!sel) return;
+  sel.el.remove();
+  items.splice(items.indexOf(sel), 1);
+  sel = null;
+};
+
+document.getElementById('grid').onclick = function () { stage.classList.toggle('grid'); };
+
+// 导出：屏幕比例坐标，四舍五入到 4 位
+document.getElementById('copy').onclick = function () {
+  var s = size();
+  var rows = [];
+
+  for (var i = 0; i < items.length; i++) {
+    var it = items[i];
+    var row = { name: it.name,
+      x: +(it.x / s.w).toFixed(4),
+      y: +(it.y / s.h).toFixed(4),
+      w: +(it.w / s.w).toFixed(4),
+      h: +(it.h / s.h).toFixed(4) };
+
+    if (it.kind === 'text') row.text = it.text;
+    rows.push(row);
+  }
+
+  var txt = JSON.stringify(rows, null, 2);
+  out.value = txt;
+
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(function () {});
+  out.select();
+};
+</script>
+</body>
+</html>
