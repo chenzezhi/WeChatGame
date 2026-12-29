@@ -12,7 +12,7 @@ module.exports = {
   common: {
     color: '#ffffff',
     dx: 0,
-    dy: -0.05,
+    dy: 0,
     layer: 'ui',
   },
 

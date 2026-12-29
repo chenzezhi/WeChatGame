@@ -86,6 +86,21 @@ function singleRect(row, asset, frameName) {
   };
 }
 
+// 文字行的矩形：x / y / w 必写，h 不写就按字号（高 = 字号）
+// row - 数据行
+function textRect(row) {
+  if (row.w === undefined || row.w === '') throw new Error('[scene] ' + row.name + ' missing w');
+
+  var h = row.h !== undefined && row.h !== '' ? ratioToPx.px(row.h, 'y') : fontSize(row);
+
+  return {
+    x: Math.round(leftOf(row)),
+    y: Math.round(topOf(row)),
+    w: Math.round(ratioToPx.px(row.w, 'x')),
+    h: Math.round(h),
+  };
+}
+
 // 字号：数据里的比例（默认屏宽，可带 h 后缀）→ 像素
 // row - 数据行，必须有 size；缺了报错，不猜
 function fontSize(row) {
@@ -109,6 +124,7 @@ module.exports = {
   leftOf: leftOf,
   topOf: topOf,
   areaOf: areaOf,
+  textRect: textRect,
   imageSize: imageSize,
   singleRect: singleRect,
   fontSize: fontSize,

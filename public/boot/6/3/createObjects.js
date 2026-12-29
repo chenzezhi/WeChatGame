@@ -119,10 +119,9 @@ for (i = 0; i < rows.length; i++) {
   var row = rows[i];
   if (row.layout) continue;
 
-  // 文字行：只写字，不画图
+  // 文字行：只写字，不画图（h 不写就按字号定高）
   if (row.text !== undefined) {
-    checkArea(row);
-    row.rect = toPixels.areaOf(row);
+    row.rect = toPixels.textRect(row);
 
     if (!row.color) throw new Error('[scene] ' + row.name + ' missing color');
 
