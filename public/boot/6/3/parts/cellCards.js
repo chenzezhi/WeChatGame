@@ -45,7 +45,7 @@ function layout(card, cellRect) {
   }
 }
 
-// 造一张落在格子上的卡：记相对位置 + 画出来（角标那一块记下来，合成时要改它）
+// 造一张落在格子上的卡：记相对位置 + 画出来（底座和角标那两块记下来，合成时要改它们）
 // id - 拖动 id（商店卡的 slot）；cellIndex - 格子索引；cell - cells 里那一项
 function putCard(id, cellIndex, cell) {
   var names = state.dragNames[id] || [];
@@ -99,7 +99,10 @@ function putCard(id, cellIndex, cell) {
       continue;
     }
 
-    card.parts.push({ row: snap, rel: rowUtil.relativeRect(row.rect, anchor, unit), size: 0 });
+    var imgPart = { row: snap, rel: rowUtil.relativeRect(row.rect, anchor, unit), size: 0 };
+
+    card.parts.push(imgPart);
+    if (row.role === 'base') card.basePart = imgPart;
     card.rects.push({ x: 0, y: 0, w: 0, h: 0 });
   }
 

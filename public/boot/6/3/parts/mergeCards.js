@@ -1,7 +1,7 @@
 'use strict';
 
 /* ==================== 功能 ====================
- * 合成 —— 拖的那张落到已有卡的格子上：同名同级就并成一张，升一级。
+ * 合成 —— 拖的那张落到已有卡的格子上：同名同级就并成一张，升一级（底座颜色 / 角标跟着换）。
  *
  * 怎么用：mergeCards.tryMerge(拖的卡, 格子上的卡) → true 合成了 / false 没合（交给互换）
  * 约定：升到武器表里没有的下一级 = 满级，不合成；
@@ -23,6 +23,7 @@ function tryMerge(src, dst) {
 
   dst.level = next.level;
   if (dst.countPart) dst.countPart.row.text = '×' + next.shots;
+  if (dst.basePart) dst.basePart.row.frame = cardStats.baseRow(next.level).frame;
 
   queue.remove(src.item);
   delete state.placed[src.cellIndex];

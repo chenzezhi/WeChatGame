@@ -1,11 +1,11 @@
 'use strict';
 
 /* ==================== 功能 ====================
- * 卡牌数值 —— 按卡上的 weapon + level 去武器表查：图标、角标数量、下一级。
+ * 卡牌数值 —— 按卡上的 weapon + level 查表：图标、底座颜色、角标数量、下一级。
  *
  * 怎么用：cardStats.fillAll();  cardStats.sync(slot);  cardStats.weaponRow('blade', 1)
  * 约定：武器表的行写 weapon: true；卡牌行写 weapon: '名字'（字符串）+ level，
- *       图标（icon）和角标文字（×shots）都不写在卡位里，一律由武器表补；
+ *       图标（icon）和角标文字（×shots）由武器表补，底座颜色（frame）由 cardBase 表补；
  *       找不到武器行直接报错并指出是谁。
  * ==============================================*/
 
@@ -36,6 +36,18 @@ function nextRow(name, level) {
   return null;
 }
 
+// 等级对应的底座那一行（data/cardBase.js：base: true 的行）
+// level - 等级
+function baseRow(level) {
+  for (var i = 0; i < state.rows.length; i++) {
+    var r = state.rows[i];
+
+    if (r.base === true && r.level === level) return r;
+  }
+
+  throw new Error('[card] no base frame for lv' + level);
+}
+
 // 这一组卡（同一个 slot）有多少组
 function slotList() {
   var out = [];
@@ -54,6 +66,7 @@ function slotList() {
 // 返回 这一组用的武器行
 function sync(slot) {
   var w = null;
+  var level = null;
   var n;
 
   for (n = 0; n < state.rows.length; n++) {
@@ -64,15 +77,20 @@ function sync(slot) {
     if (typeof card.weapon !== 'string') throw new Error('[card] slot ' + slot + ' missing weapon');
 
     w = weaponRow(card.weapon, card.level);
+    level = card.level;
     card.frame = w.icon;
   }
 
   if (!w) throw new Error('[card] slot ' + slot + ' has no row with role: icon');
 
-  for (n = 0; n < state.rows.length; n++) {
-    var label = state.rows[n];
+  var base = baseRow(level).frame;
 
-    if (label.slot === slot && label.role === 'count') label.text = '×' + w.shots;
+  for (n = 0; n < state.rows.length; n++) {
+    var row = state.rows[n];
+    if (row.slot !== slot) continue;
+
+    if (row.role === 'base') row.frame = base;
+    if (row.role === 'count') row.text = '×' + w.shots;
   }
 
   return w;
@@ -88,6 +106,7 @@ function fillAll() {
 module.exports = {
   weaponRow: weaponRow,
   nextRow: nextRow,
+  baseRow: baseRow,
   sync: sync,
   fillAll: fillAll,
 };

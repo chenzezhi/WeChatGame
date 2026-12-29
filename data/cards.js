@@ -3,8 +3,8 @@
 /* ==================== 功能 ====================
  * 卡位数据 —— 三张卡（底座 + 武器图标 + 数量角标）+ 银币图标 + 价格。
  *
- * 卡牌行只写 weapon + level：图标（icon）和角标文字（×这一级的 shots）
- * 都由 6/3/parts/cardStats.js 去武器表查出来补上，卡位里不重复写。
+ * 卡牌行只写 weapon + level：图标（icon）、底座颜色、角标文字（×这一级的 shots）
+ * 都由 6/3/parts/cardStats.js 去武器表 / cardBase 表查出来补上，卡位里不重复写。
  *
  * 怎么用：public/boot/6/1/readData.js 读进来（公共字段由 expandCommon 展开）。
  * 写法：common 全局 → shared 按名字匹配 → 组 → 行；后者覆盖前者。
@@ -39,11 +39,11 @@ module.exports = {
   ],
 
   groups: [
-    // 三个卡牌底座（在图标下面，先画）
+    // 三个卡牌底座（在图标下面，先画；颜色按等级来，由 cardStats 补，见 data/cardBase.js）
     {
       common: {
         name: 'base*',
-        frame: 'prop_bg_*',
+        role: 'base',
       },
       rows: [{}, {}, {}],
     },

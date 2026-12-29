@@ -23,6 +23,7 @@ var FILES = [
   require('../../../../data/weapons.js'),
   require('../../../../data/bullet.js'),
   require('../../../../data/cards.js'),
+  require('../../../../data/cardBase.js'),
   require('../../../../data/hud.js'),
   require('../../../../data/player.js'),
   require('../../../../data/sound.js'),
