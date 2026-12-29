@@ -40,5 +40,17 @@ module.exports = {
         { name: 'walletText', text: '100', role: 'wallet' },
       ],
     },
+
+    // 波次文字（顶部正中；文字是左上角坐标，x 要自己估半个字宽）
+    {
+      common: {
+        y: 0.03,
+        size: 0.05,
+        color: '#ffffff',
+      },
+      rows: [
+        { name: 'waveText', text: '准备', x: 0.44, role: 'wave' },
+      ],
+    },
   ],
 };

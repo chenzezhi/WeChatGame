@@ -21,6 +21,7 @@ module.exports = {
       rows: [
         {
           name: 'fireBase',
+          role: 'target',
           image: 'public/assets/合图/游戏地图素材包1.png',
           frames: 'scene',
           frame: 'unFire',

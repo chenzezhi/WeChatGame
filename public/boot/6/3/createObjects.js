@@ -73,7 +73,7 @@ for (i = 0; i < rows.length; i++) {
 // 第二趟 文字 / 人物 / 单图 / 平铺
 for (i = 0; i < rows.length; i++) {
   var row = rows[i];
-  if (row.layout) continue;
+  if (row.layout || row.monster) continue;
 
   // 文字行：只写字，不画图（左上角坐标，不需要宽高）
   if (row.text !== undefined) {

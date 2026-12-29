@@ -16,6 +16,7 @@ var pickCell = require('../../../../support/pickCell.js');
 var viewZoom = require('../../../../support/viewZoom.js');
 var rowUtil = require('./rowUtil.js');
 var cellCards = require('./cellCards.js');
+var monsters = require('./monsters.js');
 var dragCards = require('./dragCards.js');
 
 module.exports = {
@@ -167,6 +168,8 @@ module.exports = {
         var item = state.itemsByName[row.name];
         if (item) queue.remove(item);
       }
+
+      monsters.startWave(1);
 
       console.log('[scene] battle start, zoom ' + viewZoom.get());
     };
