@@ -54,8 +54,14 @@ function putCard(id, cellIndex, cell) {
   var n;
 
   // 卡片盒子 = 有 role: icon 的那一行；没有就用第一行
+  // 顺便把图标行上的 weapon / level 记到卡上（开火查武器表用）
+  var iconRow = null;
+
   for (n = 0; n < names.length; n++) {
-    if (state.rowOf[names[n]].role === 'icon') anchor = state.rowOf[names[n]].rect;
+    if (state.rowOf[names[n]].role === 'icon') {
+      anchor = state.rowOf[names[n]].rect;
+      iconRow = state.rowOf[names[n]];
+    }
   }
   if (!anchor) anchor = state.rowOf[names[0]].rect;
 
@@ -66,6 +72,8 @@ function putCard(id, cellIndex, cell) {
     rects: [],
     anchorW: anchor.w,
     anchorH: anchor.h,
+    weapon: iconRow ? iconRow.weapon : undefined,
+    level: iconRow ? iconRow.level : undefined,
   };
 
   for (n = 0; n < names.length; n++) {
