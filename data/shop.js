@@ -1,7 +1,7 @@
 'use strict';
 
 /* ==================== 功能 ====================
- * 商店数据 —— 面板、标题、刷新按钮（按钮图 + 字 + 银币图标 + 价格）。
+ * 商店数据 —— 面板、标题、刷新按钮（图 + 字 + 银币图标 + 价格）、垃圾桶、卖掉比例。
  *
  * 怎么用：public/boot/6/1/readData.js 读进来，公共字段由 expandCommon 展开。
  * 写法：写了 tap 的行能点，tap 的值 = 点它发出去的事件名。
@@ -86,6 +86,25 @@ module.exports = {
     {
       rows: [
         { name: 'refreshPrice', text: '15', role: 'refreshPrice', x: 0.305, y: 0.924, size: 0.045 },
+      ],
+    },
+
+    // 垃圾桶（商店面板右上角）：把格子上的武器拖到这儿卖掉
+    {
+      common: {
+        image: 'public/assets/合图/gameMap.png',
+        frames: 'map',
+      },
+      rows: [
+        { name: 'trashBase', x: 0.86, y: 0.695, w: 0.11, frame: 'light', role: 'trash' },
+        { name: 'trashIcon', x: 0.885, y: 0.712, w: 0.055, frame: 'recycle_1' },
+      ],
+    },
+
+    // 卖掉返还原价的比例（0.7 = 七成；改这一个数就改全场）
+    {
+      rows: [
+        { name: 'sellRatio', role: 'sellRatio', ratio: 0.7 },
       ],
     },
   ],

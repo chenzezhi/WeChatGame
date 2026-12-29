@@ -603,3 +603,7 @@
 [2026-12-29 16:39:28] 1 个文件变化
     /storage/emulated/0/AppProjects/MyGame2/others/交接/交接2.md
 
+[2026-12-29 16:46:40] 2 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/data/hud.js
+    /storage/emulated/0/AppProjects/MyGame2/data/shop.js
+

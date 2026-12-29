@@ -52,5 +52,17 @@ module.exports = {
         { name: 'waveText', text: '准备', x: 0.44, role: 'wave' },
       ],
     },
+
+    // 拖动时屏幕正上方那行武器属性（平时是空的，由 parts/dragInfo.js 填）
+    {
+      common: {
+        y: 0.12,
+        size: 0.045,
+        color: '#ffffff',
+      },
+      rows: [
+        { name: 'dragInfo', text: '', role: 'dragInfo', x: 0.2 },
+      ],
+    },
   ],
 };
