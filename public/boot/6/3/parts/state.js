@@ -14,7 +14,8 @@ module.exports = {
   rows: [],            // 所有数据行
   cells: null,         // 棋盘格子（runtime 'cells' 同一份）
 
-  walkers: [],         // 每帧要推进的东西（人物走动…）
+  walkers: [],         // 每帧要推进的东西（人物走动 / 怪物 / 子弹…）
+  monsters: [],        // 活着的怪物（开火找目标用）
   itemsByName: {},     // 行名字 → 队列项
 
   rowOf: {},           // 行名字 → 行

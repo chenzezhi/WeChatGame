@@ -77,7 +77,7 @@ module.exports = {
           w: 0.22,
           tap: 'battle.start',
           role: 'battle',
-          zoom: 0.7,
+          zoom: 0.65,
         },
       ],
     },

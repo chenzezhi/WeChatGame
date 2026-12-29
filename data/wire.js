@@ -29,4 +29,7 @@ module.exports = [
   { on: 'touch.tap', do: 'tap' },
   { on: 'shop.refresh', do: 'refresh' },
   { on: 'battle.start', do: 'battleStart' },
+
+  // 人物到格 → 那格有武器就打一发
+  { on: 'player.arrive', do: 'shoot' },
 ];

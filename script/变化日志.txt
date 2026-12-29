@@ -548,3 +548,17 @@
 [2026-12-29 14:59:56] 1 个文件变化
     /storage/emulated/0/AppProjects/MyGame2/data/monsters.js
 
+[2026-12-29 15:03:58] 12 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/data/bullet.js
+    /storage/emulated/0/AppProjects/MyGame2/data/cards.js
+    /storage/emulated/0/AppProjects/MyGame2/data/shop.js
+    /storage/emulated/0/AppProjects/MyGame2/data/weapons.js
+    /storage/emulated/0/AppProjects/MyGame2/data/wire.js
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/1/readData.js
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/3/createObjects.js
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/3/parts/actions.js
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/3/parts/cellCards.js
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/3/parts/monsters.js
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/3/parts/shoot.js
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/3/parts/state.js
+

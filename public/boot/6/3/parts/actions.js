@@ -17,6 +17,7 @@ var viewZoom = require('../../../../support/viewZoom.js');
 var rowUtil = require('./rowUtil.js');
 var cellCards = require('./cellCards.js');
 var monsters = require('./monsters.js');
+var shoot = require('./shoot.js');
 var dragCards = require('./dragCards.js');
 
 module.exports = {
@@ -98,6 +99,13 @@ module.exports = {
       console.log('[scene] move c' + (idx + 1) +
         ' cell ' + Math.round(cc.x) + ',' + Math.round(cc.y) + ' ' + Math.round(cc.w) + 'x' + Math.round(cc.h) +
         ' p0 ' + Math.round(k0.x) + ',' + Math.round(k0.y) + ' ' + Math.round(k0.w) + 'x' + Math.round(k0.h));
+    };
+  },
+
+  // 开火：参数 = 人物到的格子编号
+  shoot: function () {
+    return function (cellNo) {
+      shoot.fire(cellNo);
     };
   },
 

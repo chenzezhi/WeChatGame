@@ -72,7 +72,10 @@ function putCard(id, cellIndex, cell) {
     var row = state.rowOf[names[n]];
 
     // 快照：格子上的卡不跟着商店刷新变
-    var snap = { image: row.image, frames: row.frames, frame: row.frame, text: row.text, color: row.color };
+    var snap = {
+      image: row.image, frames: row.frames, frame: row.frame, text: row.text, color: row.color,
+      weapon: row.weapon, level: row.level,
+    };
 
     // 文字只记相对位置（左上角那个点）；图记相对矩形
     if (row.text !== undefined) {

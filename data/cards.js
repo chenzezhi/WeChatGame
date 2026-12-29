@@ -52,9 +52,9 @@ module.exports = {
         role: 'icon',
       },
       rows: [
-        { frame: 'prop_icon_281' },
-        { frame: 'prop_icon_252' },
-        { frame: 'prop_icon_132' },
+        { frame: 'prop_icon_281', weapon: 'blade', level: 1 },
+        { frame: 'prop_icon_252', weapon: 'arrow', level: 1 },
+        { frame: 'prop_icon_132', weapon: 'axe', level: 1 },
       ],
     },
 

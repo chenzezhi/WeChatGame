@@ -91,21 +91,30 @@ function spawn(row) {
     animRun: frameAnim.create({ names: names, fps: row.fps }),
   };
 
-  queue.add({
+  var item = queue.add({
     layer: rowUtil.layerOf(row, queue.LAYER.card),
     draw: drawItems.wrapZoom({ part: 'field' }, drawItems.makeSingleDraw(asset, live, rect)),
   });
 
-  var m = { x: start.x, y: start.y, to: targetPoint(), speed: row.speed };
+  var m = {
+    x: start.x, y: start.y, to: targetPoint(), speed: row.speed,
+    hp: row.hp, coin: row.coin, rect: rect, item: item, dead: false, done: false,
+  };
+
+  state.monsters.push(m);
 
   state.walkers.push({
     update: function (dt) {
+      if (m.dead || m.done) return;
+
       var next = moveTo.step({ x: m.x, y: m.y }, m.to, m.speed * dt / 1000);
 
       m.x = next.x;
       m.y = next.y;
       rect.x = Math.round(m.x - rect.w / 2);
       rect.y = Math.round(m.y - rect.h / 2);
+
+      if (next.arrived) m.done = true;   // 到了篝火先站着（扣血是下一步的事）
     },
   });
 
