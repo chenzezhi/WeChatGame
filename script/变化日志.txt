@@ -542,3 +542,6 @@
 [2026-12-29 14:51:54] 1 个文件变化
     /storage/emulated/0/AppProjects/MyGame2/data/hud.js
 
+[2026-12-29 14:55:05] 1 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/data/hud.js
+
