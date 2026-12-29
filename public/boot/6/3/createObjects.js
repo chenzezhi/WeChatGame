@@ -462,7 +462,15 @@ function buy(slot, cellIndex) {
   refreshSpots();
   hooks.emit('sound.play', 'place');
 
-  console.log('[scene] bought slot ' + slot + ' -> cell ' + cellIndex + ', wallet ' + wallet.text);
+  // 诊断：格子矩形 vs 卡第一块矩形（对齐对不对一眼看出）
+  var cr = cells[cellIndex].rect;
+  var k0 = card.rects[0];
+
+  console.log('[scene] slot ' + slot + ' -> cell ' + cellIndex +
+    ' | cell ' + Math.round(cr.x) + ',' + Math.round(cr.y) + ' ' + Math.round(cr.w) + 'x' + Math.round(cr.h) +
+    ' | part0 ' + Math.round(k0.x) + ',' + Math.round(k0.y) + ' ' + Math.round(k0.w) + 'x' + Math.round(k0.h) +
+    ' | anchor ' + Math.round(card.anchorW) + 'x' + Math.round(card.anchorH) +
+    ' | wallet ' + wallet.text);
 }
 
 var drags = {};        // slot → dragItem
