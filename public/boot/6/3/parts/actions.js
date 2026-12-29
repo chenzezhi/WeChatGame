@@ -113,17 +113,27 @@ module.exports = {
       var idx = state.cells.indexOf(cell);
       if (idx < 0) return;
 
-      // 来源是商店卡：格子空着才能买
+      var other = state.placed[idx] || null;
+
+      // 来源是商店卡：格子空着就买下；被占且同名同级还能升级 → 买下并合成
       if (state.kindOf[s] === 'shop') {
-        if (state.placed[idx]) return;
-        cellCards.buy(s, idx);
+        if (!other) {
+          cellCards.buy(s, idx);
+          return;
+        }
+
+        if (mergeCards.tryMergeInto(cardStats.slotWeapon(s), other)) {
+          cellCards.pay(s);
+          dragCards.refreshSpots();
+          hooks.emit('sound.play', 'place');
+        }
+
         return;
       }
 
       // 来源是格子上的卡：空格移过去 / 有卡互换 / 放回原格
       var card = state.cardById[s];
       var src = card.cellIndex;
-      var other = state.placed[idx] || null;
 
       if (idx === src) {
         cellCards.layout(card, cell.rect);

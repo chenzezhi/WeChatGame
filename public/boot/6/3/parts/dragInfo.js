@@ -15,22 +15,15 @@ var cardStats = require('./cardStats.js');
 // 正在拖的这一组：武器名 + 等级（格子卡记在 card 上，商店卡看 role: icon 那一行）
 function weaponOf(id) {
   var card = state.cardById[id];
-  if (card) return { name: card.weapon, level: card.level };
+  if (card) return { weapon: card.weapon, level: card.level };
 
-  var names = state.bySlotNames[id] || [];
-
-  for (var n = 0; n < names.length; n++) {
-    var row = state.rowOf[names[n]];
-    if (row && row.role === 'icon') return { name: row.weapon, level: row.level };
-  }
-
-  throw new Error('[drag] no icon row for ' + id);
+  return cardStats.slotWeapon(id);
 }
 
 // 显示这一组的属性
 function show(id) {
   var use = weaponOf(id);
-  var w = cardStats.weaponRow(use.name, use.level);
+  var w = cardStats.weaponRow(use.weapon, use.level);
 
   rowUtil.roleRow('dragInfo').text =
     w.name + ' lv' + w.level + '  dmg ' + w.damage + '  shots ' + w.shots + '  speed ' + w.speed;

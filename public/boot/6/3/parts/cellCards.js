@@ -127,9 +127,9 @@ function putCard(id, cellIndex, cell) {
   return card;
 }
 
-// 买下：扣钱 → 整张卡落到格子上 → 卡位清空
-// slot - 卡位号；cellIndex - 格子索引
-function buy(slot, cellIndex) {
+// 扣钱 + 清卡位（不造卡）：买下 和「买下再合成」共用
+// slot - 卡位号；返回 这一位的售价
+function pay(slot) {
   var names = state.bySlotNames[slot] || [];
   var price = null;
   var n;
@@ -143,6 +143,22 @@ function buy(slot, cellIndex) {
   var wallet = rowUtil.roleRow('wallet');
   wallet.text = String(Number(wallet.text) - Number(price.text));
 
+  // 卡位清空：底座 / 卡牌 / 角标 / 银币 / 价格
+  for (n = 0; n < names.length; n++) {
+    var item = state.itemsByName[names[n]];
+    if (item) queue.remove(item);
+  }
+
+  state.clearedSlots[slot] = true;
+
+  return Number(price.text);
+}
+
+// 买下：扣钱 → 整张卡落到格子上 → 卡位清空
+// slot - 卡位号；cellIndex - 格子索引
+function buy(slot, cellIndex) {
+  pay(slot);
+
   // 卡落到格子上（拖动时带着什么就落什么：底座 / 图 / 角标）
   var cell = state.cells[cellIndex];
   var card = putCard(slot, cellIndex, cell);
@@ -153,14 +169,6 @@ function buy(slot, cellIndex) {
   state.kindOf[card.dragId] = 'cell';
   state.cardById[card.dragId] = card;
   state.placed[cellIndex] = card;
-
-  // 卡位清空：底座 / 卡牌 / 角标 / 银币 / 价格
-  for (n = 0; n < names.length; n++) {
-    var item = state.itemsByName[names[n]];
-    if (item) queue.remove(item);
-  }
-
-  state.clearedSlots[slot] = true;
 
   dragCards.refreshSpots();
   hooks.emit('sound.play', 'place');
@@ -177,5 +185,6 @@ function buy(slot, cellIndex) {
 module.exports = {
   layout: layout,
   putCard: putCard,
+  pay: pay,
   buy: buy,
 };

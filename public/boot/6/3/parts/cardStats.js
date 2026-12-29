@@ -48,6 +48,22 @@ function baseRow(level) {
   throw new Error('[card] no base frame for lv' + level);
 }
 
+// 卡位上的卡用的是哪把武器（role: icon 那一行）
+// slot - 卡位号；返回 { weapon, level }
+function slotWeapon(slot) {
+  for (var i = 0; i < state.rows.length; i++) {
+    var r = state.rows[i];
+
+    if (r.slot !== slot || r.role !== 'icon') continue;
+
+    if (typeof r.weapon !== 'string') throw new Error('[card] slot ' + slot + ' missing weapon');
+
+    return { weapon: r.weapon, level: r.level };
+  }
+
+  throw new Error('[card] slot ' + slot + ' has no row with role: icon');
+}
+
 // 这一组卡（同一个 slot）有多少组
 function slotList() {
   var out = [];
@@ -109,6 +125,7 @@ module.exports = {
   weaponRow: weaponRow,
   nextRow: nextRow,
   baseRow: baseRow,
+  slotWeapon: slotWeapon,
   sync: sync,
   fillAll: fillAll,
 };
