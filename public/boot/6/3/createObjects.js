@@ -23,6 +23,7 @@ var toPixels = require('./toPixels.js');
 var dragItem = require('../../../support/dragItem.js');
 var pickCell = require('../../../support/pickCell.js');
 var ratioToPx = require('../../../support/ratioToPx.js');
+var frameAnim = require('../../../support/frameAnim.js');
 var soundMixer = require('../../../support/soundMixer.js');
 var hooks = require('../../../support/hooks.js');
 var screen = require('../../2/setCoordinateBase.js');
@@ -37,10 +38,13 @@ if (!assets) throw new Error('[scene] no assets: createAssets did not run');
 soundMixer.use(assets);
 
 // 单图的一项：帧名每帧从行上读（刷新换卡才生效）
+// 行上有 animRun 就是帧动画：按当前时刻算该画哪一帧
 // asset - { img, frames }；row - 数据行；rect - 像素矩形
 function makeSingleDraw(asset, row, rect) {
   return function (ctx) {
-    drawFrame(ctx, asset, row.frame || 'default', rect);
+    var name = row.animRun ? row.animRun.at(Date.now()) : (row.frame || 'default');
+
+    drawFrame(ctx, asset, name, rect);
   };
 }
 
@@ -157,6 +161,9 @@ for (i = 0; i < rows.length; i++) {
   if (!row.tile) {
     // 吸到设备像素后写回 row.rect：画的和拖动改的是同一个对象
     row.rect = toPixels.snap(toPixels.singleRect(row, asset, frame));
+
+    // 帧序列：行上有 anim 就按 fps 循环播
+    if (row.anim) row.animRun = frameAnim.create({ frame: row.anim.frame, count: row.anim.count, fps: row.fps });
 
     itemsByName[row.name] = queue.add({
       layer: layerOf(row, queue.LAYER.ui),
