@@ -143,8 +143,11 @@ function drawTransformed(ctx, image, source, rect, transform, rotatedFrame) {
 
   // 在"以中心为原点"的坐标里画：局部宽高对调的情况由旋转帧处理
   if (rotatedFrame) {
-    // 源是横竖反的：局部用 (h, w) 去对目标 (w, h)
-    drawPlain(ctx, image, source, {
+    // 源在图上也是横着存的：源矩形的宽高对调着取（不然会切到旁边的像素）
+    var src = source ? { x: source.x, y: source.y, w: source.h, h: source.w } : null;
+
+    // 目标也用对调的宽高，配合上面的 -90°，摆出来才是正的
+    drawPlain(ctx, image, src, {
       x: -rect.h / 2,
       y: -rect.w / 2,
       w: rect.h,

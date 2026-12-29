@@ -159,8 +159,12 @@ for (i = 0; i < rows.length; i++) {
 
   // 单图：整张图放在区域里（没写 tile 就是这种）；w / h 写一个就够
   if (!row.tile) {
+    // 算比例用哪一帧：写了 frame 用它；网格切图的用第一帧（不然会拿整张长条图去算）
+    var sizeFrame = frame;
+    if (!row.frame && row.grid) sizeFrame = Object.keys(asset.frames)[0];
+
     // 吸到设备像素后写回 row.rect：画的和拖动改的是同一个对象
-    row.rect = toPixels.snap(toPixels.singleRect(row, asset, frame));
+    row.rect = toPixels.snap(toPixels.singleRect(row, asset, sizeFrame));
 
     // 帧序列：写了 anim 就按它播；只写了 grid + fps 就按切出来的帧顺序播
     if (row.anim) {
