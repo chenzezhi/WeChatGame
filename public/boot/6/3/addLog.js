@@ -19,12 +19,30 @@ var LOG_LINE_H = 14;   // 行高，单位逻辑像素
 var LOG_PAD = 6;       // 底条内边距
 var LOG_MAX = 8;       // 最多显示几行，超了丢最早的
 
+// 长行折行：一行最多 CHARS 个字，超了折到下一行（不截断）
+// CHARS - 每行字数（11px monospace 在手机上大约这么多）
+var CHARS = 60;
+
+function wrap(lines) {
+  var out = [];
+
+  for (var i = 0; i < lines.length; i++) {
+    var text = lines[i].text;
+
+    for (var p = 0; p < text.length; p += CHARS) {
+      out.push({ text: text.slice(p, p + CHARS), isError: lines[i].isError });
+    }
+  }
+
+  return out;
+}
+
 // 画屏幕日志：贴在最上面一层
 // ctx - 2D 上下文
 function drawLog(ctx) {
-  var lines = screenLog.lines;
-  if (!lines.length) return;
+  if (!screenLog.lines.length) return;
 
+  var lines = wrap(screenLog.lines);
   var start = Math.max(0, lines.length - LOG_MAX);
   var count = lines.length - start;
   var w = screen.screenW;
@@ -40,7 +58,7 @@ function drawLog(ctx) {
 
   for (var i = start; i < lines.length; i++) {
     ctx.fillStyle = lines[i].isError ? '#ff8080' : '#7bd88f';
-    ctx.fillText(lines[i].text.slice(0, 60), LOG_PAD, LOG_PAD + (i - start) * LOG_LINE_H);
+    ctx.fillText(lines[i].text, LOG_PAD, LOG_PAD + (i - start) * LOG_LINE_H);
   }
 
   ctx.restore();

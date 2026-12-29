@@ -41,6 +41,7 @@ module.exports = {
       common: {
         name: 'base*',
         frame: 'prop_bg_*',
+        role: 'base',
       },
       rows: [{}, {}, {}],
     },
