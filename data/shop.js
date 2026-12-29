@@ -68,7 +68,7 @@ module.exports = {
     // 按钮上的价格（点了 +1，标 role 好找）
     {
       rows: [
-        { name: 'refreshPrice', text: '15', role: 'refreshPrice', x: 0.305, y: 0.918, size: 0.045 },
+        { name: 'refreshPrice', text: '15', role: 'refreshPrice', x: 0.305, y: 0.923, size: 0.045 },
       ],
     },
   ],

@@ -29,7 +29,7 @@ module.exports = {
         y: 0.75,
         w: 0.21,
         drag: true,
-        x: '=0.138 + (n - 1) * (self.w + 0.037)',
+        x: '=0.138 + (n - 1) * (self.w + 0.04)',
       },
     },
   ],
@@ -75,7 +75,7 @@ module.exports = {
       common: {
         name: 'coin*',
         image: 'public/assets/银币.png',
-        y: 0.86,
+        y: 0.83,
         w: 0.06,
         x: '=slot.x + 0.045',
       },
@@ -86,10 +86,10 @@ module.exports = {
     {
       common: {
         name: 'price*',
-        y: 0.87,
-        size: 0.032,
+        y: 0.83,
+        size: 0.04,
         role: 'price',
-        x: '=slot.x + 0.09',
+        x: '=slot.x + 0.12',
       },
       rows: [
         { text: '15' },
