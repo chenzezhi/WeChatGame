@@ -326,8 +326,13 @@ var cardSeq = 0;       // 给格子上的卡起拖动 id
 var clearedSlots = {}; // 被买空的卡位（刷新时要把它们补回来）
 
 // 把卡按相对位置摆进一个格子的矩形
-// card - { parts, rects }；cellRect - 格子的像素矩形
+// 等比缩放：横竖用同一个系数（格子宽 ÷ 卡片宽），垂直方向居中；
+// 分轴缩会把不同比例的图标拉长（格子宽高不相等时更明显）
+// card - { parts, rects, anchorW, anchorH }；cellRect - 格子的像素矩形
 function layout(card, cellRect) {
+  var k = cellRect.w / card.anchorW;                       // 等比系数
+  var offY = cellRect.y + (cellRect.h - card.anchorH * k) / 2;
+
   for (var p = 0; p < card.parts.length; p++) {
     var part = card.parts[p];
     var r = card.rects[p];
@@ -335,16 +340,16 @@ function layout(card, cellRect) {
     // 文字：只有相对位置（左上角那个点）
     if (part.relPoint) {
       r.x = Math.round(cellRect.x + part.relPoint.x * cellRect.w);
-      r.y = Math.round(cellRect.y + part.relPoint.y * cellRect.h);
+      r.y = Math.round(offY + part.relPoint.y * card.anchorH * k);
       continue;
     }
 
     var rel = part.rel;
 
-    r.x = Math.round(cellRect.x + rel.x * cellRect.w);
-    r.y = Math.round(cellRect.y + rel.y * cellRect.h);
-    r.w = Math.round(rel.w * cellRect.w);
-    r.h = Math.round(rel.h * cellRect.h);
+    r.x = Math.round(cellRect.x + rel.x * card.anchorW * k);
+    r.y = Math.round(offY + rel.y * card.anchorH * k);
+    r.w = Math.round(rel.w * card.anchorW * k);
+    r.h = Math.round(rel.h * card.anchorH * k);
   }
 }
 
@@ -362,7 +367,7 @@ function putCard(id, cellIndex, cell) {
   }
   if (!anchor) anchor = rowOf[names[0]].rect;
 
-  var card = { id: id, cellIndex: cellIndex, parts: [], rects: [] };
+  var card = { id: id, cellIndex: cellIndex, parts: [], rects: [], anchorW: anchor.w, anchorH: anchor.h };
 
   for (n = 0; n < names.length; n++) {
     var row = rowOf[names[n]];
