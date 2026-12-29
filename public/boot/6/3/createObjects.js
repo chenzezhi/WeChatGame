@@ -24,6 +24,7 @@ var dragItem = require('../../../support/dragItem.js');
 var pickCell = require('../../../support/pickCell.js');
 var ratioToPx = require('../../../support/ratioToPx.js');
 var frameAnim = require('../../../support/frameAnim.js');
+var viewZoom = require('../../../support/viewZoom.js');
 var soundMixer = require('../../../support/soundMixer.js');
 var hooks = require('../../../support/hooks.js');
 var screen = require('../../2/setCoordinateBase.js');
@@ -67,6 +68,28 @@ function makeDraw(asset, list) {
 function makeTextDraw(row, point, style) {
   return function (ctx) {
     drawText.draw(ctx, String(row.text), point, style);
+  };
+}
+
+// 战场的东西画的时候套一层缩放（绕屏幕中心）；别的行原样返回
+// row - 数据行（part === 'field' 才算战场）；drawFn - 原来的画法
+function wrapZoom(row, drawFn) {
+  if (!row || row.part !== 'field') return drawFn;
+
+  return function (ctx) {
+    var k = viewZoom.get();
+
+    if (!k || k === 1) {
+      drawFn(ctx);
+      return;
+    }
+
+    ctx.save();
+    ctx.translate(screen.screenW / 2, screen.screenH / 2);
+    ctx.scale(k, k);
+    ctx.translate(-screen.screenW / 2, -screen.screenH / 2);
+    drawFn(ctx);
+    ctx.restore();
   };
 }
 
@@ -117,7 +140,7 @@ for (i = 0; i < rows.length; i++) {
     if (cells[c].frame) drawn.push(cells[c]);   // 空位不画
   }
 
-  queue.add({ layer: queue.LAYER.board, draw: makeDraw(assetOf(board), drawn) });
+  queue.add({ layer: queue.LAYER.board, draw: wrapZoom(board, makeDraw(assetOf(board), drawn)) });
 
   console.log('[scene] ' + board.name + ' ' + cells.length + ' cells, ' + drawn.length + ' drawn');
 }
@@ -152,7 +175,7 @@ for (i = 0; i < rows.length; i++) {
   if (row.cell !== undefined) {
     row.rect = placePlayer.rectOf(row, asset.img, cells);
 
-    queue.add({ layer: queue.LAYER.player, draw: makeDraw(asset, [{ rect: row.rect, frame: frame }]) });
+    queue.add({ layer: queue.LAYER.player, draw: wrapZoom(row, makeDraw(asset, [{ rect: row.rect, frame: frame }])) });
 
     // 写了路线才会走
     if (row.path) walkers.push(moveAlongPath.create(row, cells, row.rect));
@@ -179,7 +202,7 @@ for (i = 0; i < rows.length; i++) {
 
     itemsByName[row.name] = queue.add({
       layer: layerOf(row, queue.LAYER.ui),
-      draw: makeSingleDraw(asset, row, row.rect),
+      draw: wrapZoom(row, makeSingleDraw(asset, row, row.rect)),
     });
     console.log('[scene] ' + row.name + ' single');
     continue;
@@ -365,9 +388,10 @@ function putCard(id, cellIndex, cell) {
   layout(card, cell.rect);
 
   // 画在 card 层：买下来的卡拖动时要压在商店面板上面
+  // 格子上的卡也算战场：跟着一起缩
   card.item = queue.add({
     layer: queue.LAYER.card,
-    draw: function (ctx) {
+    draw: wrapZoom({ part: 'field' }, function (ctx) {
       for (var p = 0; p < card.parts.length; p++) {
         var part = card.parts[p];
 
@@ -377,7 +401,7 @@ function putCard(id, cellIndex, cell) {
           drawFrame(ctx, assetOf(part.row), part.row.frame || 'default', card.rects[p]);
         }
       }
-    },
+    }),
   });
 
   return card;
@@ -513,6 +537,25 @@ var actions = {
 
       refreshSpots();
       hooks.emit('sound.play', 'place');
+    };
+  },
+
+  // 开始战斗：缩战场（倍数取 role: battle 那行的 zoom）→ 藏起商店（part: 'shop' 的行）
+  battleStart: function () {
+    return function () {
+      var battle = roleRow('battle');
+
+      viewZoom.set(battle.zoom);
+
+      for (var r = 0; r < rows.length; r++) {
+        var row = rows[r];
+        if (row.part !== 'shop' || !row.name) continue;
+
+        var item = itemsByName[row.name];
+        if (item) queue.remove(item);
+      }
+
+      console.log('[scene] battle start, zoom ' + viewZoom.get());
     };
   },
 

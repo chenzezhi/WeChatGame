@@ -498,3 +498,7 @@
 [2026-12-29 14:01:01] 1 个文件变化
     /storage/emulated/0/AppProjects/MyGame2/data/campfire.js
 
+[2026-12-29 14:04:51] 2 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/3/createObjects.js
+    /storage/emulated/0/AppProjects/MyGame2/public/support/viewZoom.js
+

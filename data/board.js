@@ -25,5 +25,6 @@ module.exports = [
     gap: 0.12,
     layout: ['ggg', 'g.g', 'ggg'],
     cells: { g: 'gridBg1' },
+    part: 'field',
   },
 ];
