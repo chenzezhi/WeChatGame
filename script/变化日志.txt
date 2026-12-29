@@ -511,3 +511,10 @@
 [2026-12-29 14:20:36] 1 个文件变化
     /storage/emulated/0/AppProjects/MyGame2/public/boot/6/3/createObjects.js
 
+[2026-12-29 14:24:19] 5 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/3/addLog.js
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/3/parts/dragCards.js
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/3/parts/drawItems.js
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/3/parts/rowUtil.js
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/3/parts/state.js
+
