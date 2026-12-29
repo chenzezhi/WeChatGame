@@ -148,15 +148,13 @@ function buy(slot, cellIndex) {
   dragCards.refreshSpots();
   hooks.emit('sound.play', 'place');
 
-  // 诊断：格子矩形 vs 卡第一块矩形
+  // 诊断（一行要短，屏幕日志每行只显示 60 字）：格子矩形 vs 卡第一块矩形
   var cr = cell.rect;
   var k0 = card.rects[0];
 
-  console.log('[scene] slot ' + slot + ' -> cell ' + cellIndex +
-    ' | cell ' + Math.round(cr.x) + ',' + Math.round(cr.y) + ' ' + Math.round(cr.w) + 'x' + Math.round(cr.h) +
-    ' | part0 ' + Math.round(k0.x) + ',' + Math.round(k0.y) + ' ' + Math.round(k0.w) + 'x' + Math.round(k0.h) +
-    ' | anchor ' + Math.round(card.anchorW) + 'x' + Math.round(card.anchorH) +
-    ' | wallet ' + wallet.text);
+  console.log('[scene] c' + (cellIndex + 1) +
+    ' cell ' + Math.round(cr.x) + ',' + Math.round(cr.y) + ' ' + Math.round(cr.w) + 'x' + Math.round(cr.h) +
+    ' p0 ' + Math.round(k0.x) + ',' + Math.round(k0.y) + ' ' + Math.round(k0.w) + 'x' + Math.round(k0.h));
 }
 
 module.exports = {

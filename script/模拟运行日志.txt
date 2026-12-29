@@ -29,7 +29,7 @@
   [scene] price3 text
   [scene] walletCoin single
   [scene] walletText text
-  [scene] player cell 1 76,240
+  [scene] player cell 1
   [wire] 8 rule(s)
   [assets] 11 image(s)
 [模拟] 跑了 60 帧，绘制 4800 次

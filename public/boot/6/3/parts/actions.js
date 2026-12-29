@@ -1,0 +1,184 @@
+'use strict';
+
+/* ==================== 功能 ====================
+ * 动作表 —— 接线表里 do 写到的那些事（grab / follow / place / tap / refresh / battleStart）。
+ *
+ * 怎么用：wireEvents.wire(rules, { assets, actions: require('./parts/actions.js') })
+ * 约定：每个动作 = function (rule, ctx) → 收到事件时跑的 function (arg)；
+ *       不认识事件名（那是接线表的事），只做"被叫到就干这件事"。
+ * ==============================================*/
+
+var state = require('./state.js');
+var queue = require('../../../../support/renderQueue.js');
+var hooks = require('../../../../support/hooks.js');
+var ratioToPx = require('../../../../support/ratioToPx.js');
+var pickCell = require('../../../../support/pickCell.js');
+var viewZoom = require('../../../../support/viewZoom.js');
+var rowUtil = require('./rowUtil.js');
+var cellCards = require('./cellCards.js');
+var dragCards = require('./dragCards.js');
+
+module.exports = {
+  // 按下：抓住这一组（开始拖）
+  grab: function () {
+    return function (arg) {
+      var s = state.dragOf[arg.name];
+      if (!s) return;
+
+      state.dragging = s;
+      state.drags[s].start(ratioToPx.px(arg.x, 'x'), ratioToPx.px(arg.y, 'y'));
+    };
+  },
+
+  // 拖动：跟手
+  follow: function () {
+    return function (arg) {
+      if (!state.dragging) return;
+      state.drags[state.dragging].move(ratioToPx.px(arg.x, 'x'), ratioToPx.px(arg.y, 'y'));
+    };
+  },
+
+  // 松手：落点决定结果（商店卡买下 / 格子上的卡移动或互换 / 外面回原位）
+  place: function () {
+    return function (arg) {
+      if (!state.dragging) return;
+
+      var s = state.dragging;
+      state.dragging = null;
+
+      // 先复位：后面按原样算相对位置和落点
+      state.drags[s].end();
+
+      var point = { x: ratioToPx.px(arg.x, 'x'), y: ratioToPx.px(arg.y, 'y') };
+      var cell = pickCell.at(point, state.cells);
+      if (!cell) return;
+
+      var idx = state.cells.indexOf(cell);
+      if (idx < 0) return;
+
+      // 来源是商店卡：格子空着才能买
+      if (state.kindOf[s] === 'shop') {
+        if (state.placed[idx]) return;
+        cellCards.buy(s, idx);
+        return;
+      }
+
+      // 来源是格子上的卡：空格移过去 / 有卡互换 / 放回原格
+      var card = state.cardById[s];
+      var src = card.cellIndex;
+      var other = state.placed[idx] || null;
+
+      if (idx === src) {
+        cellCards.layout(card, cell.rect);
+        return;
+      }
+
+      if (other) {
+        state.placed[idx] = card;
+        state.placed[src] = other;
+        card.cellIndex = idx;
+        other.cellIndex = src;
+        cellCards.layout(card, state.cells[idx].rect);
+        cellCards.layout(other, state.cells[src].rect);
+      } else {
+        delete state.placed[src];
+        state.placed[idx] = card;
+        card.cellIndex = idx;
+        cellCards.layout(card, cell.rect);
+      }
+
+      dragCards.refreshSpots();
+      hooks.emit('sound.play', 'place');
+
+      // 诊断：挪到哪一格、格子 vs 卡第一块（一行短）
+      var cc = cell.rect;
+      var k0 = card.rects[0];
+
+      console.log('[scene] move c' + (idx + 1) +
+        ' cell ' + Math.round(cc.x) + ',' + Math.round(cc.y) + ' ' + Math.round(cc.w) + 'x' + Math.round(cc.h) +
+        ' p0 ' + Math.round(k0.x) + ',' + Math.round(k0.y) + ' ' + Math.round(k0.w) + 'x' + Math.round(k0.h));
+    };
+  },
+
+  // 点击：按命中项找到那一行，行里写了 tap 就把那个事件发出去
+  tap: function () {
+    return function (arg) {
+      var row = state.rowOf[arg && arg.name];
+      if (!row || !row.tap) return;
+
+      hooks.emit(row.tap, arg.name);
+    };
+  },
+
+  // 刷新：扣银币 → 刷新价 +1 → 三张卡换新（可重复）→ 补回被买空的卡位
+  refresh: function () {
+    return function () {
+      var wallet = rowUtil.roleRow('wallet');
+      var price = rowUtil.roleRow('refreshPrice');
+      var rows = state.rows;
+      var pool = [];
+      var cards = [];
+      var n;
+
+      for (n = 0; n < rows.length; n++) {
+        if (rows[n].pool && rows[n].frame) pool.push(rows[n].frame);
+        if (rows[n].role === 'icon') cards.push(rows[n]);
+      }
+
+      if (!pool.length) throw new Error('[scene] pool is empty');
+
+      wallet.text = String(Number(wallet.text) - Number(price.text));
+      price.text = String(Number(price.text) + 1);
+
+      for (n = 0; n < cards.length; n++) {
+        cards[n].frame = pool[Math.floor(Math.random() * pool.length)];
+      }
+
+      // 被买空的卡位：把整组（底座 / 卡 / 角标 / 银币 / 价格）放回队列
+      for (var s in state.clearedSlots) {
+        if (!state.clearedSlots[s]) continue;
+
+        var names = state.bySlotNames[s] || [];
+        for (n = 0; n < names.length; n++) {
+          var item = state.itemsByName[names[n]];
+          if (item) queue.add(item);
+        }
+
+        state.clearedSlots[s] = false;
+      }
+
+      hooks.emit('sound.play', 'place');
+
+      console.log('[scene] refresh -> wallet ' + wallet.text + ', price ' + price.text);
+    };
+  },
+
+  // 开始战斗：缩战场（倍数取 role: battle 那行的 zoom）→ 藏起商店（part: 'shop' 的行）
+  battleStart: function () {
+    return function () {
+      var battle = rowUtil.roleRow('battle');
+
+      viewZoom.set(battle.zoom);
+
+      for (var r = 0; r < state.rows.length; r++) {
+        var row = state.rows[r];
+        if (row.part !== 'shop' || !row.name) continue;
+
+        var item = state.itemsByName[row.name];
+        if (item) queue.remove(item);
+      }
+
+      console.log('[scene] battle start, zoom ' + viewZoom.get());
+    };
+  },
+
+  // 松手直接回原位（不买）
+  drop: function () {
+    return function () {
+      if (!state.dragging) return;
+
+      state.drags[state.dragging].end();
+      state.dragging = null;
+    };
+  },
+};
