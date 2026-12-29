@@ -13,6 +13,7 @@
 module.exports = {
   common: {
     weapon: true,
+    level: '*',
   },
 
   groups: [
@@ -20,12 +21,13 @@ module.exports = {
     {
       common: {
         name: 'arrow',
+        level: '*',
         icon: 'prop_icon_124',
         gap: '=620 - 20 * n',
         speed: '=0.90 + 0.05 * n',
       },
       rows: [
-        { level: '*', damage: 10, shots: 1, price: 15 },
+        { damage: 10, shots: 1, price: 15 },
         { damage: 11, shots: 2, price: 30 },
         { damage: 13, shots: 4, price: 45 },
         { damage: 15, shots: 8, price: 60 },
@@ -37,12 +39,13 @@ module.exports = {
     {
       common: {
         name: 'axe',
+        level: '*',
         icon: 'prop_icon_245',
         gap: '=1040 - 40 * n',
         speed: '=0.60 + 0.05 * n',
       },
       rows: [
-        { level: '*', damage: 16, shots: 1, price: 20 },
+        { damage: 16, shots: 1, price: 20 },
         { damage: 18, shots: 2, price: 40 },
         { damage: 21, shots: 4, price: 60 },
         { damage: 24, shots: 8, price: 80 },
@@ -54,12 +57,13 @@ module.exports = {
     {
       common: {
         name: 'spear',
+        level: '*',
         icon: 'prop_icon_282',
         gap: '=440 - 20 * n',
         speed: '=1.25 + 0.05 * n',
       },
       rows: [
-        { level: '*', damage: 6, shots: 1, price: 18 },
+        { damage: 6, shots: 1, price: 18 },
         { damage: 7, shots: 2, price: 36 },
         { damage: 8, shots: 4, price: 54 },
         { damage: 9, shots: 8, price: 72 },
@@ -71,12 +75,13 @@ module.exports = {
     {
       common: {
         name: 'staff',
+        level: '*',
         icon: 'prop_icon_294',
         gap: '=840 - 40 * n',
         speed: '=0.70 + 0.05 * n',
       },
       rows: [
-        { level: '*', damage: 12, shots: 1, price: 22 },
+        { damage: 12, shots: 1, price: 22 },
         { damage: 13, shots: 2, price: 44 },
         { damage: 15, shots: 4, price: 66 },
         { damage: 17, shots: 8, price: 88 },
@@ -88,11 +93,12 @@ module.exports = {
     {
       common: {
         name: 'blade',
+        level: '*',
         icon: 'prop_icon_281',
         gap: '=2100 - 100 * n',
       },
       rows: [
-        { level: '*', damage: 6, shots: 1, speed: 1.25, price: 70 },
+        { damage: 6, shots: 1, speed: 1.25, price: 70 },
         { damage: 8, shots: 2, speed: 1.20, price: 140 },
         { damage: 10, shots: 3, speed: 1.18, price: 220 },
         { damage: 13, shots: 4, speed: 1.13, price: 320 },
@@ -102,9 +108,9 @@ module.exports = {
 
     // 补耐久（不打伤害）
     {
-      common: { name: 'heart', icon: 'prop_icon_141', gap: 0, speed: 0 },
+      common: { name: 'heart', level: '*', icon: 'prop_icon_141', gap: 0, speed: 0 },
       rows: [
-        { level: '*', damage: 0, shots: 0, price: 20 },
+        { damage: 0, shots: 0, price: 20 },
         { damage: 0, shots: 0, price: 40 },
         { damage: 0, shots: 0, price: 60 },
         { damage: 0, shots: 0, price: 80 },
@@ -114,9 +120,9 @@ module.exports = {
 
     // 加速（不打伤害）
     {
-      common: { name: 'boost', icon: 'prop_icon_263', gap: 0, speed: 0 },
+      common: { name: 'boost', level: '*', icon: 'prop_icon_263', gap: 0, speed: 0 },
       rows: [
-        { level: '*', damage: 0, shots: 0, price: 20 },
+        { damage: 0, shots: 0, price: 20 },
         { damage: 0, shots: 0, price: 40 },
         { damage: 0, shots: 0, price: 60 },
         { damage: 0, shots: 0, price: 80 },
