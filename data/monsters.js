@@ -19,9 +19,9 @@ module.exports = {
   },
 
   rows: [
-    { name: 'slime', frame: '9591-walk1', fps: 10, hp: 20, speed: 70, coin: 1, imgW: 0.09 },
-    { name: 'bat',   frame: '9591-walk1', fps: 14, hp: 10, speed: 150, coin: 2, imgW: 0.08 },
-    { name: 'elite', frame: '9591-walk1', fps: 10, hp: 60, speed: 60, coin: 4, imgW: 0.13 },
-    { name: 'boss',  frame: '9591-walk2', fps: 10, hp: 300, speed: 45, coin: 10, imgW: 0.2 },
+    { name: 'slime', frame: '9591-walk1', fps: 10, hp: 20, speed: 70, coin: 1, imgW: 0.15 },
+    { name: 'bat',   frame: '9591-walk1', fps: 14, hp: 10, speed: 150, coin: 2, imgW: 0.2 },
+    { name: 'elite', frame: '9591-walk1', fps: 10, hp: 60, speed: 60, coin: 4, imgW: 0.3 },
+    { name: 'boss',  frame: '9591-walk2', fps: 10, hp: 300, speed: 45, coin: 10, imgW: 0.4 },
   ],
 };
