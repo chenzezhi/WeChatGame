@@ -53,15 +53,9 @@ function putCard(id, cellIndex, cell) {
   var unit = { x: 0, y: 0, w: 1, h: 1 };
   var n;
 
-  // 卡片盒子 = 底座那块（方形的）；没有底座才用图标
-  // 用图标当盒子会跟着图标比例变，卡片高度和格子对不齐（会往下偏几像素）
+  // 卡片盒子 = 有 role: icon 的那一行；没有就用第一行
   for (n = 0; n < names.length; n++) {
-    if (state.rowOf[names[n]].role === 'base') anchor = state.rowOf[names[n]].rect;
-  }
-  if (!anchor) {
-    for (n = 0; n < names.length; n++) {
-      if (state.rowOf[names[n]].role === 'icon') anchor = state.rowOf[names[n]].rect;
-    }
+    if (state.rowOf[names[n]].role === 'icon') anchor = state.rowOf[names[n]].rect;
   }
   if (!anchor) anchor = state.rowOf[names[0]].rect;
 
