@@ -13,7 +13,7 @@ module.exports = {
     color: '#ffffff',
     dx: 0,
     dy: 0,
-    layer: 'ui',
+    layer: 50,
   },
 
   groups: [

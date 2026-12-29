@@ -16,7 +16,7 @@ module.exports = {
     dx: 0,
     dy: 0.02,
     slot: '*',
-    layer: 'card',
+    layer: 20,
   },
 
   // 底座和图标共用这一套（名字匹配上的行才吃）

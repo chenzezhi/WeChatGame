@@ -70,15 +70,16 @@ function makeTextDraw(row, point, style) {
   };
 }
 
-// 层号：数据里写 layer（名字，取 queue.LAYER 的键），没写就用给的默认层
+// 层号：数据里写数字（越小越靠上），没写就用给的默认层
 // row - 数据行；def - 默认层号
 function layerOf(row, def) {
-  if (!row.layer) return def;
+  if (row.layer === undefined) return def;
 
-  var n = queue.LAYER[row.layer];
-  if (n === undefined) throw new Error('[scene] ' + row.name + ' unknown layer: ' + row.layer);
+  if (typeof row.layer !== 'number') {
+    throw new Error('[scene] ' + row.name + ' layer must be a number: ' + row.layer);
+  }
 
-  return n;
+  return row.layer;
 }
 
 // 每行都要区域四个数，缺了就说清是谁缺
@@ -450,25 +451,7 @@ var actions = {
       dragging = s;
       drags[s].start(ratioToPx.px(arg.x, 'x'), ratioToPx.px(arg.y, 'y'));
 
-      // 置顶：挪到本层末尾（后加入的盖在上面）
-      if (kindOf[s] === 'cell') {
-        // 格子上的卡：整张卡就是一项
-        var card = cardById[s];
-        if (card && card.item) {
-          queue.remove(card.item);
-          queue.add(card.item);
-        }
-      } else {
-        // 商店卡：同 slot 的每一项都要挪
-        var names = bySlotNames[s];
-        for (var n = 0; n < names.length; n++) {
-          var item = itemsByName[names[n]];
-          if (!item) continue;
-
-          queue.remove(item);
-          queue.add(item);
-        }
-      }
+      // 层级一开始就定好了（数字越小越靠上），拖动时不调顺序
     };
   },
 
