@@ -4,14 +4,14 @@
  * 怪物 —— 按波次生成、朝篝火走、带走路帧动画。
  *
  * 怎么用：monsters.startWave(1);  （点开始战斗时调）
- *       本波全生成完、且一只不剩 → 发 wave.clear（接线表接动作）
+ *       出怪进度写在 state.waveNo / state.spawnLeft，清波由触发表（triggers/）判
+ *       怪走进篝火受击半径就停住，按 hitGap 扣 state.campfireHp（数值取 campfireRule 那行）
  * 约定：怪的模板行写 monster: true；走路帧 = 图集里以 frame 开头的那些（排序后循环）；
  *       起点在屏幕外四边随机；每帧朝 role: 'target' 那行的中心走（复用 moveTo）。
  * ==============================================*/
 
 var state = require('./state.js');
 var queue = require('../../../../support/renderQueue.js');
-var hooks = require('../../../../support/hooks.js');
 var moveTo = require('../../../../support/moveTo.js');
 var frameAnim = require('../../../../support/frameAnim.js');
 var ratioToPx = require('../../../../support/ratioToPx.js');
@@ -100,14 +100,30 @@ function spawn(row) {
 
   var m = {
     x: start.x, y: start.y, to: targetPoint(), speed: row.speed,
-    hp: row.hp, coin: row.coin, rect: rect, item: item, dead: false, done: false,
+    hp: row.hp, coin: row.coin, rect: rect, item: item, dead: false, done: false, bite: 0,
   };
 
   state.monsters.push(m);
 
+  // 篝火的数：受击半径（格子宽 × hitRadius）、每 hitGap 毫秒扣 hitDamage
+  var rule = rowUtil.roleRow('campfireRule');
+  var reach = state.cells[0].rect.w * rule.hitRadius;
+
   state.walkers.push({
     update: function (dt) {
-      if (m.dead || m.done) return;
+      if (m.dead) return;
+
+      // 贴到篝火了：按间隔啃耐久
+      if (m.done) {
+        m.bite -= dt;
+        if (m.bite > 0) return;
+
+        m.bite = rule.hitGap;
+        state.campfireHp = Math.max(0, state.campfireHp - rule.hitDamage);
+
+        console.log('[scene] campfire hp ' + state.campfireHp);
+        return;
+      }
 
       var next = moveTo.step({ x: m.x, y: m.y }, m.to, m.speed * dt / 1000);
 
@@ -116,7 +132,14 @@ function spawn(row) {
       rect.x = Math.round(m.x - rect.w / 2);
       rect.y = Math.round(m.y - rect.h / 2);
 
-      if (next.arrived) m.done = true;   // 到了篝火先站着（扣血是下一步的事）
+      // 走进受击半径就停住，开始啃
+      var dx = m.to.x - m.x;
+      var dy = m.to.y - m.y;
+
+      if (next.arrived || dx * dx + dy * dy <= reach * reach) {
+        m.done = true;
+        m.bite = rule.hitGap;
+      }
     },
   });
 
@@ -135,32 +158,21 @@ function allDead() {
 // 开一波：每 gap 毫秒出一只，共 count 只
 function startWave(no) {
   var w = waveRow(no);
-  var left = w.count;
   var timer = 0;
+
+  state.waveNo = no;
+  state.spawnLeft = w.count;
 
   state.walkers.push({
     update: function (dt) {
-      if (left <= 0) return;
+      if (state.spawnLeft <= 0) return;
 
       timer -= dt;
       if (timer > 0) return;
 
       spawn(monsterRow(w.monster));
-      left--;
+      state.spawnLeft--;
       timer = w.gap;
-    },
-  });
-
-  // 清波判定：本波出完了、怪也全死了 → 发一次 wave.clear
-  var cleared = false;
-
-  state.walkers.push({
-    update: function () {
-      if (cleared || left > 0) return;
-      if (!allDead()) return;
-
-      cleared = true;
-      hooks.emit('wave.clear', no);
     },
   });
 
@@ -173,4 +185,5 @@ function startWave(no) {
 module.exports = {
   spawn: spawn,
   startWave: startWave,
+  allDead: allDead,
 };

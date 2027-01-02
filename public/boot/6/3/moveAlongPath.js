@@ -4,13 +4,13 @@
  * 沿格子走 —— 把"路线游标 + 移动一步"接到一块矩形上，每帧推一下。
  *
  * 怎么用：var m = moveAlongPath.create(row, cells, rect); 每帧 m.update(dt)。
- * 产出：改写的还是传进去那个 rect；到格 emit row.arrive，参数 = 格子编号。
- * 约定：事件名从数据来，这里不写死；这一步走多远 = 速度 × 一格像素 × dt / 1000。
+ * 产出：改写的还是传进去那个 rect；到格把格子编号写进 state.arrivedCell（这一帧的）。
+ * 约定：这里不发事件（什么时候发看 triggers/table.js）；一步走多远 = 速度 × 一格像素 × dt / 1000。
  * ==============================================*/
 
 var moveTo = require('../../../support/moveTo.js');
 var followPath = require('../../../support/followPath.js');
-var hooks = require('../../../support/hooks.js');
+var state = require('./parts/state.js');
 var footPoint = require('./footPoint.js');
 
 // 造一个沿路线走的东西
@@ -37,8 +37,8 @@ function create(row, cells, rect) {
     fx = moved.x;
     fy = moved.y;
 
-    // 落点即到格：报事件，然后换下一个目标
-    if (moved.arrived) hooks.emit(row.arrive, cursor.advance());
+    // 落点即到格：把这一格的编号写出来（这一帧），目标换成下一个
+    if (moved.arrived) state.arrivedCell = cursor.advance();
 
     rect.x = fx - rect.w / 2;
     rect.y = fy - rect.h;

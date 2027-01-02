@@ -624,3 +624,12 @@
     /storage/emulated/0/AppProjects/MyGame2/public/boot/6/3/events/shopRefresh.js
     /storage/emulated/0/AppProjects/MyGame2/public/boot/6/3/parts/actions.js
 
+[2027-01-02 19:23:02] 1 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/data/campfire.js
+
+[2027-01-02 19:24:02] 1 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/data/campfire.js
+
+[2027-01-02 19:25:09] 1 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/public/support/condExpr.js
+

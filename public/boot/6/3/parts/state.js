@@ -15,7 +15,11 @@ module.exports = {
   cells: null,         // 棋盘格子（runtime 'cells' 同一份）
 
   walkers: [],         // 每帧要推进的东西（人物走动 / 怪物 / 子弹…）
+  arrivedCell: 0,      // 人物这一帧到的格子编号（0 = 没到；每帧核对完清掉）
+  campfireHp: 0,       // 篝火耐久（初值取 data/campfire.js 的 campfireRule.hp）
   monsters: [],        // 活着的怪物（开火找目标用）
+  waveNo: 0,           // 现在第几波（0 = 没开战）
+  spawnLeft: 0,        // 这一波还有几只没生成（触发表判「清波」用）
   itemsByName: {},     // 行名字 → 队列项
 
   rowOf: {},           // 行名字 → 行

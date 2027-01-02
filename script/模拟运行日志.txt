@@ -1,6 +1,6 @@
 [模拟] 屏幕 412x915 dpr2
 [模拟] 开始跑启动链
-  [data] 98 rows
+  [data] 99 rows
   [scene] board 9 cells, 8 drawn
   [scene] bg 55 rects
   [scene] shopBox single

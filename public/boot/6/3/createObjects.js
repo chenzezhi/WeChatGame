@@ -57,6 +57,9 @@ var i;
 // 卡位上的图标和角标：按 weapon + level 去武器表补（数据里不重复写）
 cardStats.fillAll();
 
+// 篝火耐久开局值（第一步：扣血）
+state.campfireHp = rowUtil.roleRow('campfireRule').hp;
+
 // 第一趟 棋盘：先把格子算出来，后面的东西要按它定位
 for (i = 0; i < rows.length; i++) {
   var board = rows[i];
@@ -173,6 +176,10 @@ bindTouch.bind(state.spots);
 
 // 接线：事件 → 动作（事件都在 events/ 下，一条事件一个文件）
 wireEvents.wire(events.rules, { assets: assets, actions: events.actions });
+
+// 触发：什么时候发事件（触发表 triggers/table.js + 每帧核对）
+var triggers = require('./triggers/index.js');
+state.walkers.push({ update: triggers.runFrame });
 
 // 屏幕日志的绘制（队列 log 层）
 require('./addLog.js');
