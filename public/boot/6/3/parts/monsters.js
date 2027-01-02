@@ -5,7 +5,7 @@
  *
  * 怎么用：monsters.startWave(1);  （点开始战斗时调）
  *       出怪进度写在 state.waveNo / state.spawnLeft，清波由触发表（triggers/）判
- *       怪走进篝火受击半径就停住，按 hitGap 扣 state.campfireHp（数值取 campfireRule 那行）
+ *       怪走进篝火受击半径就停住，按自己那行的 attackGap / damage 扣 state.campfireHp
  * 约定：怪的模板行写 monster: true；走路帧 = 图集里以 frame 开头的那些（排序后循环）；
  *       起点在屏幕外四边随机；每帧朝 role: 'target' 那行的中心走（复用 moveTo）。
  * ==============================================*/
@@ -105,7 +105,7 @@ function spawn(row) {
 
   state.monsters.push(m);
 
-  // 篝火的数：受击半径（格子宽 × hitRadius）、每 hitGap 毫秒扣 hitDamage
+  // 受击半径 = 格子宽 × campfireRule.hitRadius；啃的节奏用这只怪自己的 attackGap / damage
   var rule = rowUtil.roleRow('campfireRule');
   var reach = state.cells[0].rect.w * rule.hitRadius;
 
@@ -118,8 +118,8 @@ function spawn(row) {
         m.bite -= dt;
         if (m.bite > 0) return;
 
-        m.bite = rule.hitGap;
-        state.campfireHp = Math.max(0, state.campfireHp - rule.hitDamage);
+        m.bite = row.attackGap;
+        state.campfireHp = Math.max(0, state.campfireHp - row.damage);
 
         console.log('[scene] campfire hp ' + state.campfireHp);
         return;
@@ -138,7 +138,7 @@ function spawn(row) {
 
       if (next.arrived || dx * dx + dy * dy <= reach * reach) {
         m.done = true;
-        m.bite = rule.hitGap;
+        m.bite = row.attackGap;
       }
     },
   });
