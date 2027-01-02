@@ -57,8 +57,9 @@ var i;
 // 卡位上的图标和角标：按 weapon + level 去武器表补（数据里不重复写）
 cardStats.fillAll();
 
-// 篝火耐久开局值（第一步：扣血）
+// 篝火耐久开局值 + 屏上那个数字（第一步：扣血；第二步：爱心数字）
 state.campfireHp = rowUtil.roleRow('campfireRule').hp;
+rowUtil.roleRow('life').text = String(state.campfireHp);
 
 // 第一趟 棋盘：先把格子算出来，后面的东西要按它定位
 for (i = 0; i < rows.length; i++) {

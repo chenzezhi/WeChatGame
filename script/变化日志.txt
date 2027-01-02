@@ -637,3 +637,14 @@
     /storage/emulated/0/AppProjects/MyGame2/data/monsters.js
     /storage/emulated/0/AppProjects/MyGame2/public/boot/6/3/parts/monsters.js
 
+[2027-01-02 19:32:48] 1 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/data/campfire.js
+
+[2027-01-02 19:38:54] 3 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/data/campfire.js
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/3/createObjects.js
+    /storage/emulated/0/AppProjects/MyGame2/public/boot/6/3/parts/monsters.js
+
+[2027-01-02 23:24:30] 1 个文件变化
+    /storage/emulated/0/AppProjects/MyGame2/data/campfire.js
+

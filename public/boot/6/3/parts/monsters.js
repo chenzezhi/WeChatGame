@@ -120,6 +120,7 @@ function spawn(row) {
 
         m.bite = row.attackGap;
         state.campfireHp = Math.max(0, state.campfireHp - row.damage);
+        rowUtil.roleRow('life').text = String(state.campfireHp);
 
         console.log('[scene] campfire hp ' + state.campfireHp);
         return;
